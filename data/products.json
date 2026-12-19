@@ -2293,5 +2293,666 @@
   "available_israel": null,
   "added": "2026-12-19",
   "note": "Retailer description (beautybay.com): \"Intense teal\". MAC finish: Matte (artist knowledge, verify). Role: colour pop / liner for brown eyes. Undertone/depth = artist judgement of who it flatters."
+ },
+ {
+  "id": "mac-lip-pencil-spice",
+  "brand": "MAC",
+  "line": "Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Spice",
+  "hex": "#9C5F55",
+  "finish": "matte",
+  "undertone": "neutral",
+  "skin_depth": [
+   "light",
+   "medium",
+   "tan"
+  ],
+  "barcode": "",
+  "source_url": "https://www.maccosmetics.com/products/lip-pencil",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "mac-macximal-silky-matte-velvet-teddy"
+  ],
+  "note": "pinkish-brown nude; classic 90s liner; shade name verified at source"
+ },
+ {
+  "id": "mac-lip-pencil-whirl",
+  "brand": "MAC",
+  "line": "Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Whirl",
+  "hex": "#8E5A55",
+  "finish": "matte",
+  "undertone": "cool",
+  "skin_depth": [
+   "light",
+   "medium",
+   "tan"
+  ],
+  "barcode": "",
+  "source_url": "https://www.maccosmetics.com/products/lip-pencil",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "mac-macximal-silky-matte-mehr",
+   "rare-beauty-kind-words-wise"
+  ],
+  "note": "dirty rose-brown; shade name verified at source"
+ },
+ {
+  "id": "mac-lip-pencil-soar",
+  "brand": "MAC",
+  "line": "Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Soar",
+  "hex": "#AE6F78",
+  "finish": "matte",
+  "undertone": "cool",
+  "skin_depth": [
+   "fair",
+   "light",
+   "medium"
+  ],
+  "barcode": "",
+  "source_url": "https://www.maccosmetics.com/products/lip-pencil",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "mac-macximal-silky-matte-mehr",
+   "maybelline-superstay-matte-ink-15-lover"
+  ],
+  "note": "muted mauve-pink; shade name verified at source"
+ },
+ {
+  "id": "mac-lip-pencil-cherry",
+  "brand": "MAC",
+  "line": "Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Cherry",
+  "hex": "#B3222E",
+  "finish": "matte",
+  "undertone": "warm",
+  "skin_depth": [
+   "fair",
+   "light",
+   "medium",
+   "tan",
+   "deep"
+  ],
+  "barcode": "",
+  "source_url": "https://www.maccosmetics.com/products/lip-pencil",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "maybelline-superstay-matte-ink-20-pioneer",
+   "nars-powermatte-lipstick-dragon-girl"
+  ],
+  "note": "bright true red; shade name verified at source"
+ },
+ {
+  "id": "mac-lip-pencil-ruby-woo",
+  "brand": "MAC",
+  "line": "Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Ruby Woo",
+  "hex": "#A3141F",
+  "finish": "matte",
+  "undertone": "cool",
+  "skin_depth": [
+   "fair",
+   "light",
+   "medium",
+   "tan",
+   "deep"
+  ],
+  "barcode": "",
+  "source_url": "https://www.maccosmetics.com/products/lip-pencil",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "mac-retro-matte-ruby-woo",
+   "dior-rouge-dior-999-satin"
+  ],
+  "note": "blue-red, made to match Ruby Woo lipstick; shade name verified at source"
+ },
+ {
+  "id": "mac-lip-pencil-oak",
+  "brand": "MAC",
+  "line": "Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Oak",
+  "hex": "#A7735E",
+  "finish": "matte",
+  "undertone": "warm",
+  "skin_depth": [
+   "light",
+   "medium"
+  ],
+  "barcode": "",
+  "source_url": "https://www.maccosmetics.com/products/lip-pencil",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "charlotte-tilbury-matte-revolution-pillow-talk",
+   "rare-beauty-kind-words-talented"
+  ],
+  "note": "soft beige-brown (MAC: best-seller); shade name verified at source"
+ },
+ {
+  "id": "mac-lip-pencil-stripdown",
+  "brand": "MAC",
+  "line": "Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Stripdown",
+  "hex": "#A66F66",
+  "finish": "matte",
+  "undertone": "neutral",
+  "skin_depth": [
+   "light",
+   "medium",
+   "tan"
+  ],
+  "barcode": "",
+  "source_url": "https://www.maccosmetics.com/products/lip-pencil",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "maybelline-superstay-matte-ink-65-seductress",
+   "mac-macximal-silky-matte-velvet-teddy"
+  ],
+  "note": "rosy nude-brown; shade name verified at source"
+ },
+ {
+  "id": "mac-lip-pencil-chestnut",
+  "brand": "MAC",
+  "line": "Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Chestnut",
+  "hex": "#7A3F2F",
+  "finish": "matte",
+  "undertone": "warm",
+  "skin_depth": [
+   "tan",
+   "deep"
+  ],
+  "barcode": "",
+  "source_url": "https://www.maccosmetics.com/products/lip-pencil",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "fenty-icon-semi-matte-she-a-ceo",
+   "maybelline-superstay-matte-ink-unnude-ruler"
+  ],
+  "note": "intense brown (MAC description); shade name verified at source"
+ },
+ {
+  "id": "mac-lip-pencil-boldly-bare",
+  "brand": "MAC",
+  "line": "Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Boldly Bare",
+  "hex": "#C08979",
+  "finish": "matte",
+  "undertone": "neutral",
+  "skin_depth": [
+   "fair",
+   "light"
+  ],
+  "barcode": "",
+  "source_url": "https://www.maccosmetics.com/products/lip-pencil",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "charlotte-tilbury-matte-revolution-pillow-talk"
+  ],
+  "note": "light pinkish beige nude; shade name verified at source"
+ },
+ {
+  "id": "mac-lip-pencil-plum",
+  "brand": "MAC",
+  "line": "Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Plum",
+  "hex": "#6E2B3A",
+  "finish": "matte",
+  "undertone": "cool",
+  "skin_depth": [
+   "medium",
+   "tan",
+   "deep"
+  ],
+  "barcode": "",
+  "source_url": "https://www.maccosmetics.com/products/lip-pencil",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "fenty-icon-semi-matte-rowdy-roadie"
+  ],
+  "note": "deep plum-berry; shade name verified at source"
+ },
+ {
+  "id": "mac-lip-pencil-mahogany",
+  "brand": "MAC",
+  "line": "Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Mahogany",
+  "hex": "#7E3B32",
+  "finish": "matte",
+  "undertone": "warm",
+  "skin_depth": [
+   "medium",
+   "tan",
+   "deep"
+  ],
+  "barcode": "",
+  "source_url": "https://www.maccosmetics.com/products/lip-pencil",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "fenty-icon-semi-matte-major-magnate"
+  ],
+  "note": "reddish brown; shade name verified at source"
+ },
+ {
+  "id": "mac-lip-pencil-cork",
+  "brand": "MAC",
+  "line": "Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Cork",
+  "hex": "#A3694A",
+  "finish": "matte",
+  "undertone": "warm",
+  "skin_depth": [
+   "medium",
+   "tan"
+  ],
+  "barcode": "",
+  "source_url": "https://www.maccosmetics.com/products/lip-pencil",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "rare-beauty-kind-words-wise",
+   "fenty-icon-semi-matte-major-magnate"
+  ],
+  "note": "warm brown-nude; shade name verified at source"
+ },
+ {
+  "id": "charlotte-tilbury-lip-cheat-pillow-talk",
+  "brand": "Charlotte Tilbury",
+  "line": "Lip Cheat",
+  "category": "lip-liner",
+  "shade": "Pillow Talk",
+  "hex": "#C0857C",
+  "finish": "matte",
+  "undertone": "neutral",
+  "skin_depth": [
+   "fair",
+   "light",
+   "medium"
+  ],
+  "barcode": "",
+  "source_url": "https://www.charlottetilbury.com/us/product/lip-cheat-pillowtalk",
+  "hex_source": "swatch-estimate",
+  "available_israel": null,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "charlotte-tilbury-matte-revolution-pillow-talk"
+  ],
+  "note": "nude-pink (brand); shade name verified at source"
+ },
+ {
+  "id": "charlotte-tilbury-lip-cheat-iconic-nude",
+  "brand": "Charlotte Tilbury",
+  "line": "Lip Cheat",
+  "category": "lip-liner",
+  "shade": "Iconic Nude",
+  "hex": "#B57E72",
+  "finish": "matte",
+  "undertone": "neutral",
+  "skin_depth": [
+   "fair",
+   "light",
+   "medium"
+  ],
+  "barcode": "",
+  "source_url": "https://www.charlottetilbury.com/ca/secrets/lip-liners-for-every-skin-tone",
+  "hex_source": "swatch-estimate",
+  "available_israel": null,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "rare-beauty-kind-words-talented"
+  ],
+  "note": "nude with beige and rosy undertones (brand); shade name verified at source"
+ },
+ {
+  "id": "charlotte-tilbury-lip-cheat-walk-of-no-shame",
+  "brand": "Charlotte Tilbury",
+  "line": "Lip Cheat",
+  "category": "lip-liner",
+  "shade": "Walk of No Shame",
+  "hex": "#9B4A50",
+  "finish": "matte",
+  "undertone": "cool",
+  "skin_depth": [
+   "fair",
+   "light",
+   "medium"
+  ],
+  "barcode": "",
+  "source_url": "https://www.charlottetilbury.com/product/lip-cheat-walk-of-no-shame",
+  "hex_source": "swatch-estimate",
+  "available_israel": null,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "charlotte-tilbury-matte-revolution-walk-of-no-shame"
+  ],
+  "note": "muted berry-rose red (brand); shade name verified at source"
+ },
+ {
+  "id": "charlotte-tilbury-lip-cheat-red-carpet-red",
+  "brand": "Charlotte Tilbury",
+  "line": "Lip Cheat",
+  "category": "lip-liner",
+  "shade": "Red Carpet Red",
+  "hex": "#A8202B",
+  "finish": "matte",
+  "undertone": "neutral",
+  "skin_depth": [
+   "fair",
+   "light",
+   "medium",
+   "tan",
+   "deep"
+  ],
+  "barcode": "",
+  "source_url": "https://www.charlottetilbury.com/ca/secrets/lip-liners-for-every-skin-tone",
+  "hex_source": "swatch-estimate",
+  "available_israel": null,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "mac-retro-matte-ruby-woo",
+   "rare-beauty-kind-words-devoted"
+  ],
+  "note": "vivid true ruby red (brand); shade name verified at source"
+ },
+ {
+  "id": "charlotte-tilbury-lip-cheat-foxy-brown",
+  "brand": "Charlotte Tilbury",
+  "line": "Lip Cheat",
+  "category": "lip-liner",
+  "shade": "Foxy Brown",
+  "hex": "#8A5440",
+  "finish": "matte",
+  "undertone": "warm",
+  "skin_depth": [
+   "medium",
+   "tan",
+   "deep"
+  ],
+  "barcode": "",
+  "source_url": "https://www.charlottetilbury.com/ca/secrets/lip-liners-for-every-skin-tone",
+  "hex_source": "swatch-estimate",
+  "available_israel": null,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "fenty-icon-semi-matte-she-a-ceo"
+  ],
+  "note": "suede and saddle brown (brand); for tan/deep; shade name verified at source"
+ },
+ {
+  "id": "charlotte-tilbury-lip-cheat-pillow-talk-intense",
+  "brand": "Charlotte Tilbury",
+  "line": "Lip Cheat",
+  "category": "lip-liner",
+  "shade": "Pillow Talk Intense",
+  "hex": "#975B55",
+  "finish": "matte",
+  "undertone": "neutral",
+  "skin_depth": [
+   "medium",
+   "tan",
+   "deep"
+  ],
+  "barcode": "",
+  "source_url": "https://www.charlottetilbury.com/ca/secrets/lip-liners-for-every-skin-tone",
+  "hex_source": "swatch-estimate",
+  "available_israel": null,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "rare-beauty-kind-words-wise"
+  ],
+  "note": "deeper tawny rose-brown (brand); shade name verified at source"
+ },
+ {
+  "id": "nyx-slim-lip-pencil-espresso",
+  "brand": "NYX Professional Makeup",
+  "line": "Slim Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Espresso",
+  "hex": "#5E3A2E",
+  "finish": "satin",
+  "undertone": "warm",
+  "skin_depth": [
+   "tan",
+   "deep"
+  ],
+  "barcode": "",
+  "source_url": "https://www.ulta.com/p/slim-lip-pencil-creamy-long-lasting-lip-liner-xlsImpprod2150078",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "fenty-icon-semi-matte-she-a-ceo",
+   "maybelline-superstay-matte-ink-unnude-ruler"
+  ],
+  "note": "deep espresso brown; budget dupe for brown liner; shade name verified at source"
+ },
+ {
+  "id": "nyx-slim-lip-pencil-nude-truffle",
+  "brand": "NYX Professional Makeup",
+  "line": "Slim Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Nude Truffle",
+  "hex": "#9A6A57",
+  "finish": "satin",
+  "undertone": "neutral",
+  "skin_depth": [
+   "medium",
+   "tan"
+  ],
+  "barcode": "",
+  "source_url": "https://www.ulta.com/p/slim-lip-pencil-creamy-long-lasting-lip-liner-xlsImpprod2150078",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "mac-macximal-silky-matte-velvet-teddy"
+  ],
+  "note": "medium brown neutral (reviews); shade name verified at source"
+ },
+ {
+  "id": "nyx-slim-lip-pencil-peekaboo-neutral",
+  "brand": "NYX Professional Makeup",
+  "line": "Slim Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Peekaboo Neutral",
+  "hex": "#B6806E",
+  "finish": "satin",
+  "undertone": "neutral",
+  "skin_depth": [
+   "light",
+   "medium"
+  ],
+  "barcode": "",
+  "source_url": "https://www.ulta.com/p/slim-lip-pencil-creamy-long-lasting-lip-liner-xlsImpprod2150078",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "charlotte-tilbury-matte-revolution-pillow-talk"
+  ],
+  "note": "pinky-beige nude; budget alt to Pillow Talk liner; shade name verified at source"
+ },
+ {
+  "id": "nyx-slim-lip-pencil-mauve",
+  "brand": "NYX Professional Makeup",
+  "line": "Slim Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Mauve",
+  "hex": "#A06470",
+  "finish": "satin",
+  "undertone": "cool",
+  "skin_depth": [
+   "light",
+   "medium",
+   "tan"
+  ],
+  "barcode": "",
+  "source_url": "https://www.ulta.com/p/slim-lip-pencil-creamy-long-lasting-lip-liner-xlsImpprod2150078",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "maybelline-superstay-matte-ink-15-lover",
+   "estee-lauder-pure-color-creme-420-rebellious-rose"
+  ],
+  "note": "mauve (beautybay); shade name verified at source"
+ },
+ {
+  "id": "nyx-slim-lip-pencil-hot-red",
+  "brand": "NYX Professional Makeup",
+  "line": "Slim Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Hot Red",
+  "hex": "#B5212B",
+  "finish": "satin",
+  "undertone": "neutral",
+  "skin_depth": [
+   "fair",
+   "light",
+   "medium",
+   "tan",
+   "deep"
+  ],
+  "barcode": "",
+  "source_url": "https://www.ulta.com/p/slim-lip-pencil-creamy-long-lasting-lip-liner-xlsImpprod2150078",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "maybelline-superstay-matte-ink-20-pioneer"
+  ],
+  "note": "red; budget red liner; shade name verified at source"
+ },
+ {
+  "id": "nyx-slim-lip-pencil-plum",
+  "brand": "NYX Professional Makeup",
+  "line": "Slim Lip Pencil",
+  "category": "lip-liner",
+  "shade": "Plum",
+  "hex": "#6F2E3E",
+  "finish": "satin",
+  "undertone": "cool",
+  "skin_depth": [
+   "medium",
+   "tan",
+   "deep"
+  ],
+  "barcode": "",
+  "source_url": "https://www.ulta.com/p/slim-lip-pencil-creamy-long-lasting-lip-liner-xlsImpprod2150078",
+  "hex_source": "swatch-estimate",
+  "available_israel": true,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "fenty-icon-semi-matte-rowdy-roadie"
+  ],
+  "note": "deep plum; shade name verified at source"
+ },
+ {
+  "id": "rare-beauty-kind-words-matte-lip-liner-wise",
+  "brand": "Rare Beauty",
+  "line": "Kind Words Matte Lip Liner",
+  "category": "lip-liner",
+  "shade": "Wise",
+  "hex": "#97604F",
+  "finish": "matte",
+  "undertone": "warm",
+  "skin_depth": [
+   "medium",
+   "tan",
+   "deep"
+  ],
+  "barcode": "",
+  "source_url": "https://www.ulta.com/p/kind-words-matte-lip-liner-pimprod2056040",
+  "hex_source": "swatch-estimate",
+  "available_israel": null,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "rare-beauty-kind-words-wise"
+  ],
+  "note": "pairs with Kind Words lipstick Wise; shade name verified at source"
+ },
+ {
+  "id": "rare-beauty-kind-words-matte-lip-liner-bold",
+  "brand": "Rare Beauty",
+  "line": "Kind Words Matte Lip Liner",
+  "category": "lip-liner",
+  "shade": "Bold",
+  "hex": "#8B3A4C",
+  "finish": "matte",
+  "undertone": "cool",
+  "skin_depth": [
+   "light",
+   "medium",
+   "tan",
+   "deep"
+  ],
+  "barcode": "",
+  "source_url": "https://www.ulta.com/p/kind-words-matte-lip-liner-pimprod2056040",
+  "hex_source": "swatch-estimate",
+  "available_israel": null,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "rare-beauty-kind-words-bold"
+  ],
+  "note": "pairs with Kind Words lipstick Bold; shade name verified at source"
+ },
+ {
+  "id": "rare-beauty-kind-words-matte-lip-liner-humble",
+  "brand": "Rare Beauty",
+  "line": "Kind Words Matte Lip Liner",
+  "category": "lip-liner",
+  "shade": "Humble",
+  "hex": "#A66A6E",
+  "finish": "matte",
+  "undertone": "cool",
+  "skin_depth": [
+   "fair",
+   "light",
+   "medium"
+  ],
+  "barcode": "",
+  "source_url": "https://www.ulta.com/p/kind-words-matte-lip-liner-pimprod2056040",
+  "hex_source": "swatch-estimate",
+  "available_israel": null,
+  "added": "2026-12-19",
+  "pairs_with": [
+   "mac-macximal-silky-matte-mehr"
+  ],
+  "note": "rose mauve (Ulta); shade name verified at source"
  }
 ]

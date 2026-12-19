@@ -54,9 +54,11 @@ section[data-view]{display:none}section[data-view].on{display:block}
 .looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
 .look canvas{width:100%;aspect-ratio:4/5;border-radius:12px;display:block;margin-bottom:14px;background:var(--soft)}
 .meta{color:var(--mute);font-size:.9em}
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
-.item{display:flex;gap:12px;align-items:center}.item .sw{width:40px;height:40px}
-.item div{flex:1}.item small{display:block;color:var(--mute)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.item{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.item .sw{width:40px;height:40px}
+.item div{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}.item small{display:block;color:var(--mute)}
+.item button{flex:none;margin-inline-start:auto}
+.shelf .card{margin:0}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .note{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--hair);margin:0}
@@ -176,6 +178,12 @@ label.linkish:focus-within{outline:3px solid var(--accent)}
 .how li{counter-increment:h;display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
 .how li::before{content:counter(h);flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--champ);color:var(--champ);display:grid;place-items:center;font:500 15px var(--serif);margin-top:1px}
 .how.one li::before{display:none}
+.motion{display:inline-flex;align-items:center;gap:10px;margin:2px 0 10px;padding-block:6px;padding-inline:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font:500 15px var(--sans)}
+.motion svg{width:48px;height:32px;flex:none;color:var(--champ)}
+.motion b{font-weight:600}
+.why{margin:4px 0 10px;padding:10px 14px;border-inline-start:3px solid var(--champ);background:var(--bg);border-start-end-radius:12px;border-end-end-radius:12px;color:var(--ink)}
+.why b{color:var(--champ);font-weight:600;margin-inline-end:6px}
+:root.contrast .why b,:root.contrast .motion svg{color:var(--ink)}
 .fanhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 8px}
 .fanhead h3{margin:0;font:500 1.05em var(--serif);letter-spacing:0;color:var(--ink)}
 .fanhead small{color:var(--mute);font-size:13px}

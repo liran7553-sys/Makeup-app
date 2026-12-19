@@ -224,6 +224,17 @@ export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
         put('soft-light', 0.3 * a, faceW * 0.004);
         break;
       }
+      case 'lipliner': {
+        // a defined edge on the lip line, filled a little inward so no "frame" shows when the lipstick wears
+        lx.save(); poly(lx, g(P.lipOut)); lx.clip();
+        lx.strokeStyle = c; lx.lineJoin = 'round'; lx.lineWidth = faceW * 0.022; poly(lx, g(P.lipOut)); lx.stroke();
+        lx.restore();
+        lx.globalCompositeOperation = 'destination-out'; poly(lx, g(P.lipIn)); lx.fill();
+        lx.globalCompositeOperation = 'source-over';
+        put('color', 0.5 * a, faceW * 0.003);
+        put('multiply', 0.6 * a, faceW * 0.003);
+        break;
+      }
     }
   }
 }
@@ -317,6 +328,7 @@ function zones(L, g, faceW, s) {
     case 'blush': for (const e of P.eyes) out.push({ circle: avg(g(e.cheek)), r: faceW * 0.12 }); break;
     case 'highlighter': for (const { p, r } of hlSpots(L, g, faceW)) out.push({ circle: p, r }); break;
     case 'lipstick': out.push({ poly: g(P.lipOut) }); break;
+    case 'lipliner': { const o = g(P.lipOut); out.push({ line: [...o, o[0], o[1]], w: faceW * 0.018 }); break; }
   }
   return out;
 }
@@ -365,6 +377,13 @@ function strokes(L, g, faceW, s) {
     case 'highlighter':
       for (const e of P.eyes) { const c = avg(g(e.bone)); out.push([lerp(c, L[e.temple], -0.15), lerp(c, L[e.temple], 0.5)]); }
       break;
+    case 'lipliner': {
+      // X on the cupid's bow, a dot in the middle of the lower lip, then from each corner inward in short strokes
+      out.push([L[37], lerp(L[37], L[0], 1.5)], [L[267], lerp(L[267], L[0], 1.5)]);
+      out.push([{ x: L[17].x, y: L[17].y + faceW * 0.03 }, L[17]]);
+      out.push([L[61], lerp(L[61], L[0], 0.45)], [L[291], lerp(L[291], L[0], 0.45)]);
+      break;
+    }
     case 'lipstick': {
       const c = lerp(L[0], L[13], 0.5);
       out.push([c, lerp(c, L[61], 0.85)], [c, lerp(c, L[291], 0.85)]);
@@ -495,7 +514,7 @@ export function faceCrop(lmNorm, sw, sh, aspect = 0.8) {
 // ---------- focus: zoom the mirror to where the current step goes ----------
 export const EYE_CATS = new Set(['brows', 'eyeshadow', 'eyeliner', 'mascara']);
 // How close the mirror may come, relative to framing the whole face.
-const MAXZ = { brows: 2.3, eyeshadow: 2.3, eyeliner: 2.4, mascara: 2.3, lipstick: 2, blush: 1.5, highlighter: 1.5, concealer: 1.6, foundation: 1, powder: 1 };
+const MAXZ = { brows: 2.3, eyeshadow: 2.3, eyeliner: 2.4, mascara: 2.3, lipstick: 2, lipliner: 2.2, blush: 1.5, highlighter: 1.5, concealer: 1.6, foundation: 1, powder: 1 };
 export const maxZoom = (step) => (step ? MAXZ[step.cat] ?? 1 : 1);
 // Bounding box (source px) of the step's area; eye steps only the active eye. Padded 35%.
 export function focusBox(lmNorm, step, sw, sh, mirror, eye = 0) {

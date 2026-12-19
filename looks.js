@@ -15,20 +15,31 @@ const eye = (skin, o, roles, opt = {}) => roles.map((r) => ({
   lid: { k: 'eyeLid', cat: 'eyeshadow', role: 'lid', c: opt.lid || o.accent, a: opt.la ?? 1, shimmer: true, min: 2 },
   highlight: { k: 'eyeHighlight', cat: 'eyeshadow', role: 'highlight', c: '#f3dfc4', min: 1 }
 })[r]);
+// Lip liner before a matte, red, dark or nude-with-smoky lip (makeup artist, 2026-12-19 19:27):
+// a touch deeper than the lipstick, never much darker. The app swaps in the liner that pairs with her lipstick.
+const liner = (lip) => ({ k: 'lipliner', cat: 'lipliner', c: mix(lip, '#3a1a1a', 0.14), min: 3 });
 const RECIPES = {
   natural: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#5a4032', min: 3 }, ...eye(skin, o, ['transition', 'lid'], { ta: 0.7, lid: o.soft, la: 0.6 }), { k: 'mascara', cat: 'mascara', c: '#1a1414', min: 2 }, { k: 'blush', cat: 'blush', c: '#e07b7b', min: 2 }, { k: 'lipstick', cat: 'lipstick', c: o.nudeLip, a: 0.7, min: 2 }],
   soft: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#5a4032', min: 3 }, ...eye(skin, o, ['transition', 'lid', 'highlight']), { k: 'eyeliner', cat: 'eyeliner', c: '#3b2a22', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#1a1414', min: 2 }, { k: 'blush', cat: 'blush', c: '#e88a8a', min: 2 }, { k: 'lipstick', cat: 'lipstick', c: '#c86d80', min: 2 }],
-  smoky: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, ...eye(skin, o, ['transition', 'depth', 'lid', 'highlight'], { deep: mix(o.deep, '#3a2620', 0.5) }), { k: 'eyeliner', cat: 'eyeliner', c: '#111111', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', a: 1.2, min: 2 }, { k: 'blush', cat: 'blush', c: '#c98080', a: 0.6, min: 2 }, { k: 'lipstick', cat: 'lipstick', c: '#b88078', a: 0.6, min: 2 }],
-  redlip: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, ...eye(skin, o, ['transition'], { ta: 0.7 }), { k: 'eyelinerWing', cat: 'eyeliner', c: '#111111', wing: true, min: 5 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', min: 2 }, { k: 'blush', cat: 'blush', c: '#d98080', a: 0.5, min: 2 }, { k: 'lipstickBold', cat: 'lipstick', c: o.red, a: 1.15, min: 4 }],
-  glam: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, ...eye(skin, o, ['transition', 'depth', 'lid', 'highlight'], { lid: '#c09050' }), { k: 'eyeliner', cat: 'eyeliner', c: '#111111', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', a: 1.2, min: 2 }, { k: 'blush', cat: 'blush', c: '#d97a7a', min: 2 }, { k: 'highlighter', cat: 'highlighter', c: '#fff1d6', min: 2 }, { k: 'lipstick', cat: 'lipstick', c: '#a8505a', min: 2 }]
+  smoky: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, ...eye(skin, o, ['transition', 'depth', 'lid', 'highlight'], { deep: mix(o.deep, '#3a2620', 0.5) }), { k: 'eyeliner', cat: 'eyeliner', c: '#111111', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', a: 1.2, min: 2 }, { k: 'blush', cat: 'blush', c: '#c98080', a: 0.6, min: 2 }, liner('#b88078'), { k: 'lipstick', cat: 'lipstick', c: '#b88078', a: 0.6, min: 2 }],
+  redlip: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, ...eye(skin, o, ['transition'], { ta: 0.7 }), { k: 'eyelinerWing', cat: 'eyeliner', c: '#111111', wing: true, min: 5 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', min: 2 }, { k: 'blush', cat: 'blush', c: '#d98080', a: 0.5, min: 2 }, liner(o.red), { k: 'lipstickBold', cat: 'lipstick', c: o.red, a: 1.15, min: 4 }],
+  glam: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, ...eye(skin, o, ['transition', 'depth', 'lid', 'highlight'], { lid: '#c09050' }), { k: 'eyeliner', cat: 'eyeliner', c: '#111111', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', a: 1.2, min: 2 }, { k: 'blush', cat: 'blush', c: '#d97a7a', min: 2 }, { k: 'highlighter', cat: 'highlighter', c: '#fff1d6', min: 2 }, liner('#a8505a'), { k: 'lipstick', cat: 'lipstick', c: '#a8505a', min: 2 }]
+};
+// How the hand moves in each step (researcher 2026-12-19 19:13, from how top artists teach):
+// shown in the mirror as a small animated icon next to the step. Labels: motion.<id> in i18n.
+export const MOTION = {
+  foundation: 'tap', concealerEyes: 'tap', concealerSpot: 'dot', powder: 'press', brows: 'strokes',
+  eyeTransition: 'sweep', eyeDepth: 'vShape', eyeLid: 'tap', eyeHighlight: 'dot', eyeliner: 'line',
+  eyelinerWing: 'wing', mascara: 'comb', blush: 'up', highlighter: 'tap', lipliner: 'inward',
+  lipstick: 'outward', lipstickBold: 'outward'
 };
 // For the lookbook: where the look puts its weight (1-5), how hard it is, total minutes incl. drying.
 export const META = {
   natural: { skin: 4, eyes: 2, lips: 2, level: 'easy', mins: 20 },
   soft: { skin: 3, eyes: 3, lips: 3, level: 'easy', mins: 25 },
-  smoky: { skin: 3, eyes: 5, lips: 1, level: 'pro', mins: 35 },
-  redlip: { skin: 3, eyes: 3, lips: 5, level: 'mid', mins: 30 },
-  glam: { skin: 4, eyes: 4, lips: 3, level: 'pro', mins: 35 }
+  smoky: { skin: 3, eyes: 5, lips: 1, level: 'pro', mins: 38 },
+  redlip: { skin: 3, eyes: 3, lips: 5, level: 'mid', mins: 33 },
+  glam: { skin: 4, eyes: 4, lips: 3, level: 'pro', mins: 38 }
 };
 const OUTFIT = {
   black: { accent: '#9a6a5a', soft: '#c8957a', deep: '#4a2a2a', red: '#b3122a', nudeLip: '#c46a6a' },

@@ -1,10 +1,10 @@
 import { render, drawGuide, measureSkin, faceCrop, focusBox, maxZoom, EYE_CATS } from './makeup.js';
 import { hexLab, labHex, dE, describeSkin } from './color.js';
-import { buildLooks, withShelf, OCCASIONS, OUTFITS, META } from './looks.js';
+import { buildLooks, withShelf, OCCASIONS, OUTFITS, META, MOTION } from './looks.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const CATS = ['foundation', 'concealer', 'powder', 'brows', 'eyeshadow', 'eyeliner', 'mascara', 'blush', 'highlighter', 'lipstick', 'other'];
+const CATS = ['foundation', 'concealer', 'powder', 'brows', 'eyeshadow', 'eyeliner', 'mascara', 'blush', 'highlighter', 'lipliner', 'lipstick', 'other'];
 
 // ---------- storage (this device only) ----------
 const store = {
@@ -211,7 +211,7 @@ function drawLooks(shuffle) {
   $('lbDock').classList.toggle('hidden', need);
   $('lbDetail').classList.toggle('hidden', need);
   if (need) { $('lbBook').textContent = ''; $('lookList').innerHTML = `<a class="btn" href="#home">${esc(t('home.take'))}</a>`; $('lbPager').innerHTML = ''; return; }
-  S.looks = buildLooks(S.occ, S.outfit, face.skin).map((l) => ({ ...l, steps: withShelf(withBlush(l.id, l.steps), shelf) }));
+  S.looks = buildLooks(S.occ, S.outfit, face.skin).map((l) => ({ ...l, steps: linerFollowsLip(withShelf(withBlush(l.id, l.steps), shelf)) }));
   S.sel = Math.min(S.sel, S.looks.length - 1);
   $('lbBook').textContent = t('looks.book', { n: S.looks.length });
   const n = String(S.looks.length).padStart(2, '0');
@@ -415,7 +415,7 @@ $('shotTake').onclick = takeShot;
 
 // ---------- real products (data/products.json, kept by the makeup artist) ----------
 let products = [];
-const PCAT = { brow: 'brows', setting: 'powder', 'lip-liner': 'lipstick', 'lip-gloss': 'lipstick' };
+const PCAT = { brow: 'brows', setting: 'powder', 'lip-liner': 'lipliner', 'lip-gloss': 'lipstick' };
 fetch('data/products.json').then((r) => r.json()).then((list) => {
   products = list.filter((p) => /^#[0-9a-f]{6}$/i.test(p.hex)).map((p) => ({ ...p, cat: PCAT[p.category] || p.category }));
   if (S.look && $('togMain').offsetParent) drawStep();
@@ -430,12 +430,16 @@ const norm = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9\u0590-\u05ff
 // Is this product on her shelf? Same brand, and the shade name appears in what she saved.
 function owned(p) {
   const shade = norm(p.shade).split(' ')[0];
-  return shelf.some((o) => norm(o.brand) && norm(p.brand).startsWith(norm(o.brand).split(' ')[0]) && shade && norm([o.name, o.shade].join(' ')).includes(shade));
+  return shelf.some((o) => (!o.cat || !p.cat || o.cat === p.cat) && norm(o.brand) && norm(p.brand).startsWith(norm(o.brand).split(' ')[0]) && shade && norm([o.name, o.shade].join(' ')).includes(shade));
 }
 // Shades of real products for a step: lipsticks cool -> warm, foundations closest to her skin.
 function shadesFor(step) {
   let list = products.filter((p) => p.cat === step.cat);
   if (!list.length) return [];
+  if (step.cat === 'lipliner') {
+    const pair = (p) => (step.lip && (p.pairs_with || []).includes(step.lip.id) ? 0 : 1);
+    return list.sort((a, b) => pair(a) - pair(b) || dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
+  }
   if (step.cat === 'eyeshadow') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
   else if ((step.cat === 'foundation' || step.cat === 'concealer') && face) list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
   else if (step.cat === 'blush') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c));
@@ -473,7 +477,23 @@ const MODES = ['guide', 'preview', 'full'];
 const LIGHTS = ['day', 'eve', 'flash'];
 function lookSteps() {
   const picks = S.look.picks || {};
-  return withShelf(S.look.base || (S.look.base = S.look.steps), shelf).map((s, i) => picks[i] ? { ...s, c: picks[i].hex, own: null, pick: picks[i] } : s);
+  return linerFollowsLip(withShelf(S.look.base || (S.look.base = S.look.steps), shelf).map((s, i) => picks[i] ? { ...s, c: picks[i].hex, own: null, pick: picks[i] } : s));
+}
+// The lip liner follows the lipstick she uses: the pencil made for that lipstick (pairs_with),
+// otherwise a real pencil close to it and never lighter. Her own pencil or her pick always wins.
+function linerFollowsLip(steps) {
+  const li = steps.findIndex((s) => s.cat === 'lipstick'), lip = steps[li];
+  if (!lip) return steps;
+  const lipP = lip.pick || lip.rec || products.filter((p) => p.cat === 'lipstick').sort((a, b) => dE(a.hex, lip.c) - dE(b.hex, lip.c))[0];
+  return steps.map((s) => {
+    if (s.cat !== 'lipliner' || s.pick || s.own) return s.cat === 'lipliner' ? { ...s, lip: lipP } : s;
+    const pens = products.filter((p) => p.cat === 'lipliner');
+    const paired = lipP && pens.find((p) => (p.pairs_with || []).includes(lipP.id));
+    const lipL = hexLab(lip.c)[0];
+    const near = pens.filter((p) => hexLab(p.hex)[0] <= lipL + 2 && hexLab(p.hex)[0] >= lipL - 10).sort((a, b) => dE(a.hex, lip.c) - dE(b.hex, lip.c))[0];
+    const p = paired || near;
+    return p ? { ...s, c: p.hex, rec: p, lip: lipP } : { ...s, lip: lipP };
+  });
 }
 function drawTogether() {
   const on = !!(S.look && face);
@@ -553,10 +573,36 @@ function drawStep(sayIt) {
   const s = steps[i], how = splitHow(t('step.' + s.k + '.b'));
   $('step').innerHTML = `<p class="eyebrow">${esc(t('tog.step', { a: i + 1, b: n }))} · ${esc(t('cat.' + s.cat))} · ${esc(t('common.minutes', { n: s.min }))}</p>
     <h2>${esc(t('step.' + s.k))}</h2>
-    <ol class="how${how.length < 2 ? ' one' : ''}">${how.map((h) => `<li>${esc(h)}</li>`).join('')}</ol>`;
+    ${motionChip(s)}
+    <ol class="how${how.length < 2 ? ' one' : ''}">${how.map((h) => `<li>${esc(h)}</li>`).join('')}</ol>
+    ${has('step.' + s.k + '.why') ? `<p class="why"><b>${esc(t('tog.why'))}</b>${esc(t('step.' + s.k + '.why'))}</p>` : ''}`;
   drawFan(s, i);
   animate();
-  if (sayIt) { announce(t('tog.step', { a: i + 1, b: n }) + ': ' + t('step.' + s.k)); if (prefs.speak) speak(t('step.' + s.k) + '. ' + t('step.' + s.k + '.b')); }
+  if (sayIt) { announce(t('tog.step', { a: i + 1, b: n }) + ': ' + t('step.' + s.k)); if (prefs.speak) speak(stepSpeech(s)); }
+}
+const has = (key) => !!(L.s[key] ?? langs.he.s[key]);
+const stepSpeech = (s) => [t('step.' + s.k), t('step.' + s.k + '.b'), has('step.' + s.k + '.why') ? t('step.' + s.k + '.why') : ''].filter(Boolean).join('. ');
+// A small animated icon of the hand movement: a dot travelling along the stroke, or taps.
+const MOTION_SVG = {
+  tap: { taps: [[13, 18], [24, 12], [35, 18]] }, dot: { taps: [[24, 16]] }, press: { taps: [[17, 16], [31, 16]], press: true },
+  strokes: { d: 'M10 23 L16 14 M21 23 L27 13 M32 22 L38 12' }, sweep: { d: 'M10 19 Q24 7 38 19', alt: true },
+  vShape: { d: 'M40 7 L15 16 L40 25' }, line: { d: 'M7 20 Q24 11 41 18' }, wing: { d: 'M6 21 Q22 12 36 18 L44 9' },
+  comb: { d: 'M14 27 L17 7 M24 27 L24 6 M34 27 L31 7' }, up: { d: 'M12 25 Q24 20 40 7' },
+  inward: { d: 'M5 18 L19 16 M43 18 L29 16' }, outward: { d: 'M24 16 L7 19 M24 16 L41 19' }
+};
+function motionChip(s) {
+  const id = MOTION[s.k], m = MOTION_SVG[id];
+  if (!m) return '';
+  const calm = prefs.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let body;
+  if (m.taps) {
+    body = m.taps.map(([x, y], j) => `<circle cx="${x}" cy="${y}" r="${m.press ? 5 : 4}" fill="currentColor" opacity="${calm ? 0.9 : 0.25}">${calm ? '' : `<animate attributeName="opacity" values=".25;1;.25" dur="1.5s" begin="${(j * 0.5).toFixed(1)}s" repeatCount="indefinite"/><animate attributeName="r" values="${m.press ? '5;3.5;5' : '3;5;3'}" dur="1.5s" begin="${(j * 0.5).toFixed(1)}s" repeatCount="indefinite"/>`}</circle>`).join('');
+  } else {
+    const end = m.d.trim().split(/\s+/).slice(-2);
+    body = `<path d="${m.d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 4" opacity=".55"/>`
+      + (calm ? `<circle r="4" fill="currentColor" cx="${end[0]}" cy="${end[1]}"/>` : `<circle r="4" fill="currentColor"><animateMotion dur="1.8s" repeatCount="indefinite" path="${m.d}"${m.alt ? ' keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"' : ''}/></circle>`);
+  }
+  return `<p class="motion"><svg viewBox="0 0 48 32" aria-hidden="true">${body}</svg><span>${esc(t('tog.motion'))} <b>${esc(t('motion.' + id))}</b></span></p>`;
 }
 function prodCard(s) {
   const dot = (c) => `<span class="dot" style="background:${esc(c)}"></span>`;
@@ -564,6 +610,10 @@ function prodCard(s) {
     const p = s.pick;
     return `<div class="prod">${dot(p.hex)}<div><b>${esc(p.brand)} · ${esc(p.shade)}</b><small>${esc(p.line)} · ${esc(t('finish.' + p.finish))}${owned(p) ? ' · ' + esc(t('fan.ownYes')) : ''}</small>
       ${/^https:\/\//.test(p.source_url || '') ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(t('shelf.src'))}</a>` : ''}</div></div>`;
+  }
+  if (s.rec && s.cat === 'lipliner') {
+    const p = s.rec, paired = s.lip && (p.pairs_with || []).includes(s.lip.id);
+    return `<div class="prod">${dot(p.hex)}<div><b>${esc(p.brand)} · ${esc(p.shade)}</b><small>${esc(paired ? t('tog.pairs', { p: s.lip.brand + ' ' + s.lip.shade }) : t('tog.near'))}</small></div></div>`;
   }
   if (s.own) return `<div class="prod">${dot(/^#[0-9a-f]{6}$/i.test(s.own.color) ? s.own.color : '#ccc')}<div><b>${esc([s.own.brand, s.own.name, s.own.shade].filter(Boolean).join(' '))}</b><small>${esc(t('fan.fromShelf'))}</small></div></div>`;
   return `<div class="prod">${dot(s.c)}<div><b>${esc(t('fan.suggestT'))}</b><small>${esc(t('tog.suggest', { c: t('cat.' + s.cat) }))}</small></div></div>`;
@@ -590,7 +640,7 @@ const go = (d) => { S.step = Math.max(0, Math.min(S.look.steps.length, S.step + 
 $('nextBtn').onclick = () => go(1);
 $('prevBtn').onclick = () => go(-1);
 $('againBtn').onclick = () => { stepT0 = performance.now(); animate(); announce(t('tog.again')); };
-$('readBtn').onclick = () => { const s = S.look.steps[S.step]; speak(s ? t('step.' + s.k) + '. ' + t('step.' + s.k + '.b') : t('tog.done')); };
+$('readBtn').onclick = () => { const s = S.look.steps[S.step]; speak(s ? stepSpeech(s) : t('tog.done')); };
 addEventListener('keydown', (e) => {
   if (!$('togMain').offsetParent || /INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) return;
   const fwd = L.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight', back = L.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
@@ -759,7 +809,7 @@ $('prodForm').addEventListener('submit', (e) => {
 });
 
 // Product lookup by barcode in Open Beauty Facts, an open product database.
-const OBF_CAT = [[/lipstick|lip-gloss|lip-colou?r|lip-liner|lips/, 'lipstick'], [/mascara/, 'mascara'], [/foundation|bb-cream|cc-cream/, 'foundation'],
+const OBF_CAT = [[/lip-?liner|lip-pencil/, 'lipliner'], [/lipstick|lip-gloss|lip-colou?r|lips/, 'lipstick'], [/mascara/, 'mascara'], [/foundation|bb-cream|cc-cream/, 'foundation'],
   [/concealer/, 'concealer'], [/eyeliner|eye-liner|kohl/, 'eyeliner'], [/eye-?shadow/, 'eyeshadow'], [/blush/, 'blush'], [/highlight/, 'highlighter'],
   [/powder/, 'powder'], [/brow/, 'brows']];
 async function lookupCode(code) {
