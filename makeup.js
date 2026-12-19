@@ -328,7 +328,12 @@ function zones(L, g, faceW, s) {
     case 'blush': for (const e of P.eyes) out.push({ circle: avg(g(e.cheek)), r: faceW * 0.12 }); break;
     case 'highlighter': for (const { p, r } of hlSpots(L, g, faceW)) out.push({ circle: p, r }); break;
     case 'lipstick': out.push({ poly: g(P.lipOut) }); break;
-    case 'lipliner': { const o = g(P.lipOut); out.push({ line: [...o, o[0], o[1]], w: faceW * 0.018 }); break; }
+    case 'lipliner': {
+      const o = g(P.lipOut);
+      out.push({ line: [...o, o[0], o[1]], w: faceW * 0.018 });
+      out.push({ circle: L[17], r: faceW * 0.014 }); // the dot in the middle of the lower lip
+      break;
+    }
   }
   return out;
 }
@@ -379,8 +384,9 @@ function strokes(L, g, faceW, s) {
       break;
     case 'lipliner': {
       // X on the cupid's bow, a dot in the middle of the lower lip, then from each corner inward in short strokes
-      out.push([L[37], lerp(L[37], L[0], 1.5)], [L[267], lerp(L[267], L[0], 1.5)]);
-      out.push([{ x: L[17].x, y: L[17].y + faceW * 0.03 }, L[17]]);
+      // two short strokes crossing on the dip of the bow, each from above one peak down past the centre
+      const d = faceW * 0.045, c0 = L[0];
+      out.push([{ x: c0.x - d, y: c0.y - d * 0.55 }, { x: c0.x + d * 0.6, y: c0.y + d * 0.35 }], [{ x: c0.x + d, y: c0.y - d * 0.55 }, { x: c0.x - d * 0.6, y: c0.y + d * 0.35 }]);
       out.push([L[61], lerp(L[61], L[0], 0.45)], [L[291], lerp(L[291], L[0], 0.45)]);
       break;
     }

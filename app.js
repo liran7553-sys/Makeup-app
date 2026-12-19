@@ -486,6 +486,8 @@ function linerFollowsLip(steps) {
   if (!lip) return steps;
   const lipP = lip.pick || lip.rec || products.filter((p) => p.cat === 'lipstick').sort((a, b) => dE(a.hex, lip.c) - dE(b.hex, lip.c))[0];
   return steps.map((s) => {
+    // the lipstick step suggests the same real lipstick the liner was matched to
+    if (s.cat === 'lipstick') return s.pick || s.own || !lipP ? s : { ...s, rec: lipP };
     if (s.cat !== 'lipliner' || s.pick || s.own) return s.cat === 'lipliner' ? { ...s, lip: lipP } : s;
     const pens = products.filter((p) => p.cat === 'lipliner');
     const paired = lipP && pens.find((p) => (p.pairs_with || []).includes(lipP.id));
@@ -611,9 +613,11 @@ function prodCard(s) {
     return `<div class="prod">${dot(p.hex)}<div><b>${esc(p.brand)} · ${esc(p.shade)}</b><small>${esc(p.line)} · ${esc(t('finish.' + p.finish))}${owned(p) ? ' · ' + esc(t('fan.ownYes')) : ''}</small>
       ${/^https:\/\//.test(p.source_url || '') ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(t('shelf.src'))}</a>` : ''}</div></div>`;
   }
-  if (s.rec && s.cat === 'lipliner') {
+  if (s.rec && (s.cat === 'lipliner' || s.cat === 'lipstick')) {
     const p = s.rec, paired = s.lip && (p.pairs_with || []).includes(s.lip.id);
-    return `<div class="prod">${dot(p.hex)}<div><b>${esc(p.brand)} · ${esc(p.shade)}</b><small>${esc(paired ? t('tog.pairs', { p: s.lip.brand + ' ' + s.lip.shade }) : t('tog.near'))}</small></div></div>`;
+    // "made for" only within the same brand; across brands the database says "goes with"
+    const why = s.cat === 'lipstick' ? esc(t('fan.suggestT')) : paired ? esc(t(p.brand === s.lip.brand ? 'tog.madeFor' : 'tog.pairs', { p: '\u0000' })).replace('\u0000', `<bdi>${esc(s.lip.brand + ' ' + s.lip.shade)}</bdi>`) : esc(t('tog.near'));
+    return `<div class="prod">${dot(p.hex)}<div><b><bdi>${esc(p.brand)} · ${esc(p.shade)}</bdi></b><small>${why}</small></div></div>`;
   }
   if (s.own) return `<div class="prod">${dot(/^#[0-9a-f]{6}$/i.test(s.own.color) ? s.own.color : '#ccc')}<div><b>${esc([s.own.brand, s.own.name, s.own.shade].filter(Boolean).join(' '))}</b><small>${esc(t('fan.fromShelf'))}</small></div></div>`;
   return `<div class="prod">${dot(s.c)}<div><b>${esc(t('fan.suggestT'))}</b><small>${esc(t('tog.suggest', { c: t('cat.' + s.cat) }))}</small></div></div>`;
