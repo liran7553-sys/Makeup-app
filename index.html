@@ -15,17 +15,17 @@
 /* "Atelier" design language: porcelain, ink, rouge, champagne hairlines, serif headings. */
 :root{color-scheme:light dark;
 --bg:light-dark(#F7F1EC,#0F0B0D);--card:light-dark(#FFFCF9,#17110F);--ink:light-dark(#1C1418,#F7F1EC);--mute:light-dark(#6B5A60,#C9B6BC);
---rouge:light-dark(#7A1F35,#E07A8F);--champ:#B8936A;--nude:light-dark(#E9D6CC,#3A2C30);--soft:light-dark(#F3E8E1,#221A1D);
+--rouge:light-dark(#7A1F35,#E07A8F);--champ:#B8936A;--champ-ink:light-dark(#8A6A45,#D9B98F);--nude:light-dark(#E9D6CC,#3A2C30);--soft:light-dark(#F3E8E1,#221A1D);
 --line:light-dark(rgba(184,147,106,.45),rgba(184,147,106,.35));--hair:light-dark(#F0E6DF,#2A2024);--accent:light-dark(#9E2F49,#E07A8F);
 --stage:#0F0B0D;--ease:cubic-bezier(.2,.8,.2,1);--shadow:0 -12px 40px rgba(28,20,24,.08);
 --serif:"Frank Ruhl Libre",Georgia,serif;--sans:Assistant,Arial,sans-serif;--fs:17px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root.contrast{--bg:light-dark(#fff,#000);--card:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--mute:light-dark(#000,#fff);--line:light-dark(#000,#fff);--hair:light-dark(#000,#fff);--soft:light-dark(#fff,#000);--nude:light-dark(#000,#fff);--champ:light-dark(#000,#fff);--rouge:light-dark(#000,#fff)}
+:root.contrast{--bg:light-dark(#fff,#000);--card:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--mute:light-dark(#000,#fff);--line:light-dark(#000,#fff);--hair:light-dark(#000,#fff);--soft:light-dark(#fff,#000);--nude:light-dark(#000,#fff);--champ:light-dark(#000,#fff);--champ-ink:light-dark(#000,#fff);--rouge:light-dark(#000,#fff)}
 :root.t2{--fs:19px}:root.t3{--fs:22px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:var(--serif);font-weight:300;line-height:1.15;margin:0 0 .4em}
-h1{font-size:clamp(30px,6vw,40px)}h2{font-size:1.4em}h3{font-family:var(--sans);font-weight:600;font-size:.75em;letter-spacing:.14em;color:var(--champ);margin-top:1.2em}
+h1{font-size:clamp(30px,6vw,40px)}h2{font-size:1.4em}h3{font-family:var(--sans);font-weight:700;font-size:.8em;color:var(--champ-ink);margin-top:1.2em}
 :root.contrast h3{color:var(--ink)}
 p{margin:0 0 .8em}
 button,.btn{font:600 1em var(--sans);min-height:52px;padding:10px 24px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--card);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .2s var(--ease)}
@@ -87,9 +87,9 @@ dialog.ritual[open]{display:flex}
 .roval{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#000}
 .roval video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
 .rring{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);overflow:visible}
-.rring path{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke}
-.rring .trk{stroke:rgba(255,255,255,.14);stroke-width:3}
-.rring .arc{stroke:#F2C46D;stroke-width:3;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .8s var(--ease),stroke .4s}
+.rring path{fill:none}
+.rring .trk{stroke:rgba(255,255,255,.14);stroke-width:1}
+.rring .arc{stroke:#F2C46D;stroke-width:1;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;transition:stroke-dashoffset .8s var(--ease),stroke .4s,opacity .3s}
 .rring .arc.ok{stroke:#8FD3B0}
 .rcount{position:absolute;inset:0;display:grid;place-items:center;font:300 96px/1 var(--serif);color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6);pointer-events:none}
 .rflash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
@@ -121,7 +121,7 @@ dialog.ritual[open]{display:flex}
 .tmatch li{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--card)}
 .tmatch li.best{border-color:var(--rouge);box-shadow:0 0 0 1px var(--rouge)}
 .tmatch .sw{flex:none;width:46px;height:46px;border-radius:50%;box-shadow:inset 0 -6px 10px rgba(0,0,0,.18),inset 0 4px 8px rgba(255,255,255,.25)}
-.tmatch .br{display:block;font-size:11px;letter-spacing:.12em;color:var(--champ);font-weight:700}
+.tmatch .br{display:block;font-size:11px;letter-spacing:.12em;color:var(--champ-ink);font-weight:700}
 .tmatch .sh{display:block;font:400 19px/1.2 var(--serif)}
 .tmatch small{color:var(--mute);font-size:13px}
 .tmatch .pc{margin-inline-start:auto;font:400 22px/1 var(--serif);color:var(--rouge);text-align:center}
@@ -142,14 +142,14 @@ label.linkish:focus-within{outline:3px solid var(--accent)}
 .light-eve canvas,.light-eve~.avcol canvas,.light-eve .pip canvas{filter:sepia(.22) saturate(1.12) contrast(1.08) brightness(.9)}
 .light-flash canvas,.light-flash~.avcol canvas,.light-flash .pip canvas{filter:brightness(1.14) contrast(1.06) saturate(.92)}
 .glass{background:rgba(15,11,13,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px}
-.tag{position:absolute;inset-block-start:14px;font:600 12px/1 var(--sans);letter-spacing:.12em;padding:8px 12px;z-index:2}
+.tag{position:absolute;inset-block-start:14px;font:700 12px/1 var(--sans);padding:8px 12px;z-index:2}
 .tag.l{left:14px}.tag.r{right:14px}
 .stage .cmp{display:none}.stage.compare .cmp{display:block}
 .divider{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;margin-left:-1px;background:linear-gradient(transparent,#fff 15%,#fff 85%,transparent);pointer-events:none;z-index:2}
 .knob{position:absolute;top:50%;left:50%;width:48px;height:48px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,252,249,.92);box-shadow:0 6px 24px rgba(0,0,0,.35);display:grid;place-items:center;color:#7A1F35;font-size:20px}
 .range{position:absolute;inset:0;opacity:0;cursor:ew-resize;width:100%;height:100%;margin:0;direction:ltr;z-index:3;min-height:0;padding:0}
 .compare .range:focus-visible~.divider .knob{outline:3px solid #fff;outline-offset:3px}
-.lab{position:absolute;inset-block-start:14px;inset-inline-start:14px;font-size:12px;letter-spacing:.08em;padding:7px 12px;z-index:2}
+.lab{position:absolute;inset-block-start:14px;inset-inline-start:14px;font-size:12px;padding:7px 12px;z-index:2}
 .compare .lab{display:none}
 .fmap{all:unset;box-sizing:border-box;position:absolute;inset-block-start:14px;inset-inline-end:14px;width:84px;height:105px;border-radius:14px;overflow:hidden;border:1.5px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:4;cursor:pointer;background:#211a1d}
 .fmap.hidden{display:none}
@@ -163,14 +163,16 @@ label.linkish:focus-within{outline:3px solid var(--accent)}
 .light button{min-height:38px;padding:0 13px;border:0;background:transparent;color:#fff;font-size:13px}
 .light button[aria-pressed=true]{background:#fff;color:#1C1418}
 .pip{position:absolute;inset-block-end:16px;right:14px;width:28%;aspect-ratio:3/4;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.4);background:#211a1d;z-index:4}
-.pip span,.avcol span{position:absolute;inset-block-end:6px;inset-inline:0;text-align:center;color:#fff;font-size:11px;letter-spacing:.1em;text-shadow:0 1px 4px #000}
+.pip span,.avcol span{position:absolute;inset-block-end:6px;inset-inline:0;text-align:center;color:#fff;font-size:11px;font-weight:600;text-shadow:0 1px 4px #000}
 .avcol{display:none;position:relative;background:#211a1d;overflow:hidden}
 .avcol canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .avcol span{inset-block-end:auto;inset-block-start:16px;font-size:12px}
 .panel{background:var(--card);padding:20px 20px 32px;border-radius:28px 28px 0 0;margin-top:-24px;position:relative;box-shadow:var(--shadow);z-index:5}
 .grip{display:none}
 .prog{display:flex;gap:6px;margin-bottom:16px}.prog i{flex:1;height:3px;border-radius:2px;background:var(--nude)}.prog i.d{background:var(--champ)}.prog i.c{background:var(--rouge)}
-.eyebrow{font:600 12px/1.3 var(--sans);letter-spacing:.14em;color:var(--champ);margin-bottom:8px}
+.eyebrow{font:700 12px/1.3 var(--sans);color:var(--champ-ink);margin-bottom:8px}
+/* Hebrew words break apart when letter-spaced; tracking is kept for Latin-script languages only */
+:root:not(:lang(he)) :is(h3,.eyebrow,.tag,.lab){letter-spacing:.12em}
 :root.contrast .eyebrow{color:var(--ink)}
 .step h2{font-size:clamp(30px,5vw,34px);margin-bottom:12px}
 .step h2 em{font-style:normal;color:var(--rouge);font-weight:500}
