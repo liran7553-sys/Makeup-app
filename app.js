@@ -242,7 +242,7 @@ function lookProducts(l) {
     seen.add(s.k);
     if (s.own) { out.push({ own: s.own, s }); continue; }
     const p = s.rec || products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0];
-    out.push(p ? { p, s } : { s });
+    if (p) out.push({ p, s }); // no real product yet (e.g. mascara): leave it out rather than show an empty "coming soon" card
   }
   // keep one card per category for the same product (both concealer jobs can share a shade)
   return out.filter((x, i) => !x.p || out.findIndex((y) => y.p?.id === x.p.id) === i);
@@ -451,7 +451,7 @@ function shadesFor(step) {
     const pair = (p) => (step.lip && (p.pairs_with || []).includes(step.lip.id) ? 0 : 1);
     return list.sort((a, b) => pair(a) - pair(b) || dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
   }
-  if (step.cat === 'eyeshadow') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
+  if (step.cat === 'eyeshadow' || step.cat === 'brows') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
   else if ((step.cat === 'foundation' || step.cat === 'concealer') && face) list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
   else if (step.cat === 'blush') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c));
   else list = list.sort((a, b) => (UT[a.undertone] ?? 1) - (UT[b.undertone] ?? 1) || luma(b.hex) - luma(a.hex));
