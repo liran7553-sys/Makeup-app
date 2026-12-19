@@ -13,7 +13,7 @@ const store = {
 };
 const prefs = Object.assign({ lang: 'he', text: 1, contrast: false, calm: false, speak: false }, store.get('prefs', {}));
 let shelf = store.get('shelf', []);
-const S = { occ: 'dinner', outfit: 'black', looks: [], look: null, step: 0, before: false, mode: 'guide' };
+const S = { occ: 'dinner', outfit: 'black', looks: [], look: null, step: 0, mode: 'guide', light: 'day', cut: 50 };
 
 // ---------- i18n ----------
 const langs = window.I18N;
@@ -23,6 +23,7 @@ function applyLang() {
   document.documentElement.lang = L.code;
   document.documentElement.dir = L.dir;
   document.querySelectorAll('[data-i]').forEach((e) => (e.textContent = t(e.dataset.i)));
+  document.querySelectorAll('[data-i-label]').forEach((e) => e.setAttribute('aria-label', t(e.dataset.iLabel)));
   document.title = t('app.name') + ': ' + t('app.tag');
 }
 
@@ -57,7 +58,7 @@ function route() {
   const v = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
   document.querySelectorAll('section[data-view]').forEach((s) => s.classList.toggle('on', s.dataset.view === v));
   document.querySelectorAll('#tabs a').forEach((a) => (a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  if (v !== 'together') stopCam();
+  if (v !== 'together') { stopCam(); stopAnim(); }
   ({ home: drawHome, looks: drawLooks, together: drawTogether, shelf: drawShelf, prefs: drawPrefs })[v]();
   window.scrollTo(0, 0);
 }
@@ -169,7 +170,7 @@ function drawLooks() {
 }
 $('occ').addEventListener('click', (e) => { const b = e.target.closest('[data-o]'); if (b) { S.occ = b.dataset.o; drawLooks(); } });
 $('outfit').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { S.outfit = b.dataset.f; drawLooks(); } });
-$('lookList').addEventListener('click', (e) => { const b = e.target.closest('[data-l]'); if (b) { S.look = S.looks[+b.dataset.l]; S.step = 0; location.hash = 'together'; } });
+$('lookList').addEventListener('click', (e) => { const b = e.target.closest('[data-l]'); if (b) { S.look = S.looks[+b.dataset.l]; S.look.picks = {}; S.step = 0; location.hash = 'together'; } });
 
 // ---------- camera ----------
 async function openCam() {
@@ -201,70 +202,155 @@ $('shotTake').onclick = async () => {
   await useSelfie(c.toDataURL('image/jpeg', 0.88));
 };
 
+// ---------- real products (data/products.json, kept by the makeup artist) ----------
+let products = [];
+const PCAT = { brow: 'brows', setting: 'powder', 'lip-liner': 'lipstick', 'lip-gloss': 'lipstick' };
+fetch('data/products.json').then((r) => r.json()).then((list) => {
+  products = list.filter((p) => /^#[0-9a-f]{6}$/i.test(p.hex)).map((p) => ({ ...p, cat: PCAT[p.category] || p.category }));
+  if (S.look && $('togMain').offsetParent) drawStep();
+}).catch((e) => console.warn('products', e));
+const UT = { cool: 0, neutral: 1, olive: 2, warm: 3 };
+const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const luma = (h) => { const [r, g, b] = rgb(h); return 0.3 * r + 0.59 * g + 0.11 * b; };
+const cd = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
+const norm = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, ' ').trim();
+// Is this product on her shelf? Same brand, and the shade name appears in what she saved.
+function owned(p) {
+  const shade = norm(p.shade).split(' ')[0];
+  return shelf.some((o) => norm(o.brand) && norm(p.brand).startsWith(norm(o.brand).split(' ')[0]) && shade && norm([o.name, o.shade].join(' ')).includes(shade));
+}
+// Shades of real products for a step: lipsticks cool -> warm, foundations closest to her skin.
+function shadesFor(step) {
+  let list = products.filter((p) => p.cat === step.cat);
+  if (!list.length) return [];
+  if (step.cat === 'foundation' && face) list = list.sort((a, b) => cd(a.hex, face.skin) - cd(b.hex, face.skin)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
+  else list = list.sort((a, b) => (UT[a.undertone] ?? 1) - (UT[b.undertone] ?? 1) || luma(b.hex) - luma(a.hex));
+  return list;
+}
+
 // ---------- together (live mirror + avatar step by step) ----------
-let cam = null, raf = 0, lastLm = null, miss = 0, frames = [], liveSize = 1;
+let cam = null, raf = 0, lastLm = null, miss = 0, frames = [], liveSize = 1, stepT0 = performance.now(), base = null, baseKey = '';
 const MODES = ['guide', 'preview', 'full'];
+const LIGHTS = ['day', 'eve', 'flash'];
+function lookSteps() {
+  const picks = S.look.picks || {};
+  return withShelf(S.look.base || (S.look.base = S.look.steps), shelf).map((s, i) => picks[i] ? { ...s, c: picks[i].hex, own: null, pick: picks[i] } : s);
+}
 function drawTogether() {
   const on = !!(S.look && face);
   $('togEmpty').classList.toggle('hidden', on);
   $('togMain').classList.toggle('hidden', !on);
-  if (!on) return;
-  S.look.steps = withShelf(S.look.steps, shelf);
-  $('togTitle').textContent = t('look.' + S.look.id);
+  if (!on) { stopAnim(); return; }
+  S.look.steps = lookSteps();
   $('modes').innerHTML = MODES.map((m) => `<button class="chip" role="radio" aria-checked="${m === S.mode}" data-m="${m}">${esc(t('mode.' + m))}</button>`).join('');
   $('modeHint').textContent = t('mode.' + S.mode + '.h');
+  $('light').innerHTML = LIGHTS.map((l) => `<button aria-pressed="${l === S.light}" data-lt="${l}">${esc(t('light.' + l))}</button>`).join('');
+  $('stage').className = 'stage light-' + S.light + (S.mode === 'guide' ? '' : ' compare');
+  $('stage').style.setProperty('--cut', S.cut + '%');
+  $('cut').value = S.cut;
+  $('readBtn').classList.toggle('hidden', !canSpeak);
   drawStep();
 }
 $('modes').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) { S.mode = b.dataset.m; drawTogether(); } });
+$('light').addEventListener('click', (e) => { const b = e.target.closest('[data-lt]'); if (b) { S.light = b.dataset.lt; drawTogether(); announce(t('light.' + S.light)); } });
+$('cut').addEventListener('input', (e) => { S.cut = +e.target.value; $('stage').style.setProperty('--cut', S.cut + '%'); });
 
 // What the mirror shows: makeup steps drawn, and which step's area to mark.
 function mirrorPlan() {
   const steps = S.look.steps, n = steps.length, i = S.step;
-  if (S.before) return { upto: 0, guide: null };
   if (S.mode === 'full') return { upto: n, guide: null };
-  if (S.mode === 'preview') return { upto: Math.min(n, i + 1), guide: null };
+  if (S.mode === 'preview') return { upto: Math.min(n, i + 1), guide: i < n ? steps[i] : null };
   return { upto: 0, guide: i < n ? steps[i] : null };
 }
+const photoView = (c) => { const k = c.width / face.crop.w; return { k, ox: -face.crop.x * k, oy: -face.crop.y * k }; };
+// Photo mirror (no camera): makeup is drawn once per change, the guide animates on top.
 function paintMirror() {
   if (cam) return; // the live loop draws it
   const c = $('mirror'), { upto, guide } = mirrorPlan();
-  paint(c, S.look.steps, upto);
-  if (guide) { const k = c.width / face.crop.w; drawGuide(c.getContext('2d'), face.img, face.lm, guide, { k, ox: -face.crop.x * k, oy: -face.crop.y * k }, false); }
+  const key = S.step + '|' + S.mode + '|' + S.look.steps.map((s) => s.c).join();
+  if (key !== baseKey || !base) {
+    paint(c, S.look.steps, upto);
+    base = base || document.createElement('canvas');
+    base.width = c.width; base.height = c.height; base.getContext('2d').drawImage(c, 0, 0);
+    paint($('mirrorBefore'), [], 0);
+    baseKey = key;
+  }
+  const x = c.getContext('2d');
+  x.drawImage(base, 0, 0);
+  if (guide) drawGuide(x, face.img, face.lm, guide, photoView(c), false, (performance.now() - stepT0) / 1000, prefs.calm);
 }
+let anim = 0;
+function animate() {
+  cancelAnimationFrame(anim);
+  if (cam || !S.look || !face || !$('togMain').offsetParent) return;
+  paintMirror();
+  if (!prefs.calm && mirrorPlan().guide) anim = requestAnimationFrame(animate);
+}
+const stopAnim = () => cancelAnimationFrame(anim);
+const splitHow = (txt) => txt.split(/(?<=[.!?])\s+/).filter(Boolean);
 function drawStep(sayIt) {
   const steps = S.look.steps, n = steps.length, i = S.step, done = i >= n;
-  paint($('avatar2'), steps, S.before ? 0 : i + (done ? 0 : 1));
-  paintMirror();
+  stepT0 = performance.now();
+  for (const id of ['avatar2', 'avatar3']) paint($(id), steps, done ? n : i + 1);
   $('mirrorLab').textContent = t(cam ? 'tog.mirror' : 'tog.mirrorPhoto');
   $('prog').innerHTML = steps.map((_, j) => `<i class="${j < i ? 'd' : j === i ? 'c' : ''}"></i>`).join('');
   $('prevBtn').disabled = i === 0;
   $('nextBtn').disabled = done;
+  $('againBtn').disabled = done;
+  $('nextBtn').textContent = t(i === n - 1 ? 'tog.finish' : 'tog.next');
   if (done) {
-    $('step').innerHTML = `<h2>${esc(t('tog.done'))}</h2>`;
+    $('step').innerHTML = `<p class="eyebrow">${esc(t('look.' + S.look.id))}</p><h2>${esc(t('tog.done'))}</h2><p>${esc(t('tog.doneB'))}</p>`;
+    $('fanBox').innerHTML = '';
     if (sayIt) speak(t('tog.done'));
+    animate();
     return;
   }
-  const s = steps[i], cat = t('cat.' + s.cat);
-  const prod = s.own
-    ? `<div class="prod"><span class="sw" style="background:${esc(s.own.color)}"></span><span>${esc(t('tog.yours', { p: [s.own.brand, s.own.name, s.own.shade].filter(Boolean).join(' ') }))}</span></div>`
-    : `<div class="prod"><span class="sw" style="background:${esc(s.c)}"></span><span>${esc(t('tog.suggest', { c: cat }))}</span></div>`;
-  $('step').innerHTML = `<p class="num">${esc(t('tog.step', { a: i + 1, b: n }))} · ${esc(t('common.minutes', { n: s.min }))}</p>
-    <h2>${esc(t('step.' + s.k))}</h2><p>${esc(t('step.' + s.k + '.b'))}</p>${prod}
-    ${canSpeak ? `<button class="ghost" id="readBtn">${esc(t('tog.read'))}</button>` : ''}`;
-  $('readBtn')?.addEventListener('click', () => speak(t('step.' + s.k) + '. ' + t('step.' + s.k + '.b')));
+  const s = steps[i], how = splitHow(t('step.' + s.k + '.b'));
+  $('step').innerHTML = `<p class="eyebrow">${esc(t('tog.step', { a: i + 1, b: n }))} · ${esc(t('cat.' + s.cat))} · ${esc(t('common.minutes', { n: s.min }))}</p>
+    <h2>${esc(t('step.' + s.k))}</h2>
+    <ol class="how${how.length < 2 ? ' one' : ''}">${how.map((h) => `<li>${esc(h)}</li>`).join('')}</ol>`;
+  drawFan(s, i);
+  animate();
   if (sayIt) { announce(t('tog.step', { a: i + 1, b: n }) + ': ' + t('step.' + s.k)); if (prefs.speak) speak(t('step.' + s.k) + '. ' + t('step.' + s.k + '.b')); }
 }
+function prodCard(s) {
+  const dot = (c) => `<span class="dot" style="background:${esc(c)}"></span>`;
+  if (s.pick) {
+    const p = s.pick;
+    return `<div class="prod">${dot(p.hex)}<div><b>${esc(p.brand)} · ${esc(p.shade)}</b><small>${esc(p.line)} · ${esc(t('finish.' + p.finish))}${owned(p) ? ' · ' + esc(t('fan.ownYes')) : ''}</small>
+      ${/^https:\/\//.test(p.source_url || '') ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(t('shelf.src'))}</a>` : ''}</div></div>`;
+  }
+  if (s.own) return `<div class="prod">${dot(/^#[0-9a-f]{6}$/i.test(s.own.color) ? s.own.color : '#ccc')}<div><b>${esc([s.own.brand, s.own.name, s.own.shade].filter(Boolean).join(' '))}</b><small>${esc(t('fan.fromShelf'))}</small></div></div>`;
+  return `<div class="prod">${dot(s.c)}<div><b>${esc(t('fan.suggestT'))}</b><small>${esc(t('tog.suggest', { c: t('cat.' + s.cat) }))}</small></div></div>`;
+}
+function drawFan(s, i) {
+  const list = shadesFor(s), sel = s.pick?.id;
+  $('fanBox').innerHTML = (list.length ? `<div class="fanhead"><h3>${esc(t('fan.title'))}</h3><small>${esc(t(s.cat === 'foundation' ? 'fan.nearSkin' : 'fan.count', { n: list.length }))}</small></div>
+    <div class="fan" role="group" aria-label="${esc(t('fan.title'))}">${list.map((p) => `<button aria-pressed="${p.id === sel}" data-pid="${esc(p.id)}" aria-label="${esc(p.brand + ' ' + p.shade)}">
+      <span class="dot" style="background:${esc(p.hex)}">${owned(p) ? `<span class="own">${esc(t('fan.own'))}</span>` : ''}</span><span class="n" aria-hidden="true">${esc(p.shade)}</span></button>`).join('')}</div>` : '') + prodCard(s);
+}
+$('fanBox').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pid]'); if (!b) return;
+  const p = products.find((x) => x.id === b.dataset.pid); if (!p) return;
+  const picks = S.look.picks || (S.look.picks = {});
+  if (picks[S.step]?.id === p.id) delete picks[S.step]; else picks[S.step] = p;
+  S.look.steps = lookSteps();
+  const left = $('fanBox').querySelector('.fan')?.scrollLeft;
+  drawStep();
+  const f = $('fanBox').querySelector('.fan'); if (f) f.scrollLeft = left;
+  $('fanBox').querySelector(`[data-pid="${CSS.escape(p.id)}"]`)?.focus();
+  announce(picks[S.step] ? p.brand + ' ' + p.shade : t('fan.cleared'));
+});
 const go = (d) => { S.step = Math.max(0, Math.min(S.look.steps.length, S.step + d)); drawStep(true); };
 $('nextBtn').onclick = () => go(1);
 $('prevBtn').onclick = () => go(-1);
+$('againBtn').onclick = () => { stepT0 = performance.now(); animate(); announce(t('tog.again')); };
+$('readBtn').onclick = () => { const s = S.look.steps[S.step]; speak(s ? t('step.' + s.k) + '. ' + t('step.' + s.k + '.b') : t('tog.done')); };
 addEventListener('keydown', (e) => {
   if (!$('togMain').offsetParent || /INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) return;
   const fwd = L.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight', back = L.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
   if (e.key === fwd) go(1); else if (e.key === back) go(-1);
 });
-const hold = (v) => () => { if (!S.look || S.before === v) return; S.before = v; drawStep(); };
-for (const [ev, v] of [['pointerdown', true], ['pointerup', false], ['pointerleave', false], ['pointercancel', false], ['keydown', true], ['keyup', false]]) $('beforeBtn').addEventListener(ev, (e) => { if (ev.startsWith('key') && e.key !== ' ' && e.key !== 'Enter') return; hold(v)(); });
-$('beforeBtn').addEventListener('contextmenu', (e) => e.preventDefault());
 
 function camError(key) { const n = $('camNote'); n.textContent = t(key); n.classList.remove('hidden'); }
 async function startCam() {
@@ -286,7 +372,8 @@ async function startCam() {
   $('mirrorLab').textContent = t('tog.mirror');
   announce(t('tog.mirror'));
   lastLm = null; miss = 0; frames = []; zoom = null;
-  const v = $('cam'), c = $('mirror'), x = c.getContext('2d');
+  stopAnim();
+  const v = $('cam'), c = $('mirror'), x = c.getContext('2d'), cb = $('mirrorBefore'), xb = cb.getContext('2d');
   let lastTs = -1;
   const loop = () => {
     if (!cam) return;
@@ -299,12 +386,13 @@ async function startCam() {
       // light smoothing so the makeup does not shake
       lastLm = lastLm ? lm.map((p, j) => ({ x: lastLm[j].x * 0.35 + p.x * 0.65, y: lastLm[j].y * 0.35 + p.y * 0.65, z: p.z })) : lm;
     } else if (++miss > 12) lastLm = null;
-    const W = Math.round(480 * liveSize), H = Math.round(600 * liveSize);
-    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    const W = Math.round(480 * liveSize), H = Math.round(640 * liveSize);
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; cb.width = W; cb.height = H; }
     const view = frameFace(W, H, v.videoWidth, v.videoHeight, lastLm);
     const { upto, guide } = mirrorPlan();
     render(x, v, lastLm, S.look.steps, upto, view, true);
-    if (guide) drawGuide(x, v, lastLm, guide, view, true, prefs.calm ? 0 : t0 / 1000);
+    if (upto) render(xb, v, lastLm, [], 0, view, true);
+    if (guide) drawGuide(x, v, lastLm, guide, view, true, (t0 - stepT0) / 1000, prefs.calm);
     $('faceLost').classList.toggle('hidden', !!lastLm);
     // slower phones: draw a smaller mirror
     frames.push(performance.now() - t0);
@@ -331,7 +419,7 @@ function frameFace(W, H, vw, vh, lm) {
   return { k, ox, oy };
 }
 $('camStart').onclick = startCam;
-$('camBtn').onclick = () => { stopCam(); drawStep(); };
+$('camBtn').onclick = () => { stopCam(); base = null; drawStep(); };
 function stopCam() {
   cancelAnimationFrame(raf);
   if (!cam) return;
@@ -339,6 +427,7 @@ function stopCam() {
   $('camBtn').classList.add('hidden');
   $('camStart').classList.remove('hidden'); $('camStart').textContent = t('tog.camera');
   $('faceLost').classList.add('hidden');
+  base = null;
 }
 addEventListener('pagehide', stopCam);
 document.addEventListener('visibilitychange', () => { if (document.hidden && cam) { stopCam(); if (S.look && face) drawStep(); } });
@@ -426,7 +515,7 @@ function drawPrefs() {
 $('lang').onchange = (e) => { prefs.lang = e.target.value; L = langs[prefs.lang] || langs.he; applyPrefs(); applyLang(); drawTabs(); route(); };
 $('textSize').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) { prefs.text = +b.dataset.t; applyPrefs(); drawPrefs(); } });
 $('optContrast').onchange = (e) => { prefs.contrast = e.target.checked; applyPrefs(); };
-$('optCalm').onchange = (e) => { prefs.calm = e.target.checked; applyPrefs(); };
+$('optCalm').onchange = (e) => { prefs.calm = e.target.checked; applyPrefs(); base = null; };
 $('optSpeak').onchange = (e) => { prefs.speak = e.target.checked; applyPrefs(); };
 $('resetBtn').onclick = () => { store.del('photo'); store.del('shelf'); shelf = []; face = null; S.look = null; S.looks = []; $('resetMsg').textContent = t('set.resetDone'); };
 

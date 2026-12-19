@@ -5,8 +5,8 @@ const P = {
   lipOut: [61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185],
   lipIn: [78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191],
   eyes: [
-    { up: [33,246,161,160,159,158,157,173,133], low: [33,7,163,144,145,153,154,155,133], brow: [46,53,52,65,55], browPoly: [70,63,105,66,107,55,65,52,53,46], cheek: [50,123], bone: [117,118] },
-    { up: [263,466,388,387,386,385,384,398,362], low: [263,249,390,373,374,380,381,382,362], brow: [276,283,282,295,285], browPoly: [300,293,334,296,336,285,295,282,283,276], cheek: [280,352], bone: [346,347] }
+    { up: [33,246,161,160,159,158,157,173,133], low: [33,7,163,144,145,153,154,155,133], brow: [46,53,52,65,55], browPoly: [70,63,105,66,107,55,65,52,53,46], cheek: [50,123], bone: [117,118], temple: 127 },
+    { up: [263,466,388,387,386,385,384,398,362], low: [263,249,390,373,374,380,381,382,362], brow: [276,283,282,295,285], browPoly: [300,293,334,296,336,285,295,282,283,276], cheek: [280,352], bone: [346,347], temple: 356 }
   ]
 };
 
@@ -219,8 +219,59 @@ function zones(L, g, faceW, s) {
   return out;
 }
 
-// Live guide: marks the area for the current step on the real face, no makeup drawn.
-export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0) {
+// Which way the hand moves in a step: arrows [from, to] in source pixels.
+function strokes(L, g, faceW, s) {
+  const out = [];
+  const up = (p, d) => ({ x: p.x, y: p.y - d });
+  switch (s.cat) {
+    case 'foundation': case 'powder': {
+      const c = L[195];
+      for (const to of [L[234], L[454]]) out.push([lerp(c, to, 0.25), lerp(c, to, 0.78)]);
+      out.push([lerp(c, L[10], 0.35), lerp(c, L[10], 0.85)]);
+      break;
+    }
+    case 'concealer':
+      for (const e of P.eyes) { const low = g(e.low), ew = dist(low[0], low.at(-1)); out.push([{ x: low.at(-1).x, y: low.at(-1).y + ew * 0.2 }, { x: low[0].x, y: low[0].y + ew * 0.24 }]); }
+      break;
+    case 'brows':
+      for (const e of P.eyes) { const b = g(e.brow); out.push([lerp(b[3], b[2], 0.5), b[0]]); }
+      break;
+    case 'eyeshadow':
+      for (const e of P.eyes) {
+        const u = g(e.up), b = g(e.brow), ew = dist(u[0], u.at(-1));
+        if (s.deep) out.push([u[1], lerp(u[0], b[0], 0.55)]);
+        else out.push([up(u.at(-2), ew * 0.22), up(u[1], ew * 0.26)]);
+      }
+      break;
+    case 'eyeliner':
+      for (const e of P.eyes) {
+        const u = g(e.up), ew = dist(u[0], u.at(-1));
+        out.push([up(u.at(-2), ew * 0.06), up(u[0], ew * 0.06)]);
+        if (s.wing) { const bt = g(e.brow)[0]; out.push([u[0], { x: u[0].x + (u[0].x - u.at(-1).x) * 0.22, y: u[0].y + (bt.y - u[0].y) * 0.32 }]); }
+      }
+      break;
+    case 'mascara':
+      for (const e of P.eyes) { const u = g(e.up), ew = dist(u[0], u.at(-1)); out.push([u[4], up(u[4], ew * 0.4)]); }
+      break;
+    case 'blush':
+      for (const e of P.eyes) { const c = avg(g(e.cheek)); out.push([c, lerp(c, L[e.temple], 0.62)]); }
+      break;
+    case 'highlighter':
+      for (const e of P.eyes) { const c = avg(g(e.bone)); out.push([lerp(c, L[e.temple], -0.15), lerp(c, L[e.temple], 0.5)]); }
+      break;
+    case 'lipstick': {
+      const c = lerp(L[0], L[13], 0.5);
+      out.push([c, lerp(c, L[61], 0.85)], [c, lerp(c, L[291], 0.85)]);
+      break;
+    }
+  }
+  return out;
+}
+
+// Live guide: marks the area for the current step on the real face, and animates
+// arrows that show where to start and which way to spread. phase: seconds since the
+// step began (0 and still = no motion).
+export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still = false) {
   if (!lmNorm || !step) return;
   const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height;
   const L = lmNorm.map((p) => ({ x: (mirror ? 1 - p.x : p.x) * sw, y: p.y * sh }));
@@ -229,21 +280,38 @@ export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0) {
   const { k, ox, oy } = view;
   ctx.save();
   ctx.setTransform(k, 0, 0, k, ox, oy);
-  const lw = Math.max(2, ctx.canvas.width / 200) / k;
-  ctx.setLineDash([lw * 3, lw * 2.2]); ctx.lineDashOffset = -phase * lw * 5;
+  const lw = Math.max(1.6, ctx.canvas.width / 260) / k;
+  const breathe = still ? 0.5 : 0.5 + 0.5 * Math.sin(phase * Math.PI * 2 / 2.4);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   for (const z of zones(L, g, faceW, step)) {
     ctx.beginPath();
-    if (z.poly) { poly(ctx, z.poly); }
+    if (z.poly) poly(ctx, z.poly);
     else if (z.circle) ctx.arc(z.circle.x, z.circle.y, z.r, 0, 7);
     else if (z.line) smoothLine(ctx, z.line);
-    if (z.line) {
-      ctx.setLineDash([]); ctx.strokeStyle = rgba(step.c, 0.45); ctx.lineWidth = z.w; ctx.stroke();
-      ctx.setLineDash([lw * 3, lw * 2.2]);
-    } else { ctx.fillStyle = rgba(step.c, 0.22); ctx.fill(); }
-    ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = lw * 1.6; ctx.stroke();
-    ctx.strokeStyle = '#e0444f'; ctx.lineWidth = lw * 0.8; ctx.stroke();
+    ctx.setLineDash([]);
+    if (z.line) { ctx.strokeStyle = rgba(step.c, 0.3 + 0.15 * breathe); ctx.lineWidth = z.w; ctx.stroke(); }
+    else { ctx.fillStyle = `rgba(244,217,198,${0.08 + 0.1 * breathe})`; ctx.fill(); ctx.fillStyle = rgba(step.c, 0.14); ctx.fill(); }
+    ctx.setLineDash([lw * 3, lw * 3.5]); ctx.lineDashOffset = still ? 0 : -phase * lw * 8;
+    ctx.strokeStyle = 'rgba(15,11,13,.35)'; ctx.lineWidth = lw * 2.4; ctx.stroke();
+    ctx.strokeStyle = '#F4D9C6'; ctx.lineWidth = lw * 1.4; ctx.stroke();
   }
+  ctx.setLineDash([]);
+  strokes(L, g, faceW, step).forEach(([a, b], i) => {
+    // draw from a toward b over the first 40% of a 2.4s cycle, hold, then fade out
+    const cyc = still ? 1 : (((phase - i * 0.3) % 2.4) + 2.4) % 2.4 / 2.4;
+    const grow = Math.min(1, cyc / 0.4), e = 1 - (1 - grow) ** 3;
+    const alpha = still ? 1 : cyc > 0.85 ? (1 - cyc) / 0.15 : 1;
+    if (e <= 0.02) return;
+    const tip = lerp(a, b, e), ang = Math.atan2(tip.y - a.y, tip.x - a.x), hl = lw * 5;
+    for (const [col, w] of [['rgba(15,11,13,.45)', lw * 3.6], ['#fff', lw * 2]]) {
+      ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(tip.x, tip.y);
+      ctx.moveTo(tip.x - hl * Math.cos(ang - 0.5), tip.y - hl * Math.sin(ang - 0.5)); ctx.lineTo(tip.x, tip.y);
+      ctx.lineTo(tip.x - hl * Math.cos(ang + 0.5), tip.y - hl * Math.sin(ang + 0.5));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  });
   ctx.restore();
 }
 
