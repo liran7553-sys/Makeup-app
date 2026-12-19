@@ -1,5 +1,5 @@
 import { render, drawGuide, skinTone, faceCrop } from './makeup.js';
-import { buildLooks, withShelf, OCCASIONS, OUTFITS } from './looks.js';
+import { buildLooks, withShelf, OCCASIONS, OUTFITS, META } from './looks.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -13,7 +13,7 @@ const store = {
 };
 const prefs = Object.assign({ lang: 'he', text: 1, contrast: false, calm: false, speak: false }, store.get('prefs', {}));
 let shelf = store.get('shelf', []);
-const S = { occ: 'dinner', outfit: 'black', looks: [], look: null, step: 0, mode: 'guide', light: 'day', cut: 50 };
+const S = { occ: 'dinner', outfit: 'black', looks: [], look: null, sel: 0, step: 0, mode: 'guide', light: 'day', cut: 50 };
 
 // ---------- i18n ----------
 const langs = window.I18N;
@@ -152,25 +152,116 @@ function drawSilhouette(c) {
 }
 $('goLooks').onclick = () => (location.hash = 'looks');
 
-// ---------- looks ----------
-function drawLooks() {
-  $('occ').innerHTML = OCCASIONS.map((o) => `<button class="chip" aria-pressed="${o === S.occ}" data-o="${o}">${esc(t('occ.' + o))}</button>`).join('');
-  $('outfit').innerHTML = OUTFITS.map(([o, c]) => `<button class="chip" aria-pressed="${o === S.outfit}" data-f="${o}"><span class="sw" style="background:${c}"></span>${esc(t('col.' + o))}</button>`).join('');
-  $('looksNeed').classList.toggle('hidden', !!face);
-  if (!face) { $('lookList').innerHTML = `<a class="btn" href="#home">${esc(t('home.take'))}</a>`; return; }
-  S.looks = buildLooks(S.occ, S.outfit, face.skin).map((l) => ({ ...l, steps: withShelf(l.steps, shelf) }));
-  $('lookList').innerHTML = S.looks.map((l, i) => {
-    const own = l.steps.filter((s) => s.own).length, mins = l.steps.reduce((a, s) => a + s.min, 0);
-    return `<article class="card look"><canvas id="lk${i}" role="img" aria-label="${esc(t('look.' + l.id))}"></canvas>
-      <h2>${esc(t('look.' + l.id))}</h2><p>${esc(t('look.' + l.id + '.d'))}</p>
-      <p class="meta">${esc(t('looks.steps', { n: l.steps.length }))} · ${esc(t('common.minutes', { n: mins }))} · ${esc(t('looks.fromShelf', { a: own, b: l.steps.length }))}</p>
-      <button data-l="${i}">${esc(t('looks.start'))}</button></article>`;
-  }).join('');
-  S.looks.forEach((l, i) => paint($('lk' + i), l.steps, l.steps.length, face, 560));
+// ---------- looks: the lookbook ----------
+// One sentence instead of a form, a rail of portraits (recommended first), and the chosen look's details.
+function sentence() {
+  const sel = (id, label, opts) => `<span class="lb-pick">${id === 'lbOut' ? `<span class="lb-odot" id="lbDot" style="background:${OUTFITS.find(([o]) => o === S.outfit)[1]}"></span>` : ''}<label class="sr" for="${id}">${esc(t(label))}</label><select id="${id}">${opts}</select></span>`;
+  const occ = sel('lbOcc', 'looks.occasion', OCCASIONS.map((o) => `<option value="${o}"${o === S.occ ? ' selected' : ''}>${esc(t('occTo.' + o))}</option>`).join(''));
+  const out = sel('lbOut', 'looks.outfit', OUTFITS.map(([o]) => `<option value="${o}"${o === S.outfit ? ' selected' : ''}>${esc(t('col.' + o))}</option>`).join(''));
+  return t('looks.sentence', { occ: '{occ}', outfit: '{outfit}' }).split(/(\{occ\}|\{outfit\})/).map((part) => (part === '{occ}' ? occ : part === '{outfit}' ? out : esc(part))).join('');
 }
-$('occ').addEventListener('click', (e) => { const b = e.target.closest('[data-o]'); if (b) { S.occ = b.dataset.o; drawLooks(); } });
-$('outfit').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { S.outfit = b.dataset.f; drawLooks(); } });
-$('lookList').addEventListener('click', (e) => { const b = e.target.closest('[data-l]'); if (b) { S.look = S.looks[+b.dataset.l]; S.look.picks = {}; S.step = 0; location.hash = 'together'; } });
+function drawLooks(shuffle) {
+  const need = !face;
+  $('lbSentence').innerHTML = sentence();
+  $('looksNeed').classList.toggle('hidden', !need);
+  $('lbDock').classList.toggle('hidden', need);
+  $('lbDetail').classList.toggle('hidden', need);
+  if (need) { $('lbBook').textContent = ''; $('lookList').innerHTML = `<a class="btn" href="#home">${esc(t('home.take'))}</a>`; $('lbPager').innerHTML = ''; return; }
+  S.looks = buildLooks(S.occ, S.outfit, face.skin).map((l) => ({ ...l, steps: withShelf(l.steps, shelf) }));
+  S.sel = Math.min(S.sel, S.looks.length - 1);
+  $('lbBook').textContent = t('looks.book', { n: S.looks.length });
+  const n = String(S.looks.length).padStart(2, '0');
+  $('lookList').innerHTML = S.looks.map((l, i) => `<div role="listitem" style="display:contents"><button class="lb-card" data-l="${i}" aria-current="${i === S.sel}" aria-describedby="lbHold">
+      <canvas id="lk${i}" aria-hidden="true"></canvas><canvas id="lkb${i}" class="before" aria-hidden="true"></canvas>
+      ${i === 0 ? `<span class="lb-badge rec glass">${esc(t('looks.rec'))}</span>` : ''}<span class="lb-hint glass" aria-hidden="true"></span>
+      <span class="lb-holdtag glass" aria-hidden="true">${esc(t('looks.holdOn'))}</span>
+      <span class="lb-cap"><span class="lb-num">${String(i + 1).padStart(2, '0')} / ${n}</span><h2>${esc(t('look.' + l.id))}</h2><p>${esc(t('look.' + l.id + '.d'))}</p></span></button></div>`).join('')
+    + `<span class="sr" id="lbHold">${esc(t('looks.hold'))}</span>`;
+  $('lookList').classList.remove('shuffle');
+  if (shuffle) { void $('lookList').offsetWidth; $('lookList').classList.add('shuffle'); }
+  S.looks.forEach((l, i) => { paint($('lk' + i), l.steps, l.steps.length, face, 560); paint($('lkb' + i), [], 0, face, 560); });
+  $('lbPager').innerHTML = S.looks.map((_, i) => `<i class="${i === S.sel ? 'on' : ''}"></i>`).join('');
+  drawLookDetail();
+}
+// The products a look uses: hers first, otherwise the closest real shade in the product list.
+function lookProducts(l) {
+  const seen = new Set(), out = [];
+  for (const s of l.steps) {
+    if (s.cat === 'powder' || seen.has(s.k)) continue;
+    seen.add(s.k);
+    if (s.own) { out.push({ own: s.own, s }); continue; }
+    const p = products.filter((x) => x.cat === s.cat).sort((a, b) => cd(a.hex, s.c) - cd(b.hex, s.c))[0];
+    out.push(p ? { p, s } : { s });
+  }
+  // keep one card per category for the same product (both concealer jobs can share a shade)
+  return out.filter((x, i) => !x.p || out.findIndex((y) => y.p?.id === x.p.id) === i);
+}
+function drawLookDetail() {
+  const l = S.looks[S.sel]; if (!l) return;
+  const m = META[l.id], own = l.steps.filter((s) => s.own).length;
+  const bar = (k) => { const v = m[k], peak = v === Math.max(m.skin, m.eyes, m.lips);
+    return `<dt>${esc(t('emph.' + k))}</dt><dd><span class="lb-bar${peak ? ' peak' : ''}" role="img" aria-label="${esc(t('looks.emphOf', { a: t('emph.' + k), n: v }))}">${[1, 2, 3, 4, 5].map((j) => `<span class="${j <= v ? 'f' : ''}"></span>`).join('')}</span></dd>`; };
+  const card = ({ p, own: o, s }) => {
+    if (o) return `<li class="lb-pc"><span class="lb-sw" style="background:${/^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '#ccc'}"></span><span class="lb-br">${esc(o.brand || t('cat.' + s.cat))}</span><bdi class="lb-sh">${esc(o.shade || o.name || '')}</bdi><span class="lb-ln">${esc(t('step.' + s.k))}</span><span class="lb-own">${esc(t('looks.inShelf'))}</span></li>`;
+    if (p) return `<li class="lb-pc"><span class="lb-sw" style="background:${esc(p.hex)}"></span><span class="lb-br">${esc(p.brand)}</span><bdi class="lb-sh">${esc(p.shade)}</bdi><span class="lb-ln">${esc(t('step.' + s.k))}</span>${owned(p) ? `<span class="lb-own">${esc(t('looks.inShelf'))}</span>` : ''}</li>`;
+    return `<li class="lb-pc soon"><span class="lb-sw"></span><span class="lb-br">${esc(t('cat.' + s.cat))}</span><span class="lb-ln">${esc(t('looks.soon'))}</span></li>`;
+  };
+  $('lbDetail').innerHTML = `<div class="lb-fade">
+    <dl class="lb-stats"><div><dd>${l.steps.length}</dd><dt>${esc(t('looks.stepsL'))}</dt></div><div><dd>${m.mins}</dd><dt>${esc(t('looks.mins'))}</dt></div>
+      <div><dd>${esc(t('level.' + m.level))}</dd><dt>${esc(t('looks.levelL'))}</dt></div><div><dd>${own}/${l.steps.length}</dd><dt>${esc(t('looks.shelfL'))}</dt></div></dl>
+    <p class="lb-why">${esc(t('look.' + l.id + '.why'))} ${esc(t('outfit.' + S.outfit + '.why'))}</p>
+    <h3>${esc(t('looks.emph'))}</h3><dl class="lb-prof">${['skin', 'eyes', 'lips'].map(bar).join('')}</dl>
+    <h3>${esc(t('looks.prods'))}</h3><ul class="lb-prods">${lookProducts(l).map(card).join('')}</ul></div>`;
+  $('lbStart').textContent = t('looks.startMins', { n: m.mins });
+}
+function selectLook(i, scroll) {
+  if (i === S.sel && !scroll) return;
+  S.sel = i;
+  document.querySelectorAll('.lb-card').forEach((c) => c.setAttribute('aria-current', +c.dataset.l === i));
+  $('lbPager').querySelectorAll('i').forEach((p, j) => p.classList.toggle('on', j === i));
+  if (scroll) document.querySelector(`.lb-card[data-l="${i}"]`)?.scrollIntoView({ behavior: prefs.calm ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+  drawLookDetail();
+}
+$('lbSentence').addEventListener('change', (e) => {
+  if (e.target.id === 'lbOcc') S.occ = e.target.value; else if (e.target.id === 'lbOut') S.outfit = e.target.value; else return;
+  const id = e.target.id; S.sel = 0; drawLooks(true); $(id).focus();
+  $('lookList').scrollTo({ left: 0 });
+});
+// Press and hold a portrait to see her without makeup; a tap chooses it.
+let holdT = 0, held = false;
+const holdOff = () => { clearTimeout(holdT); document.querySelectorAll('.lb-card.hold').forEach((c) => c.classList.remove('hold')); };
+$('lookList').addEventListener('pointerdown', (e) => {
+  const c = e.target.closest('.lb-card'); if (!c) return;
+  held = false; clearTimeout(holdT);
+  holdT = setTimeout(() => { held = true; c.classList.add('hold'); }, 180);
+});
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('lookList').addEventListener(ev, holdOff);
+$('lookList').addEventListener('contextmenu', (e) => { if (e.target.closest('.lb-card')) e.preventDefault(); });
+$('lookList').addEventListener('keydown', (e) => {
+  const c = e.target.closest('.lb-card'); if (!c || e.key !== ' ') return;
+  e.preventDefault(); if (!e.repeat) { held = false; holdT = setTimeout(() => { held = true; c.classList.add('hold'); }, 180); }
+});
+$('lookList').addEventListener('keyup', (e) => {
+  const c = e.target.closest('.lb-card'); if (!c || e.key !== ' ') return;
+  e.preventDefault(); holdOff(); if (!held) selectLook(+c.dataset.l, true);
+});
+$('lookList').addEventListener('click', (e) => {
+  const c = e.target.closest('.lb-card'); if (!c) return;
+  if (held) { held = false; return; }
+  selectLook(+c.dataset.l, true);
+});
+// On phones, the card that settles in the middle of the rail is the chosen one.
+let railT = 0;
+$('lookList').addEventListener('scroll', () => {
+  clearTimeout(railT);
+  railT = setTimeout(() => {
+    const r = $('lookList'), mid = r.getBoundingClientRect().left + r.clientWidth / 2;
+    let best = S.sel, bd = Infinity;
+    r.querySelectorAll('.lb-card').forEach((c) => { const b = c.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid); if (d < bd) { bd = d; best = +c.dataset.l; } });
+    if (r.scrollWidth > r.clientWidth + 4) selectLook(best);
+  }, 90);
+}, { passive: true });
+$('lbStart').onclick = () => { const l = S.looks[S.sel]; if (!l) return; S.look = l; S.look.picks = {}; S.step = 0; location.hash = 'together'; };
 
 // ---------- camera ----------
 async function openCam() {
@@ -208,6 +299,7 @@ const PCAT = { brow: 'brows', setting: 'powder', 'lip-liner': 'lipstick', 'lip-g
 fetch('data/products.json').then((r) => r.json()).then((list) => {
   products = list.filter((p) => /^#[0-9a-f]{6}$/i.test(p.hex)).map((p) => ({ ...p, cat: PCAT[p.category] || p.category }));
   if (S.look && $('togMain').offsetParent) drawStep();
+  if (face && $('lbDetail').offsetParent) drawLookDetail();
 }).catch((e) => console.warn('products', e));
 const UT = { cool: 0, neutral: 1, olive: 2, warm: 3 };
 const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
@@ -223,7 +315,7 @@ function owned(p) {
 function shadesFor(step) {
   let list = products.filter((p) => p.cat === step.cat);
   if (!list.length) return [];
-  if (step.cat === 'foundation' && face) list = list.sort((a, b) => cd(a.hex, face.skin) - cd(b.hex, face.skin)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
+  if ((step.cat === 'foundation' || step.cat === 'concealer') && face) list = list.sort((a, b) => cd(a.hex, step.c) - cd(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
   else list = list.sort((a, b) => (UT[a.undertone] ?? 1) - (UT[b.undertone] ?? 1) || luma(b.hex) - luma(a.hex));
   return list;
 }
@@ -325,7 +417,7 @@ function prodCard(s) {
 }
 function drawFan(s, i) {
   const list = shadesFor(s), sel = s.pick?.id;
-  $('fanBox').innerHTML = (list.length ? `<div class="fanhead"><h3>${esc(t('fan.title'))}</h3><small>${esc(t(s.cat === 'foundation' ? 'fan.nearSkin' : 'fan.count', { n: list.length }))}</small></div>
+  $('fanBox').innerHTML = (list.length ? `<div class="fanhead"><h3>${esc(t('fan.title'))}</h3><small>${esc(t(s.cat === 'foundation' || s.cat === 'concealer' ? 'fan.nearSkin' : 'fan.count', { n: list.length }))}</small></div>
     <div class="fan" role="group" aria-label="${esc(t('fan.title'))}">${list.map((p) => `<button aria-pressed="${p.id === sel}" data-pid="${esc(p.id)}" aria-label="${esc(p.brand + ' ' + p.shade)}">
       <span class="dot" style="background:${esc(p.hex)}">${owned(p) ? `<span class="own">${esc(t('fan.own'))}</span>` : ''}</span><span class="n" aria-hidden="true">${esc(p.shade)}</span></button>`).join('')}</div>` : '') + prodCard(s);
 }

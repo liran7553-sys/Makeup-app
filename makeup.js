@@ -91,13 +91,13 @@ export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
         break;
       }
       case 'concealer': {
-        for (const e of P.eyes) {
-          const low = g(e.low), ew = dist(low[0], low[low.length - 1]);
-          poly(lx, [...low, ...low.slice().reverse().map((p) => ({ x: p.x, y: p.y + ew * 0.32 }))]);
+        // two jobs: a light half-moon under the eyes, or skin-exact dots on spots
+        for (const z of concealerShapes(L, g, faceW, s)) {
+          if (z.poly) poly(lx, z.poly); else { lx.beginPath(); lx.arc(z.circle.x, z.circle.y, z.r, 0, 7); }
           lx.fillStyle = c; lx.fill();
         }
-        put('soft-light', 0.6 * a, faceW * 0.02);
-        put('source-over', 0.12 * a, faceW * 0.02);
+        if (s.spot) { put('source-over', 0.32 * a, faceW * 0.012); put('soft-light', 0.3 * a, faceW * 0.012); }
+        else { put('soft-light', 0.6 * a, faceW * 0.02); put('source-over', 0.12 * a, faceW * 0.02); }
         break;
       }
       case 'powder': {
@@ -201,14 +201,23 @@ function shadowPts(g, e, deep) {
 }
 const hlSpots = (L, g, faceW) => [...P.eyes.map((e) => ({ p: avg(g(e.bone)), r: faceW * 0.06 })), { p: lerp(L[6], L[197], 0.5), r: faceW * 0.035 }, { p: { x: L[0].x, y: L[0].y - faceW * 0.025 }, r: faceW * 0.02 }];
 
+// Concealer: under-eye half-moon (inner corner to mid-eye, plus a touch at the outer corner),
+// or small dots where redness usually sits (sides of the nose, chin).
+function concealerShapes(L, g, faceW, s) {
+  if (s.spot) return [{ circle: lerp(L[129], L[205], 0.25), r: faceW * 0.035 }, { circle: lerp(L[358], L[425], 0.25), r: faceW * 0.035 }, { circle: lerp(L[152], L[17], 0.45), r: faceW * 0.04 }];
+  return P.eyes.flatMap((e) => {
+    const low = g(e.low), ew = dist(low[0], low.at(-1)), half = low.slice(3);
+    return [{ poly: [...half, ...half.slice().reverse().map((p, j) => ({ x: p.x, y: p.y + ew * (0.3 - 0.1 * Math.abs(j - half.length / 2) / half.length) }))] },
+      { circle: { x: low[0].x + (low[0].x - low.at(-1).x) * 0.04, y: low[0].y + ew * 0.08 }, r: ew * 0.09 }];
+  });
+}
+
 // Where on the face a step goes, as shapes in source pixels.
 function zones(L, g, faceW, s) {
   const out = [];
   switch (s.cat) {
     case 'foundation': case 'powder': out.push({ poly: g(P.oval) }); break;
-    case 'concealer':
-      for (const e of P.eyes) { const low = g(e.low), ew = dist(low[0], low[low.length - 1]); out.push({ poly: [...low, ...low.slice().reverse().map((p) => ({ x: p.x, y: p.y + ew * 0.32 }))] }); }
-      break;
+    case 'concealer': out.push(...concealerShapes(L, g, faceW, s)); break;
     case 'brows': for (const e of P.eyes) out.push({ poly: g(e.browPoly) }); break;
     case 'eyeshadow': for (const e of P.eyes) out.push({ poly: shadowPts(g, e, s.deep) }); break;
     case 'eyeliner': case 'mascara': for (const e of P.eyes) out.push({ line: g(e.up), w: dist(g(e.up)[0], g(e.up).at(-1)) * 0.12 }); break;
@@ -231,7 +240,8 @@ function strokes(L, g, faceW, s) {
       break;
     }
     case 'concealer':
-      for (const e of P.eyes) { const low = g(e.low), ew = dist(low[0], low.at(-1)); out.push([{ x: low.at(-1).x, y: low.at(-1).y + ew * 0.2 }, { x: low[0].x, y: low[0].y + ew * 0.24 }]); }
+      if (s.spot) for (const z of concealerShapes(L, g, faceW, s)) out.push([z.circle, { x: z.circle.x, y: z.circle.y + z.r * 2.2 }]);
+      else for (const e of P.eyes) { const low = g(e.low), ew = dist(low[0], low.at(-1)); out.push([{ x: low.at(-1).x, y: low.at(-1).y + ew * 0.18 }, { x: low[4].x, y: low[4].y + ew * 0.24 }]); }
       break;
     case 'brows':
       for (const e of P.eyes) { const b = g(e.brow); out.push([lerp(b[3], b[2], 0.5), b[0]]); }
