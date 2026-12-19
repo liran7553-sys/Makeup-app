@@ -1,7 +1,9 @@
 import { rgbLab, labHex } from './color.js';
+import { renderGL, loadMesh } from './makeup-gl.js';
+loadMesh();
 // Draws makeup layers on a face, from MediaPipe Face Landmarker points.
 // Same code serves the still avatar and the live mirror.
-const P = {
+export const P = {
   oval: [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109],
   lipOut: [61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185],
   lipIn: [78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191],
@@ -39,6 +41,14 @@ function softBlur(src, px) {
   x.clearRect(0, 0, W, H); x.drawImage(cur, 0, 0, W, H);
   return o;
 }
+// Blur a canvas in place (any browser).
+export function blurCanvas(c, px) {
+  const x = c.getContext('2d');
+  if (CAN_FILTER) { const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; const y = t.getContext('2d'); y.filter = `blur(${px}px)`; y.drawImage(c, 0, 0); x.clearRect(0, 0, c.width, c.height); x.drawImage(t, 0, 0); return; }
+  const b = softBlur(c, px * 1.6); if (b === c) return;
+  const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; t.getContext('2d').drawImage(b, 0, 0);
+  x.clearRect(0, 0, c.width, c.height); x.drawImage(t, 0, 0);
+}
 const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
 const avg = (pts) => ({ x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts.reduce((s, p) => s + p.y, 0) / pts.length });
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -64,7 +74,9 @@ function smoothLine(x, pts) {
 }
 
 // ctx: target 2D context, already sized. view: {k, ox, oy} maps source px -> canvas px.
+export let useGL = !/[?&]gl=0/.test(location.search);
 export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
+  if (useGL && lmNorm && renderGL(ctx, src, lmNorm, steps, upto, view, mirror)) return;
   const W = ctx.canvas.width, H = ctx.canvas.height;
   const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height;
   const { k, ox, oy } = view;
@@ -220,7 +232,7 @@ export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
 // transition (soft matte in the crease), depth (outer V), lid (shimmer on the moving lid),
 // highlight (inner corner + a touch under the brow arch).
 const browAtFn = (br) => (t) => { const f = t * (br.length - 1), i = Math.min(br.length - 2, Math.floor(f)); return lerp(br[i], br[i + 1], f - i); };
-function roleShapes(g, e, role, faceW) {
+export function roleShapes(g, e, role, faceW) {
   const up = g(e.up), low = g(e.low), n = up.length, browAt = browAtFn(g(e.brow)), ew = dist(up[0], up[n - 1]);
   const at = (j) => browAt((n - 1 - j) / (n - 1)); // brow point above lid point j (j=0 is the outer corner)
   switch (role) {
@@ -269,7 +281,7 @@ function ovalFull(L, g) {
   return g(P.oval).map((p) => { if (p.y >= c.y) return p; const t = (c.y - p.y) / Math.max(1, c.y - top.y); const d = dist(p, c) || 1; return { x: p.x + (p.x - c.x) / d * lift * t * 0.4, y: p.y - lift * t }; });
 }
 
-function shadowPts(g, e, deep) {
+export function shadowPts(g, e, deep) {
   const up = g(e.up), br = g(e.brow), n = up.length;
   const browAt = (t) => { const f = t * (br.length - 1), i = Math.min(br.length - 2, Math.floor(f)); return lerp(br[i], br[i + 1], f - i); };
   if (deep) {
@@ -280,11 +292,11 @@ function shadowPts(g, e, deep) {
   }
   return [...up, ...up.slice().reverse().map((p, j) => lerp(p, browAt((n - 1 - j) / (n - 1)), 0.55))];
 }
-const hlSpots = (L, g, faceW) => [...P.eyes.map((e) => ({ p: avg(g(e.bone)), r: faceW * 0.06 })), { p: lerp(L[6], L[197], 0.5), r: faceW * 0.035 }, { p: { x: L[0].x, y: L[0].y - faceW * 0.025 }, r: faceW * 0.02 }];
+export const hlSpots = (L, g, faceW) => [...P.eyes.map((e) => ({ p: avg(g(e.bone)), r: faceW * 0.06 })), { p: lerp(L[6], L[197], 0.5), r: faceW * 0.035 }, { p: { x: L[0].x, y: L[0].y - faceW * 0.025 }, r: faceW * 0.02 }];
 
 // Concealer: under-eye half-moon (inner corner to mid-eye, plus a touch at the outer corner),
 // or small dots where redness usually sits (sides of the nose, chin).
-function concealerShapes(L, g, faceW, s) {
+export function concealerShapes(L, g, faceW, s) {
   if (s.spot) return [{ circle: lerp(L[129], L[205], 0.25), r: faceW * 0.035 }, { circle: lerp(L[358], L[425], 0.25), r: faceW * 0.035 }, { circle: lerp(L[152], L[17], 0.45), r: faceW * 0.04 }];
   return P.eyes.flatMap((e) => {
     const low = g(e.low), ew = dist(low[0], low.at(-1)), half = low.slice(3);
