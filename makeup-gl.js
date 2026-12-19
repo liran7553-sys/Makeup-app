@@ -96,6 +96,11 @@ function mask(s) {
     case 'lipstick':
       poly(x, g(P.lipOut)); x.fill(); cut(x, g(P.lipIn));
       blur = faceW * 0.004; break;
+    case 'lipliner':
+      // the lip line, inside the lip only, with a little fill inward
+      x.save(); poly(x, g(P.lipOut)); x.clip(); x.lineWidth = faceW * 0.022; poly(x, g(P.lipOut)); x.stroke(); x.restore();
+      cut(x, g(P.lipIn));
+      blur = faceW * 0.003; break;
   }
   if (blur) blurCanvas(c, blur);
   c.__post?.();
@@ -169,6 +174,7 @@ function passes(s) {
     case 'blush': return [[1, 0.45 * a]];
     case 'highlighter': return [[3, 0.35 * a]];
     case 'lipstick': return [[2, 0.8 * Math.min(1.1, a)]];
+    case 'lipliner': return [[2, 0.75 * a]];
   }
   return [];
 }
