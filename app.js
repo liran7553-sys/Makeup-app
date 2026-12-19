@@ -1,4 +1,5 @@
-import { render, drawGuide, skinTone, faceCrop, focusBox, maxZoom, EYE_CATS } from './makeup.js';
+import { render, drawGuide, measureSkin, faceCrop, focusBox, maxZoom, EYE_CATS } from './makeup.js';
+import { hexLab, labHex, dE, describeSkin } from './color.js';
 import { buildLooks, withShelf, OCCASIONS, OUTFITS, META } from './looks.js';
 
 const $ = (id) => document.getElementById(id);
@@ -93,6 +94,9 @@ function getEngine(onP) {
 }
 
 // ---------- the person's face ----------
+// Her own correction of the measured shade ("looks lighter/darker to me"), in L* units, kept on this device.
+let skinAdj = store.get('skinAdj', 0);
+const adjSkin = (tone) => labHex([tone.lab[0] + skinAdj, tone.lab[1], tone.lab[2]]);
 let face = null; // {img, lm, skin, crop}
 async function loadFace(dataUrl, onP) {
   const img = new Image(); img.src = dataUrl; await img.decode();
@@ -100,7 +104,8 @@ async function loadFace(dataUrl, onP) {
   const r = eng.detect(img);
   const lm = r.faceLandmarks?.[0];
   if (!lm) return null;
-  return { img, lm, skin: skinTone(img, lm), crop: faceCrop(lm, img.naturalWidth, img.naturalHeight) };
+  const tone = measureSkin(img, lm);
+  return { img, lm, tone, skin: adjSkin(tone), crop: faceCrop(lm, img.naturalWidth, img.naturalHeight) };
 }
 function paint(canvas, steps, upto, f = face, size = 720) {
   if (!f) return;
@@ -123,6 +128,7 @@ async function useSelfie(url) {
   try {
     const f = await loadFace(url, (p) => (st.textContent = t('home.loadingModel', { p })));
     if (!f) { st.textContent = t('home.noFace'); return; }
+    skinAdj = 0; store.set('skinAdj', 0); f.skin = adjSkin(f.tone);
     face = f; store.set('photo', url); S.looks = []; S.look = null;
     st.textContent = ''; announce(t('home.title'));
     drawHome();
@@ -142,8 +148,46 @@ function drawHome() {
   $('goLooks').classList.toggle('hidden', !has);
   $('avatar').setAttribute('aria-label', t('home.sample'));
   if (has) paint($('avatar'), [], 0); else drawSilhouette($('avatar'));
+  drawTone();
   $('homeShelf').textContent = shelf.length ? t('home.shelfCount', { n: shelf.length }) : t('home.shelfEmpty');
 }
+// "Your shade": what the selfie taught us, placed among real foundations, with 3 matches.
+function drawTone() {
+  const box = $('toneCard');
+  box.classList.toggle('hidden', !face?.tone);
+  if (!face?.tone) return;
+  const lab = hexLab(face.skin), d = describeSkin(lab), good = face.tone.light.bright && face.tone.light.even;
+  const found = products.filter((p) => p.cat === 'foundation').map((p) => ({ p, lab: hexLab(p.hex) })).sort((a, b) => b.lab[0] - a.lab[0]);
+  const conc = products.filter((p) => p.cat === 'concealer').sort((a, b) => dE(a.hex, face.skin) - dE(b.hex, face.skin))[0];
+  const blush = blushFor('soft')[0];
+  const best = found.slice().sort((a, b) => dE(a.lab, lab) - dE(b.lab, lab)).slice(0, 3);
+  const pct = (x) => Math.max(60, Math.round(100 - dE(x, lab) * 1.2));
+  let pos = 50;
+  if (found.length > 1) { const hi = found[0].lab[0], lo = found.at(-1).lab[0]; pos = Math.max(2, Math.min(98, (hi - lab[0]) / (hi - lo) * 100)); }
+  const item = (p, extra, cls = '') => `<li class="${cls}"><span class="sw" style="background:${esc(p.hex)}"></span><span><span class="br">${esc(p.brand)}</span><bdi class="sh">${esc(p.shade)}</bdi><small>${esc(p.line)}${p.undertone ? ' · ' + esc(t('ut.' + p.undertone)) : ''}</small></span>${extra}</li>`;
+  box.innerHTML = `<p class="eyebrow">${esc(t('tone.eyebrow'))}</p>
+    <div class="trow"><div class="mag"><canvas id="toneMag" aria-hidden="true"></canvas><i style="background:${face.skin}"></i></div>
+      <div><h2 id="toneT">${esc(t('tone.title', { depth: t('depth.' + d.depth), ut: t('ut.' + d.undertone) }))}</h2>
+      <dl><dt>${esc(t('tone.depth'))}</dt><dd>${esc(t('depth.' + d.depth))}</dd><dt>${esc(t('tone.ut'))}</dt><dd>${esc(t('ut.' + d.undertone))}</dd><dt>HEX</dt><dd><bdi>${esc(face.skin.toUpperCase())}</bdi></dd></dl>
+      <span class="conf${good ? '' : ' est'}">${esc(t(good ? 'tone.good' : 'tone.est'))}</span></div></div>
+    ${found.length ? `<h3>${esc(t('tone.fan', { n: found.length }))}</h3>
+    <div class="tfan" style="background:linear-gradient(to left,${found.map((f) => f.p.hex).join(',')})" role="img" aria-label="${esc(t('tone.fan', { n: found.length }))}"><span class="mk" style="inset-inline-start:${pos.toFixed(1)}%"><span>${esc(t('tone.you'))}</span></span></div>` : ''}
+    <div class="tadj"><button class="ghost" data-adj="2">${esc(t('tone.lighter'))}</button><button class="ghost" data-adj="-2">${esc(t('tone.darker'))}</button></div>
+    ${best.length ? `<h3>${esc(t('tone.matches'))}</h3><ul class="tmatch">${best.map((b, i) => item(b.p, `<span class="pc">${pct(b.lab)}%<small>${esc(t(i ? 'tone.match' : 'tone.best'))}</small></span>`, i ? '' : 'best')).join('')}</ul>` : ''}
+    ${conc ? `<h3>${esc(t('tone.conc'))}</h3><ul class="tmatch">${item(conc, '')}</ul>` : ''}
+    ${blush ? `<h3>${esc(t('tone.blush'))}</h3><ul class="tmatch">${item(blush, '')}</ul>` : ''}`;
+  // magnifier: her cheek, enlarged
+  const c = $('toneMag'), L = face.lm, w = face.img.naturalWidth, h = face.img.naturalHeight;
+  const ch = { x: (L[50].x * 0.7 + L[205].x * 0.3) * w, y: (L[50].y * 0.7 + L[205].y * 0.3) * h }, r = Math.abs(L[454].x - L[234].x) * w * 0.16;
+  c.width = 208; c.height = 208;
+  c.getContext('2d').drawImage(face.img, ch.x - r, ch.y - r, r * 2, r * 2, 0, 0, 208, 208);
+}
+$('toneCard').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-adj]'); if (!b || !face) return;
+  skinAdj = Math.max(-12, Math.min(12, skinAdj + +b.dataset.adj)); store.set('skinAdj', skinAdj);
+  face.skin = adjSkin(face.tone); S.looks = []; S.look = null;
+  drawTone(); $('toneCard').querySelector(`[data-adj="${b.dataset.adj}"]`)?.focus(); announce(t('tone.adjusted'));
+});
 function drawSilhouette(c) {
   c.width = 400; c.height = 500; const x = c.getContext('2d');
   x.clearRect(0, 0, 400, 500); x.fillStyle = '#5b123822';
@@ -167,7 +211,7 @@ function drawLooks(shuffle) {
   $('lbDock').classList.toggle('hidden', need);
   $('lbDetail').classList.toggle('hidden', need);
   if (need) { $('lbBook').textContent = ''; $('lookList').innerHTML = `<a class="btn" href="#home">${esc(t('home.take'))}</a>`; $('lbPager').innerHTML = ''; return; }
-  S.looks = buildLooks(S.occ, S.outfit, face.skin).map((l) => ({ ...l, steps: withShelf(l.steps, shelf) }));
+  S.looks = buildLooks(S.occ, S.outfit, face.skin).map((l) => ({ ...l, steps: withShelf(withBlush(l.id, l.steps), shelf) }));
   S.sel = Math.min(S.sel, S.looks.length - 1);
   $('lbBook').textContent = t('looks.book', { n: S.looks.length });
   const n = String(S.looks.length).padStart(2, '0');
@@ -190,7 +234,7 @@ function lookProducts(l) {
     if (s.cat === 'powder' || seen.has(s.k)) continue;
     seen.add(s.k);
     if (s.own) { out.push({ own: s.own, s }); continue; }
-    const p = products.filter((x) => x.cat === s.cat).sort((a, b) => cd(a.hex, s.c) - cd(b.hex, s.c))[0];
+    const p = s.rec || products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0];
     out.push(p ? { p, s } : { s });
   }
   // keep one card per category for the same product (both concealer jobs can share a shade)
@@ -274,24 +318,100 @@ async function openCam() {
 }
 const stopStream = (st) => st?.getTracks().forEach((tr) => tr.stop());
 
-// selfie from the live camera
-let shotCam = null;
+// ---------- selfie ritual: live checks around the face, then an automatic shot ----------
+// Four checks from the face points: centred and sized, enough light, even light, looking straight.
+// All green for 600ms -> 3-2-1 -> shot. The white button always works.
+let shotCam = null, shotRaf = 0, shotState = null;
+const CHECKS = ['center', 'bright', 'even', 'straight'];
 $('takeBtn').onclick = async () => {
   const st = $('homeStatus'); st.textContent = '';
   try { shotCam = await openCam(); } catch (e) { st.textContent = t(e.key || 'cam.fail'); return; }
   const v = $('shotVid'); v.srcObject = shotCam; $('shotDlg').showModal(); await v.play().catch(() => {});
+  shotState = { ok: {}, since: 0, count: 0, msg: '', said: '' };
+  drawChecks({}); setShotMsg(t('shot.loading'));
+  try { if (!videoEngine) videoEngine = await makeEngine('VIDEO'); } catch (e) { console.error(e); setShotMsg(t('shot.m.manual')); return; }
+  if (shotCam) shotLoop();
 };
-const closeShot = () => { stopStream(shotCam); shotCam = null; if ($('shotDlg').open) $('shotDlg').close(); };
+function setShotMsg(m) {
+  if (!shotState || shotState.msg === m) return;
+  shotState.msg = m; $('shotMsg').textContent = m;
+  if (prefs.speak && m !== shotState.said) { shotState.said = m; speak(m); }
+}
+function drawChecks(ok) {
+  $('shotChecks').innerHTML = CHECKS.map((k) => `<li class="${ok[k] ? 'ok' : ok[k] === false ? 'bad' : ''}"><b aria-hidden="true">${ok[k] ? '✓' : ok[k] === false ? '!' : '·'}</b>${esc(t('shot.ck.' + k))}<span class="sr">: ${esc(t(ok[k] ? 'shot.ok' : 'shot.bad'))}</span></li>`).join('');
+  const n = CHECKS.filter((k) => ok[k]).length, arc = $('ringArc');
+  arc.style.strokeDashoffset = 100 - n * 25; arc.classList.toggle('ok', n === 4);
+}
+const tiny = document.createElement('canvas'), tx = tiny.getContext('2d', { willReadFrequently: true });
+function shotChecks(v, lm) {
+  if (!lm) return { msg: 'shot.m.noFace', ok: { center: false } };
+  let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+  for (const p of lm) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+  // the oval shows the middle of the frame at 4:5; measure against that
+  const vw = v.videoWidth, vh = v.videoHeight, ow = Math.min(vw, vh * 0.8), oh = ow / 0.8;
+  const fh = (y1 - y0) * vh / oh, dx = ((x0 + x1) / 2 - 0.5) * vw / ow, dy = ((y0 + y1) / 2 - 0.5) * vh / oh;
+  const ok = {}; let msg = null;
+  // the face mesh runs brow to chin, so it sits a little high and fills ~half of the oval
+  ok.center = fh > 0.36 && fh < 0.78 && Math.abs(dx) < 0.13 && dy > -0.18 && dy < 0.12;
+  if (!ok.center) msg = fh <= 0.36 ? 'shot.m.closer' : fh >= 0.78 ? 'shot.m.further' : 'shot.m.center';
+  // light, from a small copy of the frame
+  tiny.width = 90; tiny.height = Math.round(90 * vh / vw); tx.drawImage(v, 0, 0, tiny.width, tiny.height);
+  const lum = (p) => { const d = tx.getImageData(Math.max(0, Math.round(p.x * tiny.width) - 2), Math.max(0, Math.round(p.y * tiny.height) - 2), 5, 5).data; let s = 0; for (let k = 0; k < d.length; k += 4) s += 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2]; return s / (d.length / 4); };
+  const mid = (a, b) => ({ x: (lm[a].x * 0.7 + lm[b].x * 0.3), y: (lm[a].y * 0.7 + lm[b].y * 0.3) });
+  const la = lum(mid(50, 205)), lb = lum(mid(280, 425));
+  ok.bright = (la + lb) / 2 > 90;
+  ok.even = Math.abs(la - lb) / Math.max(la, lb, 1) < 0.18;
+  const span = lm[454].x - lm[234].x, nose = (lm[1].x - lm[234].x) / span, tilt = Math.abs(lm[33].y - lm[263].y) / Math.abs(span);
+  ok.straight = nose > 0.36 && nose < 0.64 && tilt < 0.07;
+  if (!msg) msg = !ok.bright ? 'shot.m.bright' : !ok.even ? 'shot.m.even' : !ok.straight ? 'shot.m.straight' : null;
+  return { ok, msg };
+}
+function shotLoop() {
+  const v = $('shotVid'); let lastTs = -1, n = 0, res = { ok: {} };
+  const step = () => {
+    if (!shotCam || !shotState) return;
+    shotRaf = requestAnimationFrame(step);
+    if (v.readyState < 2 || shotState.count) return;
+    if (n++ % 3) return; // ~20 checks a second is plenty
+    const now = performance.now(), ts = Math.max(lastTs + 1, Math.round(now)); lastTs = ts;
+    res = shotChecks(v, videoEngine.detectForVideo(v, ts).faceLandmarks?.[0]);
+    drawChecks(res.ok);
+    if (res.msg) { shotState.since = 0; setShotMsg(t(res.msg)); return; }
+    setShotMsg(t('shot.m.ready'));
+    if (!shotState.since) shotState.since = now;
+    else if (now - shotState.since > 600) countdown();
+  };
+  step();
+}
+async function countdown() {
+  const box = $('shotCount'), v = $('shotVid');
+  shotState.count = 1;
+  for (const k of [3, 2, 1]) {
+    box.textContent = k;
+    await new Promise((r) => setTimeout(r, 800));
+    if (!shotState) { box.textContent = ''; return; }
+    const res = shotChecks(v, videoEngine.detectForVideo(v, Math.round(performance.now()) + 1).faceLandmarks?.[0]);
+    if (res.msg) { box.textContent = ''; shotState.count = 0; shotState.since = 0; setShotMsg(t(res.msg)); return; }
+  }
+  box.textContent = '';
+  takeShot();
+}
+const closeShot = () => { cancelAnimationFrame(shotRaf); shotState = null; $('shotCount').textContent = ''; stopStream(shotCam); shotCam = null; if ($('shotDlg').open) $('shotDlg').close(); };
 $('shotCancel').onclick = closeShot;
 $('shotDlg').addEventListener('close', closeShot);
-$('shotTake').onclick = async () => {
+async function takeShot() {
   const v = $('shotVid'); if (!v.videoWidth) return;
+  if (!prefs.calm) { const f = $('shotFlash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on'))); }
+  try { navigator.vibrate?.(20); } catch {}
   const s = Math.min(1, 900 / Math.max(v.videoWidth, v.videoHeight));
   const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s);
   c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  if (!prefs.calm) await new Promise((r) => setTimeout(r, 220)); // let the flash show
   closeShot();
-  await useSelfie(c.toDataURL('image/jpeg', 0.88));
-};
+  await useSelfie(c.toDataURL('image/jpeg', 0.9));
+  $('toneCard').scrollIntoView?.({ behavior: prefs.calm ? 'auto' : 'smooth', block: 'start' });
+}
+$('shotTake').onclick = takeShot;
 
 // ---------- real products (data/products.json, kept by the makeup artist) ----------
 let products = [];
@@ -299,7 +419,8 @@ const PCAT = { brow: 'brows', setting: 'powder', 'lip-liner': 'lipstick', 'lip-g
 fetch('data/products.json').then((r) => r.json()).then((list) => {
   products = list.filter((p) => /^#[0-9a-f]{6}$/i.test(p.hex)).map((p) => ({ ...p, cat: PCAT[p.category] || p.category }));
   if (S.look && $('togMain').offsetParent) drawStep();
-  if (face && $('lbDetail').offsetParent) drawLookDetail();
+  if (face && $('lbDetail').offsetParent) drawLooks();
+  if (face && $('toneCard').offsetParent) drawTone();
 }).catch((e) => console.warn('products', e));
 const UT = { cool: 0, neutral: 1, olive: 2, warm: 3 };
 const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
@@ -315,10 +436,35 @@ function owned(p) {
 function shadesFor(step) {
   let list = products.filter((p) => p.cat === step.cat);
   if (!list.length) return [];
-  if (step.cat === 'eyeshadow') list = list.sort((a, b) => cd(a.hex, step.c) - cd(b.hex, step.c)).slice(0, 12);
-  else if ((step.cat === 'foundation' || step.cat === 'concealer') && face) list = list.sort((a, b) => cd(a.hex, step.c) - cd(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
+  if (step.cat === 'eyeshadow') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
+  else if ((step.cat === 'foundation' || step.cat === 'concealer') && face) list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
+  else if (step.cat === 'blush') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c));
   else list = list.sort((a, b) => (UT[a.undertone] ?? 1) - (UT[b.undertone] ?? 1) || luma(b.hex) - luma(a.hex));
   return list;
+}
+
+// ---------- blush by skin (makeup artist, 2026-12-19 17:27) ----------
+// Deeper skin takes richer, more saturated blush, never paler. Warm -> peach/coral, cool -> pink/berry.
+const NB = 'nars-powder-blush-', RB = 'rare-beauty-soft-pinch-liquid-blush-';
+const BLUSH = {
+  light: { warm: [RB + 'virtue', NB + 'orgasm-edge'], neutral: [NB + 'deep-throat', RB + 'encourage'], cool: [NB + 'thrill', RB + 'happy'] },
+  medium: { warm: [RB + 'joy', NB + 'torrid'], neutral: [NB + 'orgasm', NB + 'mad-love'], cool: [NB + 'dolce-vita', NB + 'dominant'] },
+  tan: { warm: [NB + 'gina', NB + 'orgasm-x'], neutral: [RB + 'intrigue', NB + 'orgasm-rush'], cool: [RB + 'enamored', NB + 'teased'] },
+  deep: { warm: [NB + 'exhibit-a', RB + 'charisma'], neutral: [RB + 'grateful'], cool: [RB + 'faith', NB + 'hot-one', RB + 'truth'] }
+};
+const DEPTHS = ['light', 'medium', 'tan', 'deep'];
+function blushFor(look) {
+  if (!face?.tone) return [];
+  const d = describeSkin(hexLab(face.skin));
+  let depth = d.depth === 'fair' ? 'light' : d.depth;
+  // glam goes one step deeper; smoky and red lip keep the cheeks quiet (neutral)
+  if (look === 'glam') depth = DEPTHS[Math.min(3, DEPTHS.indexOf(depth) + 1)];
+  const ut = look === 'smoky' || look === 'redlip' ? 'neutral' : d.undertone === 'olive' ? 'neutral' : d.undertone;
+  return BLUSH[depth][ut].map((id) => products.find((p) => p.id === id)).filter(Boolean);
+}
+function withBlush(look, steps) {
+  const p = blushFor(look)[0];
+  return p ? steps.map((s) => (s.cat === 'blush' ? { ...s, c: p.hex, rec: p } : s)) : steps;
 }
 
 // ---------- together (live mirror + avatar step by step) ----------

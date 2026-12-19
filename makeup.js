@@ -1,3 +1,4 @@
+import { rgbLab, labHex } from './color.js';
 // Draws makeup layers on a face, from MediaPipe Face Landmarker points.
 // Same code serves the still avatar and the live mirror.
 const P = {
@@ -377,20 +378,59 @@ function getLayer(w, h) {
   return _layer;
 }
 
-// Average skin colour on both cheeks, for a matching foundation.
-export function skinTone(img, lmNorm) {
-  const c = document.createElement('canvas'), w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-  c.width = w; c.height = h;
+// Skin colour, corrected for the room's light.
+// 1) White balance from the whites of the eyes (always in the photo), else gray-world.
+// 2) Sample both cheeks and the forehead, drop the brightest/darkest 20% (shine, shadow), take the Lab median.
+// 3) Light checks from the same pixels: bright enough, and even from left to right.
+export function measureSkin(img, lmNorm) {
+  const w = img.naturalWidth || img.videoWidth || img.width, h = img.naturalHeight || img.videoHeight || img.height;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d', { willReadFrequently: true });
-  x.drawImage(img, 0, 0);
-  let r = 0, gg = 0, b = 0, n = 0;
-  for (const i of [50, 280, 101, 330]) {
-    const p = lmNorm[i], d = x.getImageData(Math.round(p.x * w) - 3, Math.round(p.y * h) - 3, 7, 7).data;
-    for (let j = 0; j < d.length; j += 4) { r += d[j]; gg += d[j + 1]; b += d[j + 2]; n++; }
+  x.drawImage(img, 0, 0, w, h);
+  const L = lmNorm.map((p) => ({ x: p.x * w, y: p.y * h }));
+  const faceW = dist(L[234], L[454]);
+  const box = (pts, pad = 0) => { const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y); const x0 = Math.floor(Math.min(...xs) - pad), y0 = Math.floor(Math.min(...ys) - pad); return { x0, y0, w: Math.ceil(Math.max(...xs) + pad) - x0, h: Math.ceil(Math.max(...ys) + pad) - y0 }; };
+  const inPoly = (pts, px, py) => { let o = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a.y > py) !== (b.y > py) && px < (b.x - a.x) * (py - a.y) / (b.y - a.y) + a.x) o = !o; } return o; };
+  // whites of the eyes: inside the eye outline, bright and low-saturation pixels (not iris, not lashes)
+  const white = [];
+  for (const e of P.eyes) {
+    const pts = [...e.up.map((i) => L[i]), ...e.low.map((i) => L[i]).reverse()], b = box(pts);
+    if (b.w < 4 || b.h < 2) continue;
+    const d = x.getImageData(b.x0, b.y0, b.w, b.h).data, cand = [];
+    for (let yy = 0; yy < b.h; yy++) for (let xx = 0; xx < b.w; xx++) {
+      if (!inPoly(pts, b.x0 + xx + 0.5, b.y0 + yy + 0.5)) continue;
+      const k = (yy * b.w + xx) * 4, r = d[k], g = d[k + 1], bl = d[k + 2], mx = Math.max(r, g, bl), mn = Math.min(r, g, bl);
+      if (mx > 60 && (mx - mn) / mx < 0.35) cand.push([r, g, bl, r + g + bl]);
+    }
+    cand.sort((p, q) => q[3] - p[3]);
+    white.push(...cand.slice(0, Math.max(3, Math.floor(cand.length * 0.3))));
   }
-  const h2 = (v) => Math.round(v / n).toString(16).padStart(2, '0');
-  return '#' + h2(r) + h2(gg) + h2(b);
+  // skin patches
+  const patch = (p, r) => { const d = x.getImageData(Math.round(p.x - r), Math.round(p.y - r), Math.round(r * 2), Math.round(r * 2)).data, o = []; for (let k = 0; k < d.length; k += 4) o.push([d[k], d[k + 1], d[k + 2]]); return o; };
+  const r = Math.max(3, faceW * 0.045);
+  const cheekA = patch(lerp(L[50], L[205], 0.3), r), cheekB = patch(lerp(L[280], L[425], 0.3), r), brow = patch(lerp(L[151], L[9], 0.35), r * 0.9);
+  const skin = [...cheekA, ...cheekB, ...brow];
+  let gain = [1, 1, 1], wb = 'gray';
+  if (white.length >= 12) {
+    const m = [0, 1, 2].map((i) => white.reduce((s, p) => s + p[i], 0) / white.length), avgM = (m[0] + m[1] + m[2]) / 3;
+    // sclera is a little warm even in white light, so correct only part of the way
+    gain = m.map((v) => (avgM / v) ** 0.6); wb = 'eyes';
+  } else {
+    const m = [0, 1, 2].map((i) => skin.reduce((s, p) => s + p[i], 0) / skin.length), avgM = (m[0] + m[1] + m[2]) / 3;
+    gain = m.map((v) => (avgM / v) ** 0.25); // skin is not gray: only a gentle nudge
+  }
+  gain = gain.map((g) => Math.max(0.82, Math.min(1.22, g)));
+  const labs = skin.map((p) => rgbLab(p.map((v, i) => Math.min(255, v * gain[i])))).sort((p, q) => p[0] - q[0]);
+  const keep = labs.slice(Math.floor(labs.length * 0.2), Math.ceil(labs.length * 0.8));
+  const med = (i) => { const v = keep.map((p) => p[i]).sort((a, b) => a - b); return v[v.length >> 1]; };
+  const lab = [med(0), med(1), med(2)];
+  const luma = (ps) => ps.reduce((s, p) => s + 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2], 0) / ps.length;
+  const la = luma(cheekA), lb = luma(cheekB);
+  const light = { bright: (la + lb) / 2 > 90, even: Math.abs(la - lb) / Math.max(la, lb) < 0.18, side: la > lb ? 'a' : 'b' };
+  return { lab, hex: labHex(lab), wb, light };
 }
+// Kept for callers that only need a hex.
+export const skinTone = (img, lmNorm) => measureSkin(img, lmNorm).hex;
 
 // Crop around the face, in source pixels, for the avatar view.
 export function faceCrop(lmNorm, sw, sh, aspect = 0.8) {
