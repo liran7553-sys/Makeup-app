@@ -354,7 +354,12 @@ function strokes(L, g, faceW, s) {
       else for (const e of P.eyes) { const low = g(e.low), ew = dist(low[0], low.at(-1)); out.push([{ x: low.at(-1).x, y: low.at(-1).y + ew * 0.18 }, { x: low[4].x, y: low[4].y + ew * 0.24 }]); }
       break;
     case 'brows':
-      for (const e of P.eyes) { const b = g(e.brow); out.push([lerp(b[3], b[2], 0.5), b[0]]); }
+      // in the order the step text teaches: a fine line under the tail out to its point, short hairs
+      // from the middle up and outward, and the start last with small strokes straight up
+      for (const e of P.eyes) {
+        const b = g(e.brow), top = g(e.browPoly).slice(0, 5); // both run from the tail (0) to the start (4)
+        out.push([b[1], b[0]], [b[2], lerp(top[2], top[1], 0.6)], [lerp(top[4], b[4], 1.15), lerp(b[4], top[4], 0.95)]);
+      }
       break;
     case 'eyeshadow':
       for (const e of P.eyes) {

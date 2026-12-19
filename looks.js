@@ -28,7 +28,7 @@ const RECIPES = {
 // How the hand moves in each step (researcher 2026-12-19 19:13, from how top artists teach):
 // shown in the mirror as a small animated icon next to the step. Labels: motion.<id> in i18n.
 export const MOTION = {
-  foundation: 'tap', concealerEyes: 'tap', concealerSpot: 'dot', powder: 'press', brows: 'strokes',
+  foundation: 'tap', concealerEyes: 'tap', concealerSpot: 'dot', powder: 'press', brows: 'browHairs',
   eyeTransition: 'sweep', eyeDepth: 'vShape', eyeLid: 'tap', eyeHighlight: 'dot', eyeliner: 'line',
   eyelinerWing: 'wing', mascara: 'comb', blush: 'up', highlighter: 'tap', lipliner: 'inward',
   lipstick: 'outward', lipstickBold: 'outward'

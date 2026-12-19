@@ -616,7 +616,9 @@ const stepSpeech = (s) => [t('step.' + s.k), t('step.' + s.k + '.b'), has('step.
 // A small animated icon of the hand movement: a dot travelling along the stroke, or taps.
 const MOTION_SVG = {
   tap: { taps: [[13, 18], [24, 12], [35, 18]] }, dot: { taps: [[24, 16]] }, press: { taps: [[17, 16], [31, 16]], press: true },
-  strokes: { d: 'M10 23 L16 14 M21 23 L27 13 M32 22 L38 12' }, sweep: { d: 'M10 19 Q24 7 38 19', alt: true },
+  strokes: { d: 'M10 23 L16 14 M21 23 L27 13 M32 22 L38 12' },
+  // a brow from its start (left) to the tail: line under the tail, hairs outward from the middle, the start straight up last
+  browHairs: { d: 'M34 20 L44 18 M22 21 L28 13 M28 20 L34 13 M10 24 L10 16 M15 23 L15 15' }, sweep: { d: 'M10 19 Q24 7 38 19', alt: true },
   vShape: { d: 'M40 7 L15 16 L40 25' }, line: { d: 'M7 20 Q24 11 41 18' }, wing: { d: 'M6 21 Q22 12 36 18 L44 9' },
   comb: { d: 'M14 27 L17 7 M24 27 L24 6 M34 27 L31 7' }, up: { d: 'M12 25 Q24 20 40 7' },
   inward: { d: 'M5 18 L19 16 M43 18 L29 16' }, outward: { d: 'M24 16 L7 19 M24 16 L41 19' }
