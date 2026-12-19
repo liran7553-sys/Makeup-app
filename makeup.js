@@ -11,6 +11,34 @@ const P = {
   ]
 };
 
+// Safari (every iPhone browser) ignores ctx.filter, so blur would silently do nothing and the
+// makeup would show hard edges. There we blur by halving the layer a few times and scaling it back.
+const CAN_FILTER = (() => { try { const x = document.createElement('canvas').getContext('2d'); if (!('filter' in x)) return false; x.filter = 'blur(2px)'; return x.filter === 'blur(2px)'; } catch { return false; } })();
+const _bl = [];
+function softBlur(src, px) {
+  const W = src.width, H = src.height;
+  if (px < 3) { // small blur: a few offset copies
+    const o = _bl[8] || (_bl[8] = document.createElement('canvas'));
+    if (o.width !== W || o.height !== H) { o.width = W; o.height = H; }
+    const x = o.getContext('2d'), d = Math.max(0.5, px * 0.6); x.clearRect(0, 0, W, H);
+    for (const [dx, dy, al] of [[0, 0, 0.4], [d, 0, 0.3], [-d, 0, 0.3], [0, d, 0.3], [0, -d, 0.3]]) { x.globalAlpha = al; x.drawImage(src, dx, dy); }
+    x.globalAlpha = 1; return o;
+  }
+  let f = 1, cur = src, i = 0;
+  while (f * 2 <= Math.max(1, px * 0.9) && i < 6) {
+    f *= 2;
+    const c = _bl[i] || (_bl[i] = document.createElement('canvas')), w = Math.max(1, Math.round(W / f)), h = Math.max(1, Math.round(H / f));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.clearRect(0, 0, w, h); x.drawImage(cur, 0, 0, w, h); cur = c; i++;
+  }
+  if (cur === src) return src;
+  const o = _bl[9] || (_bl[9] = document.createElement('canvas'));
+  if (o.width !== W || o.height !== H) { o.width = W; o.height = H; }
+  const x = o.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.clearRect(0, 0, W, H); x.drawImage(cur, 0, 0, W, H);
+  return o;
+}
 const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
 const avg = (pts) => ({ x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts.reduce((s, p) => s + p.y, 0) / pts.length });
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -60,8 +88,9 @@ export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = mode;
     ctx.globalAlpha = Math.min(1, alpha);
-    if (blurSrc) ctx.filter = `blur(${Math.max(0.5, blurSrc * k)}px)`;
-    ctx.drawImage(layer, 0, 0);
+    const px = blurSrc ? Math.max(0.5, blurSrc * k) : 0;
+    if (px && CAN_FILTER) ctx.filter = `blur(${px}px)`;
+    ctx.drawImage(px && !CAN_FILTER ? softBlur(layer, px * 1.6) : layer, 0, 0);
     ctx.restore();
   };
   const begin = () => { lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, W, H); T(lx); };
@@ -79,36 +108,36 @@ export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
     switch (s.cat) {
       case 'foundation': {
         // smoothing: a blurred copy of the face, then an even tint
-        lx.save(); poly(lx, g(P.oval)); lx.clip();
-        lx.filter = `blur(${faceW * 0.012 * k}px)`;
+        lx.save(); poly(lx, ovalFull(L, g)); lx.clip();
+        if (CAN_FILTER) lx.filter = `blur(${faceW * 0.012 * k}px)`;
         if (mirror) { lx.translate(sw, 0); lx.scale(-1, 1); }
         lx.drawImage(src, 0, 0, sw, sh);
         lx.restore();
         lx.filter = 'none';
+        if (!CAN_FILTER) { const b = softBlur(layer, faceW * 0.02 * k); lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, W, H); lx.drawImage(b, 0, 0); T(lx); }
         cutFeatures();
-        put('source-over', 0.55 * a, faceW * 0.02);
-        begin(); poly(lx, g(P.oval)); lx.fillStyle = c; lx.fill(); cutFeatures();
+        put('source-over', 0.5 * a, faceW * 0.03);
+        begin(); poly(lx, ovalFull(L, g)); lx.fillStyle = c; lx.fill(); cutFeatures();
         put('soft-light', 0.35 * a, faceW * 0.03);
         break;
       }
       case 'concealer': {
         // two jobs: a light half-moon under the eyes, or skin-exact dots on spots
         for (const z of concealerShapes(L, g, faceW, s)) {
-          if (z.poly) poly(lx, z.poly); else { lx.beginPath(); lx.arc(z.circle.x, z.circle.y, z.r, 0, 7); }
-          lx.fillStyle = c; lx.fill();
+          if (z.poly) { poly(lx, z.poly); lx.fillStyle = c; lx.fill(); } else dot(lx, z.circle, z.r, c);
         }
         if (s.spot) { put('source-over', 0.32 * a, faceW * 0.012); put('soft-light', 0.3 * a, faceW * 0.012); }
         else { put('soft-light', 0.6 * a, faceW * 0.02); put('source-over', 0.12 * a, faceW * 0.02); }
         break;
       }
       case 'powder': {
-        poly(lx, g(P.oval)); lx.fillStyle = c; lx.fill(); cutFeatures();
+        poly(lx, ovalFull(L, g)); lx.fillStyle = c; lx.fill(); cutFeatures();
         put('screen', 0.06 * a, faceW * 0.03);
         break;
       }
       case 'brows': {
         for (const e of P.eyes) { poly(lx, g(e.browPoly)); lx.fillStyle = c; lx.fill(); }
-        put('multiply', 0.5 * a, faceW * 0.006);
+        put('multiply', 0.38 * a, faceW * 0.012); put('multiply', 0.18 * a, faceW * 0.004);
         break;
       }
       case 'eyeshadow': {
@@ -136,26 +165,23 @@ export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
             pts.push({ x: outer.x + (outer.x - inner.x) * 0.22 + (bt.x - outer.x) * 0.1, y: outer.y + (bt.y - outer.y) * 0.32 });
           }
           lx.lineCap = 'round'; lx.lineJoin = 'round';
-          lx.strokeStyle = c; lx.lineWidth = ew * (s.wing ? 0.06 : 0.04);
+          lx.strokeStyle = c; lx.lineWidth = ew * (s.wing ? 0.036 : 0.024);
           smoothLine(lx, pts); lx.stroke();
+          // a little thicker toward the outer corner, like a real liner
+          lx.lineWidth = ew * (s.wing ? 0.05 : 0.034); smoothLine(lx, pts.slice(-Math.ceil(pts.length * 0.45))); lx.stroke();
         }
-        put('source-over', 0.85 * a, 0.4);
+        put('source-over', 0.72 * a, faceW * 0.0022);
         break;
       }
       case 'mascara': {
+        // real lashes read as a darker, denser lash line, not drawn sticks
         for (const e of P.eyes) {
           const up = g(e.up), ew = dist(up[0], up[up.length - 1]);
-          lx.strokeStyle = c; lx.lineCap = 'round';
-          lx.lineWidth = ew * 0.05; smoothLine(lx, up); lx.stroke();
-          lx.lineWidth = ew * 0.022;
-          for (let i = 1; i < up.length - 1; i++) {
-            const p = up[i], d = (i / (up.length - 1));
-            const len = ew * (0.1 + 0.1 * (1 - d));
-            const dir = (up[0].x < up[up.length - 1].x ? -1 : 1) * (1 - d) * 0.6;
-            lx.beginPath(); lx.moveTo(p.x, p.y); lx.lineTo(p.x + dir * len, p.y - len); lx.stroke();
-          }
+          lx.strokeStyle = c; lx.lineCap = 'round'; lx.lineJoin = 'round';
+          lx.lineWidth = ew * 0.05; smoothLine(lx, up.map((p) => ({ x: p.x, y: p.y - ew * 0.012 }))); lx.stroke();
+          lx.lineWidth = ew * 0.03; smoothLine(lx, up.slice(0, 4).map((p) => ({ x: p.x, y: p.y - ew * 0.03 }))); lx.stroke(); // fuller at the outer corner
         }
-        put('source-over', 0.6 * a, 0.5);
+        put('multiply', 0.55 * a, faceW * 0.006);
         break;
       }
       case 'blush': {
@@ -217,17 +243,30 @@ function roleShapes(g, e, role, faceW) {
 function eyeRole(lx, g, _, s, c, put, faceW, a) {
   for (const e of P.eyes) for (const z of roleShapes(g, e, s.role, faceW)) {
     lx.fillStyle = c;
-    if (z.poly) { poly(lx, z.poly); lx.fill(); } else { lx.beginPath(); lx.arc(z.circle.x, z.circle.y, z.r, 0, 7); lx.fill(); }
+    if (z.poly) { poly(lx, z.poly); lx.fill(); } else dot(lx, z.circle, z.r, c);
     // never paint on the eye itself
     const up = g(e.up), low = g(e.low);
     lx.globalCompositeOperation = 'destination-out'; poly(lx, [...up, ...low.reverse()]); lx.fill(); lx.globalCompositeOperation = 'source-over';
   }
   switch (s.role) {
-    case 'transition': put('multiply', 0.42 * a, faceW * 0.03); put('color', 0.2 * a, faceW * 0.03); break;
-    case 'depth': put('multiply', 0.85 * a, faceW * 0.016); put('color', 0.3 * a, faceW * 0.016); put('multiply', 0.35 * a, faceW * 0.024); break;
+    case 'transition': put('multiply', 0.55 * a, faceW * 0.03); put('color', 0.22 * a, faceW * 0.03); break;
+    case 'depth': put('multiply', 0.72 * a, faceW * 0.024); put('color', 0.25 * a, faceW * 0.024); put('multiply', 0.3 * a, faceW * 0.04); break;
     case 'lid': put('multiply', 0.45 * a, faceW * 0.01); put('color', 0.35 * a, faceW * 0.01); put('screen', 0.28 * a, faceW * 0.016); break;
-    case 'highlight': put('screen', 0.5 * a, faceW * 0.014); break;
+    case 'highlight': put('screen', 0.38 * a, faceW * 0.016); break;
   }
+}
+
+// A soft round dab: full colour in the middle, nothing at the edge.
+function dot(x, p, r, c) {
+  const gr = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+  gr.addColorStop(0, rgba(c, 1)); gr.addColorStop(0.55, rgba(c, 0.7)); gr.addColorStop(1, rgba(c, 0));
+  x.fillStyle = gr; x.beginPath(); x.arc(p.x, p.y, r, 0, 7); x.fill();
+}
+// The face outline ends at the top of the forehead mesh, below the hairline. Lift the forehead
+// part toward the hairline so foundation covers the whole forehead.
+function ovalFull(L, g) {
+  const c = L[168], top = L[10], lift = dist(c, top) * 0.16;
+  return g(P.oval).map((p) => { if (p.y >= c.y) return p; const t = (c.y - p.y) / Math.max(1, c.y - top.y); const d = dist(p, c) || 1; return { x: p.x + (p.x - c.x) / d * lift * t * 0.4, y: p.y - lift * t }; });
 }
 
 function shadowPts(g, e, deep) {
