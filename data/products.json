@@ -1,910 +1,1278 @@
 [
- {
-  "id": "mac-retro-matte-ruby-woo",
-  "brand": "MAC",
-  "line": "Retro Matte Lipstick",
-  "category": "lipstick",
-  "shade": "Ruby Woo",
-  "hex": "#A3101E",
-  "finish": "matte",
-  "undertone": "cool",
-  "skin_depth": [
-   "fair",
-   "light",
-   "medium",
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://www.maccosmetics.com/products/retro-matte-lipstick?shade=Ruby+Woo",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19"
- },
- {
-  "id": "mac-macximal-silky-matte-velvet-teddy",
-  "brand": "MAC",
-  "line": "M·A·Cximal Silky Matte Lipstick",
-  "category": "lipstick",
-  "shade": "Velvet Teddy",
-  "hex": "#A8705F",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "light",
-   "medium",
-   "tan"
-  ],
-  "barcode": "",
-  "source_url": "https://www.maccosmetics.com/products/m-a-cximal-silky-matte-lipstick?shade=Velvet+Teddy",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19"
- },
- {
-  "id": "mac-macximal-silky-matte-mehr",
-  "brand": "MAC",
-  "line": "M·A·Cximal Silky Matte Lipstick",
-  "category": "lipstick",
-  "shade": "Mehr",
-  "hex": "#B3737A",
-  "finish": "matte",
-  "undertone": "cool",
-  "skin_depth": [
-   "fair",
-   "light",
-   "medium",
-   "tan"
-  ],
-  "barcode": "",
-  "source_url": "https://www.maccosmetics.com/product/13854/123863/products/makeup/lips/lipstick/macximal-silky-matte-lipstick?shade=Mehr",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19"
- },
- {
-  "id": "charlotte-tilbury-matte-revolution-pillow-talk",
-  "brand": "Charlotte Tilbury",
-  "line": "Matte Revolution Lipstick",
-  "category": "lipstick",
-  "shade": "Pillow Talk",
-  "hex": "#C08A82",
-  "finish": "matte",
-  "undertone": "neutral",
-  "skin_depth": [
-   "fair",
-   "light",
-   "medium",
-   "tan"
-  ],
-  "barcode": "",
-  "source_url": "https://www.charlottetilbury.com/us/product/matte-revolution-lipstick-pillowtalk",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19"
- },
- {
-  "id": "charlotte-tilbury-matte-revolution-walk-of-no-shame",
-  "brand": "Charlotte Tilbury",
-  "line": "Matte Revolution Lipstick",
-  "category": "lipstick",
-  "shade": "Walk of No Shame",
-  "hex": "#9C4A4E",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "fair",
-   "light",
-   "medium",
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://charlottetilbury.com/ca/product/matte-revolution-walk-of-no-shame",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19"
- },
- {
-  "id": "maybelline-superstay-matte-ink-20-pioneer",
-  "brand": "Maybelline",
-  "line": "SuperStay Matte Ink Liquid Lipstick",
-  "category": "lipstick",
-  "shade": "20 Pioneer",
-  "hex": "#B3132B",
-  "finish": "matte",
-  "undertone": "neutral",
-  "skin_depth": [
-   "fair",
-   "light",
-   "medium",
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://www.target.com/p/maybelline-super-stay-matte-ink-lip-color-20-pioneer-0-17-fl-oz/-/A-52117636",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19"
- },
- {
-  "id": "maybelline-superstay-matte-ink-15-lover",
-  "brand": "Maybelline",
-  "line": "SuperStay Matte Ink Liquid Lipstick",
-  "category": "lipstick",
-  "shade": "15 Lover",
-  "hex": "#B56E7B",
-  "finish": "matte",
-  "undertone": "cool",
-  "skin_depth": [
-   "fair",
-   "light",
-   "medium"
-  ],
-  "barcode": "",
-  "source_url": "https://www.target.com/p/maybelline-super-stay-matte-ink-lip-color-15-lover-0-17-fl-oz/-/A-52117634",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19"
- },
- {
-  "id": "maybelline-superstay-matte-ink-65-seductress",
-  "brand": "Maybelline",
-  "line": "SuperStay Matte Ink Liquid Lipstick",
-  "category": "lipstick",
-  "shade": "65 Seductress",
-  "hex": "#B07A74",
-  "finish": "matte",
-  "undertone": "neutral",
-  "skin_depth": [
-   "fair",
-   "light",
-   "medium",
-   "tan"
-  ],
-  "barcode": "",
-  "source_url": "https://www.maybelline.com/lip-makeup/lipstick/superstay-matte-ink-liquid-lipstick/seductress",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19"
- },
- {
-  "id": "maybelline-superstay-matte-ink-unnude-ruler",
-  "brand": "Maybelline",
-  "line": "SuperStay Matte Ink Un-Nude Liquid Lipstick",
-  "category": "lipstick",
-  "shade": "Ruler",
-  "hex": "#7C4C3E",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "medium",
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://www.walmart.com/ip/56168240",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19"
- },
- {
-  "id": "dior-rouge-dior-999-satin",
-  "brand": "Dior",
-  "line": "Rouge Dior Lipstick",
-  "category": "lipstick",
-  "shade": "999 Satin",
-  "hex": "#B81B26",
-  "finish": "satin",
-  "undertone": "neutral",
-  "skin_depth": [
-   "fair",
-   "light",
-   "medium",
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://dior.com/en_int/beauty/products/rouge-dior-C035500999.html",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19"
- },
- {
-  "id": "nars-powermatte-lipstick-dragon-girl",
-  "brand": "NARS",
-  "line": "Powermatte Lipstick",
-  "category": "lipstick",
-  "shade": "Dragon Girl (132)",
-  "hex": "#BE1A2F",
-  "finish": "matte",
-  "undertone": "cool",
-  "skin_depth": [
-   "fair",
-   "light",
-   "medium",
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://www.lookfantastic.com/p/nars-powermatte-lipstick-0.8g-dragon-girl/14883561",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19"
- },
- {
-  "id": "fenty-icon-semi-matte-she-a-ceo",
-  "brand": "Fenty Beauty",
-  "line": "Fenty Icon Semi-Matte Refillable Lipstick",
-  "category": "lipstick",
-  "shade": "She a CEO",
-  "hex": "#7A4535",
-  "finish": "satin",
-  "undertone": "warm",
-  "skin_depth": [
-   "medium",
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://fentybeauty.com/en-ae/products/fenty-icon-the-fill-semi-matte-refillable-lipstick-she-a-ceo",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19"
- },
- {
-  "id": "fenty-icon-semi-matte-major-magnate",
-  "brand": "Fenty Beauty",
-  "line": "Fenty Icon Semi-Matte Refillable Lipstick",
-  "category": "lipstick",
-  "shade": "Major Magnate",
-  "hex": "#93594F",
-  "finish": "satin",
-  "undertone": "warm",
-  "skin_depth": [
-   "light",
-   "medium",
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://www.temptalia.com/?p=511234",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19"
- },
- {
-  "id": "fenty-icon-semi-matte-rowdy-roadie",
-  "brand": "Fenty Beauty",
-  "line": "Fenty Icon Semi-Matte Refillable Lipstick",
-  "category": "lipstick",
-  "shade": "Rowdy Roadie",
-  "hex": "#4E1C24",
-  "finish": "satin",
-  "undertone": "warm",
-  "skin_depth": [
-   "fair",
-   "light",
-   "medium",
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://www.superdrug.com/make-up/lips/lipstick/fenty-beauty-icon-semi-matte-refillable-lipstick-38g-rowdy-roadie/p/mp-00478772",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19"
- },
- {
-  "id": "estee-lauder-pure-color-creme-420-rebellious-rose",
-  "brand": "Estée Lauder",
-  "line": "Pure Color Creme Lipstick",
-  "category": "lipstick",
-  "shade": "420 Rebellious Rose",
-  "hex": "#B2566A",
-  "finish": "satin",
-  "undertone": "cool",
-  "skin_depth": [
-   "fair",
-   "light",
-   "medium",
-   "tan"
-  ],
-  "barcode": "",
-  "source_url": "https://www.ulta.com/p/pure-color-creme-lipstick-pimprod2036943?sku=2604696",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19"
- },
- {
-  "id": "rare-beauty-kind-words-talented",
-  "brand": "Rare Beauty",
-  "line": "Kind Words Matte Lipstick",
-  "category": "lipstick",
-  "shade": "Talented",
-  "hex": "#B88A78",
-  "finish": "matte",
-  "undertone": "neutral",
-  "skin_depth": [
-   "fair",
-   "light",
-   "medium"
-  ],
-  "barcode": "",
-  "source_url": "https://rarebeauty.com/products/kind-words-matte-lipstick",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19"
- },
- {
-  "id": "rare-beauty-kind-words-wise",
-  "brand": "Rare Beauty",
-  "line": "Kind Words Matte Lipstick",
-  "category": "lipstick",
-  "shade": "Wise",
-  "hex": "#9A6352",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "medium",
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://rarebeauty.com/products/kind-words-matte-lipstick",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19"
- },
- {
-  "id": "rare-beauty-kind-words-bold",
-  "brand": "Rare Beauty",
-  "line": "Kind Words Matte Lipstick",
-  "category": "lipstick",
-  "shade": "Bold",
-  "hex": "#8E3A4E",
-  "finish": "matte",
-  "undertone": "cool",
-  "skin_depth": [
-   "fair",
-   "light",
-   "medium",
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://rarebeauty.com/products/kind-words-matte-lipstick",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19"
- },
- {
-  "id": "rare-beauty-kind-words-devoted",
-  "brand": "Rare Beauty",
-  "line": "Kind Words Matte Lipstick",
-  "category": "lipstick",
-  "shade": "Devoted",
-  "hex": "#A8232C",
-  "finish": "matte",
-  "undertone": "neutral",
-  "skin_depth": [
-   "fair",
-   "light",
-   "medium",
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://rarebeauty.com/products/kind-words-matte-lipstick",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19"
- },
- {
-  "id": "fenty-pro-filtr-soft-matte-110",
-  "brand": "Fenty Beauty",
-  "line": "Pro Filt'r Soft Matte Longwear Foundation",
-  "category": "foundation",
-  "shade": "110",
-  "hex": "#F1D3BC",
-  "finish": "matte",
-  "undertone": "cool",
-  "skin_depth": [
-   "fair"
-  ],
-  "barcode": "",
-  "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19",
-  "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
- },
- {
-  "id": "fenty-pro-filtr-soft-matte-120",
-  "brand": "Fenty Beauty",
-  "line": "Pro Filt'r Soft Matte Longwear Foundation",
-  "category": "foundation",
-  "shade": "120",
-  "hex": "#EDCBAE",
-  "finish": "matte",
-  "undertone": "neutral",
-  "skin_depth": [
-   "fair",
-   "light"
-  ],
-  "barcode": "",
-  "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19",
-  "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
- },
- {
-  "id": "fenty-pro-filtr-soft-matte-240",
-  "brand": "Fenty Beauty",
-  "line": "Pro Filt'r Soft Matte Longwear Foundation",
-  "category": "foundation",
-  "shade": "240",
-  "hex": "#D9A97F",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "light",
-   "medium"
-  ],
-  "barcode": "",
-  "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19",
-  "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
- },
- {
-  "id": "fenty-pro-filtr-soft-matte-290",
-  "brand": "Fenty Beauty",
-  "line": "Pro Filt'r Soft Matte Longwear Foundation",
-  "category": "foundation",
-  "shade": "290",
-  "hex": "#C99A6E",
-  "finish": "matte",
-  "undertone": "olive",
-  "skin_depth": [
-   "medium"
-  ],
-  "barcode": "",
-  "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19",
-  "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
- },
- {
-  "id": "fenty-pro-filtr-soft-matte-330",
-  "brand": "Fenty Beauty",
-  "line": "Pro Filt'r Soft Matte Longwear Foundation",
-  "category": "foundation",
-  "shade": "330",
-  "hex": "#B9845A",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "medium",
-   "tan"
-  ],
-  "barcode": "",
-  "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19",
-  "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
- },
- {
-  "id": "fenty-pro-filtr-soft-matte-360",
-  "brand": "Fenty Beauty",
-  "line": "Pro Filt'r Soft Matte Longwear Foundation",
-  "category": "foundation",
-  "shade": "360",
-  "hex": "#A8774E",
-  "finish": "matte",
-  "undertone": "olive",
-  "skin_depth": [
-   "tan"
-  ],
-  "barcode": "",
-  "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19",
-  "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
- },
- {
-  "id": "fenty-pro-filtr-soft-matte-420",
-  "brand": "Fenty Beauty",
-  "line": "Pro Filt'r Soft Matte Longwear Foundation",
-  "category": "foundation",
-  "shade": "420",
-  "hex": "#8A5A3A",
-  "finish": "matte",
-  "undertone": "neutral",
-  "skin_depth": [
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19",
-  "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
- },
- {
-  "id": "fenty-pro-filtr-soft-matte-490",
-  "brand": "Fenty Beauty",
-  "line": "Pro Filt'r Soft Matte Longwear Foundation",
-  "category": "foundation",
-  "shade": "490",
-  "hex": "#4E2E22",
-  "finish": "matte",
-  "undertone": "cool",
-  "skin_depth": [
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
-  "hex_source": "swatch-estimate",
-  "available_israel": null,
-  "added": "2026-12-19",
-  "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
- },
- {
-  "id": "estee-lauder-double-wear-1n1",
-  "brand": "Estée Lauder",
-  "line": "Double Wear Stay-in-Place Makeup SPF 10",
-  "category": "foundation",
-  "shade": "1N1 Ivory Nude",
-  "hex": "#EFCFB4",
-  "finish": "matte",
-  "undertone": "neutral",
-  "skin_depth": [
-   "fair",
-   "light"
-  ],
-  "barcode": "",
-  "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
- },
- {
-  "id": "estee-lauder-double-wear-2c0",
-  "brand": "Estée Lauder",
-  "line": "Double Wear Stay-in-Place Makeup SPF 10",
-  "category": "foundation",
-  "shade": "2C0 Cool Vanilla",
-  "hex": "#EBC8AE",
-  "finish": "matte",
-  "undertone": "cool",
-  "skin_depth": [
-   "light"
-  ],
-  "barcode": "",
-  "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
- },
- {
-  "id": "estee-lauder-double-wear-2w1",
-  "brand": "Estée Lauder",
-  "line": "Double Wear Stay-in-Place Makeup SPF 10",
-  "category": "foundation",
-  "shade": "2W1 Dawn",
-  "hex": "#E3BB93",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "light"
-  ],
-  "barcode": "",
-  "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
- },
- {
-  "id": "estee-lauder-double-wear-3n1",
-  "brand": "Estée Lauder",
-  "line": "Double Wear Stay-in-Place Makeup SPF 10",
-  "category": "foundation",
-  "shade": "3N1 Ivory Beige",
-  "hex": "#DDB48F",
-  "finish": "matte",
-  "undertone": "neutral",
-  "skin_depth": [
-   "light",
-   "medium"
-  ],
-  "barcode": "",
-  "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
- },
- {
-  "id": "estee-lauder-double-wear-3w1",
-  "brand": "Estée Lauder",
-  "line": "Double Wear Stay-in-Place Makeup SPF 10",
-  "category": "foundation",
-  "shade": "3W1 Tawny",
-  "hex": "#D3A479",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "medium"
-  ],
-  "barcode": "",
-  "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
- },
- {
-  "id": "estee-lauder-double-wear-4n1",
-  "brand": "Estée Lauder",
-  "line": "Double Wear Stay-in-Place Makeup SPF 10",
-  "category": "foundation",
-  "shade": "4N1 Shell Beige",
-  "hex": "#C99B74",
-  "finish": "matte",
-  "undertone": "neutral",
-  "skin_depth": [
-   "medium"
-  ],
-  "barcode": "",
-  "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
- },
- {
-  "id": "estee-lauder-double-wear-4w1",
-  "brand": "Estée Lauder",
-  "line": "Double Wear Stay-in-Place Makeup SPF 10",
-  "category": "foundation",
-  "shade": "4W1 Honey Bronze",
-  "hex": "#BF8C5F",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "medium",
-   "tan"
-  ],
-  "barcode": "",
-  "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
- },
- {
-  "id": "estee-lauder-double-wear-5w1",
-  "brand": "Estée Lauder",
-  "line": "Double Wear Stay-in-Place Makeup SPF 10",
-  "category": "foundation",
-  "shade": "5W1 Bronze",
-  "hex": "#9F6B43",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
- },
- {
-  "id": "mac-studio-fix-fluid-nc15",
-  "brand": "MAC",
-  "line": "Studio Fix Fluid SPF 15 24HR Matte Foundation",
-  "category": "foundation",
-  "shade": "NC15",
-  "hex": "#EECDAD",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "fair",
-   "light"
-  ],
-  "barcode": "",
-  "source_url": "https://www.maccosmetics.com/product/13847/120613/products/makeup/face/foundation/studio-fix-fluid-spf-15-24hr-matte-foundation-oil-control?shade=NC15",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "MAC system: NC = golden/olive (warm), NW = pink/rosy (cool); NW30 official: 'Medium beige with rosy undertone'"
- },
- {
-  "id": "mac-studio-fix-fluid-nc25",
-  "brand": "MAC",
-  "line": "Studio Fix Fluid SPF 15 24HR Matte Foundation",
-  "category": "foundation",
-  "shade": "NC25",
-  "hex": "#E3B98F",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "light"
-  ],
-  "barcode": "",
-  "source_url": "https://www.maccosmetics.com/product/13847/120613/products/makeup/face/foundation/studio-fix-fluid-spf-15-24hr-matte-foundation-oil-control?shade=NC25",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "MAC system: NC = golden/olive (warm), NW = pink/rosy (cool); NW30 official: 'Medium beige with rosy undertone'"
- },
- {
-  "id": "mac-studio-fix-fluid-nw30",
-  "brand": "MAC",
-  "line": "Studio Fix Fluid SPF 15 24HR Matte Foundation",
-  "category": "foundation",
-  "shade": "NW30",
-  "hex": "#D7AA88",
-  "finish": "matte",
-  "undertone": "cool",
-  "skin_depth": [
-   "medium"
-  ],
-  "barcode": "",
-  "source_url": "https://www.maccosmetics.com/product/13847/120613/products/makeup/face/foundation/studio-fix-fluid-spf-15-24hr-matte-foundation-oil-control?shade=NW30",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "MAC system: NC = golden/olive (warm), NW = pink/rosy (cool); NW30 official: 'Medium beige with rosy undertone'"
- },
- {
-  "id": "mac-studio-fix-fluid-nc42",
-  "brand": "MAC",
-  "line": "Studio Fix Fluid SPF 15 24HR Matte Foundation",
-  "category": "foundation",
-  "shade": "NC42",
-  "hex": "#C08E5F",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "medium",
-   "tan"
-  ],
-  "barcode": "",
-  "source_url": "https://www.maccosmetics.com/product/13847/120613/products/makeup/face/foundation/studio-fix-fluid-spf-15-24hr-matte-foundation-oil-control?shade=NC42",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "MAC system: NC = golden/olive (warm), NW = pink/rosy (cool); NW30 official: 'Medium beige with rosy undertone'"
- },
- {
-  "id": "mac-studio-fix-fluid-nw45",
-  "brand": "MAC",
-  "line": "Studio Fix Fluid SPF 15 24HR Matte Foundation",
-  "category": "foundation",
-  "shade": "NW45",
-  "hex": "#8E5B3E",
-  "finish": "matte",
-  "undertone": "cool",
-  "skin_depth": [
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://www.maccosmetics.com/product/13847/120613/products/makeup/face/foundation/studio-fix-fluid-spf-15-24hr-matte-foundation-oil-control?shade=NW45",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "MAC system: NC = golden/olive (warm), NW = pink/rosy (cool); NW30 official: 'Medium beige with rosy undertone'"
- },
- {
-  "id": "maybelline-fit-me-matte-poreless-110",
-  "brand": "Maybelline",
-  "line": "Fit Me Matte + Poreless Foundation",
-  "category": "foundation",
-  "shade": "110 Porcelain",
-  "hex": "#F0D2B9",
-  "finish": "matte",
-  "undertone": "neutral",
-  "skin_depth": [
-   "fair"
-  ],
-  "barcode": "",
-  "source_url": "https://www.ulta.com/shade-finders/maybelline/fit-me-matte-poreless-liquid-foundation",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "undertone estimated from shade name/reviews (Maybelline does not label undertone on this page)"
- },
- {
-  "id": "maybelline-fit-me-matte-poreless-128",
-  "brand": "Maybelline",
-  "line": "Fit Me Matte + Poreless Foundation",
-  "category": "foundation",
-  "shade": "128 Warm Nude",
-  "hex": "#E4BE98",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "light"
-  ],
-  "barcode": "",
-  "source_url": "https://www.ulta.com/shade-finders/maybelline/fit-me-matte-poreless-liquid-foundation",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "undertone estimated from shade name/reviews (Maybelline does not label undertone on this page)"
- },
- {
-  "id": "maybelline-fit-me-matte-poreless-220",
-  "brand": "Maybelline",
-  "line": "Fit Me Matte + Poreless Foundation",
-  "category": "foundation",
-  "shade": "220 Natural Beige",
-  "hex": "#DCB18D",
-  "finish": "matte",
-  "undertone": "neutral",
-  "skin_depth": [
-   "light",
-   "medium"
-  ],
-  "barcode": "",
-  "source_url": "https://www.ulta.com/shade-finders/maybelline/fit-me-matte-poreless-liquid-foundation",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "undertone estimated from shade name/reviews (Maybelline does not label undertone on this page)"
- },
- {
-  "id": "maybelline-fit-me-matte-poreless-312",
-  "brand": "Maybelline",
-  "line": "Fit Me Matte + Poreless Foundation",
-  "category": "foundation",
-  "shade": "312 Golden",
-  "hex": "#C99560",
-  "finish": "matte",
-  "undertone": "warm",
-  "skin_depth": [
-   "medium"
-  ],
-  "barcode": "",
-  "source_url": "https://www.ulta.com/shade-finders/maybelline/fit-me-matte-poreless-liquid-foundation",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "undertone estimated from shade name/reviews (Maybelline does not label undertone on this page)"
- },
- {
-  "id": "maybelline-fit-me-matte-poreless-355",
-  "brand": "Maybelline",
-  "line": "Fit Me Matte + Poreless Foundation",
-  "category": "foundation",
-  "shade": "355 Coconut",
-  "hex": "#8F5E3E",
-  "finish": "matte",
-  "undertone": "neutral",
-  "skin_depth": [
-   "tan",
-   "deep"
-  ],
-  "barcode": "",
-  "source_url": "https://www.ulta.com/shade-finders/maybelline/fit-me-matte-poreless-liquid-foundation",
-  "hex_source": "swatch-estimate",
-  "available_israel": true,
-  "added": "2026-12-19",
-  "note": "undertone estimated from shade name/reviews (Maybelline does not label undertone on this page)"
- }
+  {
+    "id": "mac-retro-matte-ruby-woo",
+    "brand": "MAC",
+    "line": "Retro Matte Lipstick",
+    "category": "lipstick",
+    "shade": "Ruby Woo",
+    "hex": "#A3101E",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium",
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://www.maccosmetics.com/products/retro-matte-lipstick?shade=Ruby+Woo",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "mac-macximal-silky-matte-velvet-teddy",
+    "brand": "MAC",
+    "line": "M·A·Cximal Silky Matte Lipstick",
+    "category": "lipstick",
+    "shade": "Velvet Teddy",
+    "hex": "#A8705F",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "light",
+      "medium",
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://www.maccosmetics.com/products/m-a-cximal-silky-matte-lipstick?shade=Velvet+Teddy",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "mac-macximal-silky-matte-mehr",
+    "brand": "MAC",
+    "line": "M·A·Cximal Silky Matte Lipstick",
+    "category": "lipstick",
+    "shade": "Mehr",
+    "hex": "#B3737A",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium",
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://www.maccosmetics.com/product/13854/123863/products/makeup/lips/lipstick/macximal-silky-matte-lipstick?shade=Mehr",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "charlotte-tilbury-matte-revolution-pillow-talk",
+    "brand": "Charlotte Tilbury",
+    "line": "Matte Revolution Lipstick",
+    "category": "lipstick",
+    "shade": "Pillow Talk",
+    "hex": "#C08A82",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium",
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://www.charlottetilbury.com/us/product/matte-revolution-lipstick-pillowtalk",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "charlotte-tilbury-matte-revolution-walk-of-no-shame",
+    "brand": "Charlotte Tilbury",
+    "line": "Matte Revolution Lipstick",
+    "category": "lipstick",
+    "shade": "Walk of No Shame",
+    "hex": "#9C4A4E",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium",
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://charlottetilbury.com/ca/product/matte-revolution-walk-of-no-shame",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "maybelline-superstay-matte-ink-20-pioneer",
+    "brand": "Maybelline",
+    "line": "SuperStay Matte Ink Liquid Lipstick",
+    "category": "lipstick",
+    "shade": "20 Pioneer",
+    "hex": "#B3132B",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium",
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://www.target.com/p/maybelline-super-stay-matte-ink-lip-color-20-pioneer-0-17-fl-oz/-/A-52117636",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "maybelline-superstay-matte-ink-15-lover",
+    "brand": "Maybelline",
+    "line": "SuperStay Matte Ink Liquid Lipstick",
+    "category": "lipstick",
+    "shade": "15 Lover",
+    "hex": "#B56E7B",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://www.target.com/p/maybelline-super-stay-matte-ink-lip-color-15-lover-0-17-fl-oz/-/A-52117634",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "maybelline-superstay-matte-ink-65-seductress",
+    "brand": "Maybelline",
+    "line": "SuperStay Matte Ink Liquid Lipstick",
+    "category": "lipstick",
+    "shade": "65 Seductress",
+    "hex": "#B07A74",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium",
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://www.maybelline.com/lip-makeup/lipstick/superstay-matte-ink-liquid-lipstick/seductress",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "maybelline-superstay-matte-ink-unnude-ruler",
+    "brand": "Maybelline",
+    "line": "SuperStay Matte Ink Un-Nude Liquid Lipstick",
+    "category": "lipstick",
+    "shade": "Ruler",
+    "hex": "#7C4C3E",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium",
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://www.walmart.com/ip/56168240",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "dior-rouge-dior-999-satin",
+    "brand": "Dior",
+    "line": "Rouge Dior Lipstick",
+    "category": "lipstick",
+    "shade": "999 Satin",
+    "hex": "#B81B26",
+    "finish": "satin",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium",
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://dior.com/en_int/beauty/products/rouge-dior-C035500999.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "nars-powermatte-lipstick-dragon-girl",
+    "brand": "NARS",
+    "line": "Powermatte Lipstick",
+    "category": "lipstick",
+    "shade": "Dragon Girl (132)",
+    "hex": "#BE1A2F",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium",
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://www.lookfantastic.com/p/nars-powermatte-lipstick-0.8g-dragon-girl/14883561",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "fenty-icon-semi-matte-she-a-ceo",
+    "brand": "Fenty Beauty",
+    "line": "Fenty Icon Semi-Matte Refillable Lipstick",
+    "category": "lipstick",
+    "shade": "She a CEO",
+    "hex": "#7A4535",
+    "finish": "satin",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium",
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/en-ae/products/fenty-icon-the-fill-semi-matte-refillable-lipstick-she-a-ceo",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "fenty-icon-semi-matte-major-magnate",
+    "brand": "Fenty Beauty",
+    "line": "Fenty Icon Semi-Matte Refillable Lipstick",
+    "category": "lipstick",
+    "shade": "Major Magnate",
+    "hex": "#93594F",
+    "finish": "satin",
+    "undertone": "warm",
+    "skin_depth": [
+      "light",
+      "medium",
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://www.temptalia.com/?p=511234",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "fenty-icon-semi-matte-rowdy-roadie",
+    "brand": "Fenty Beauty",
+    "line": "Fenty Icon Semi-Matte Refillable Lipstick",
+    "category": "lipstick",
+    "shade": "Rowdy Roadie",
+    "hex": "#4E1C24",
+    "finish": "satin",
+    "undertone": "warm",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium",
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://www.superdrug.com/make-up/lips/lipstick/fenty-beauty-icon-semi-matte-refillable-lipstick-38g-rowdy-roadie/p/mp-00478772",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "estee-lauder-pure-color-creme-420-rebellious-rose",
+    "brand": "Estée Lauder",
+    "line": "Pure Color Creme Lipstick",
+    "category": "lipstick",
+    "shade": "420 Rebellious Rose",
+    "hex": "#B2566A",
+    "finish": "satin",
+    "undertone": "cool",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium",
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://www.ulta.com/p/pure-color-creme-lipstick-pimprod2036943?sku=2604696",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "rare-beauty-kind-words-talented",
+    "brand": "Rare Beauty",
+    "line": "Kind Words Matte Lipstick",
+    "category": "lipstick",
+    "shade": "Talented",
+    "hex": "#B88A78",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://rarebeauty.com/products/kind-words-matte-lipstick",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "rare-beauty-kind-words-wise",
+    "brand": "Rare Beauty",
+    "line": "Kind Words Matte Lipstick",
+    "category": "lipstick",
+    "shade": "Wise",
+    "hex": "#9A6352",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium",
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://rarebeauty.com/products/kind-words-matte-lipstick",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "rare-beauty-kind-words-bold",
+    "brand": "Rare Beauty",
+    "line": "Kind Words Matte Lipstick",
+    "category": "lipstick",
+    "shade": "Bold",
+    "hex": "#8E3A4E",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium",
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://rarebeauty.com/products/kind-words-matte-lipstick",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "rare-beauty-kind-words-devoted",
+    "brand": "Rare Beauty",
+    "line": "Kind Words Matte Lipstick",
+    "category": "lipstick",
+    "shade": "Devoted",
+    "hex": "#A8232C",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium",
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://rarebeauty.com/products/kind-words-matte-lipstick",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19"
+  },
+  {
+    "id": "fenty-pro-filtr-soft-matte-110",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Soft Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "110",
+    "hex": "#F1D3BC",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "fair"
+    ],
+    "barcode": "",
+    "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+  },
+  {
+    "id": "fenty-pro-filtr-soft-matte-120",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Soft Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "120",
+    "hex": "#EDCBAE",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light"
+    ],
+    "barcode": "",
+    "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+  },
+  {
+    "id": "fenty-pro-filtr-soft-matte-240",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Soft Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "240",
+    "hex": "#D9A97F",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "light",
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+  },
+  {
+    "id": "fenty-pro-filtr-soft-matte-290",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Soft Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "290",
+    "hex": "#C99A6E",
+    "finish": "matte",
+    "undertone": "olive",
+    "skin_depth": [
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+  },
+  {
+    "id": "fenty-pro-filtr-soft-matte-330",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Soft Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "330",
+    "hex": "#B9845A",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium",
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+  },
+  {
+    "id": "fenty-pro-filtr-soft-matte-360",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Soft Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "360",
+    "hex": "#A8774E",
+    "finish": "matte",
+    "undertone": "olive",
+    "skin_depth": [
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+  },
+  {
+    "id": "fenty-pro-filtr-soft-matte-420",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Soft Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "420",
+    "hex": "#8A5A3A",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+  },
+  {
+    "id": "fenty-pro-filtr-soft-matte-490",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Soft Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "490",
+    "hex": "#4E2E22",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://www.fentybeauty.com/pro-filtr-soft-matte-longwear-foundation/22841.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+  },
+  {
+    "id": "estee-lauder-double-wear-1n1",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Makeup SPF 10",
+    "category": "foundation",
+    "shade": "1N1 Ivory Nude",
+    "hex": "#EFCFB4",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light"
+    ],
+    "barcode": "",
+    "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
+  },
+  {
+    "id": "estee-lauder-double-wear-2c0",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Makeup SPF 10",
+    "category": "foundation",
+    "shade": "2C0 Cool Vanilla",
+    "hex": "#EBC8AE",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "light"
+    ],
+    "barcode": "",
+    "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
+  },
+  {
+    "id": "estee-lauder-double-wear-2w1",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Makeup SPF 10",
+    "category": "foundation",
+    "shade": "2W1 Dawn",
+    "hex": "#E3BB93",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "light"
+    ],
+    "barcode": "",
+    "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
+  },
+  {
+    "id": "estee-lauder-double-wear-3n1",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Makeup SPF 10",
+    "category": "foundation",
+    "shade": "3N1 Ivory Beige",
+    "hex": "#DDB48F",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "light",
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
+  },
+  {
+    "id": "estee-lauder-double-wear-3w1",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Makeup SPF 10",
+    "category": "foundation",
+    "shade": "3W1 Tawny",
+    "hex": "#D3A479",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
+  },
+  {
+    "id": "estee-lauder-double-wear-4n1",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Makeup SPF 10",
+    "category": "foundation",
+    "shade": "4N1 Shell Beige",
+    "hex": "#C99B74",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
+  },
+  {
+    "id": "estee-lauder-double-wear-4w1",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Makeup SPF 10",
+    "category": "foundation",
+    "shade": "4W1 Honey Bronze",
+    "hex": "#BF8C5F",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium",
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
+  },
+  {
+    "id": "estee-lauder-double-wear-5w1",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Makeup SPF 10",
+    "category": "foundation",
+    "shade": "5W1 Bronze",
+    "hex": "#9F6B43",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://www.ulta.com/shade-finders/estee-lauder/double-wear-stay-in-place-makeup",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "code: digit=depth, C/N/W=cool/neutral/warm (Estée Lauder system)"
+  },
+  {
+    "id": "mac-studio-fix-fluid-nc15",
+    "brand": "MAC",
+    "line": "Studio Fix Fluid SPF 15 24HR Matte Foundation",
+    "category": "foundation",
+    "shade": "NC15",
+    "hex": "#EECDAD",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "fair",
+      "light"
+    ],
+    "barcode": "",
+    "source_url": "https://www.maccosmetics.com/product/13847/120613/products/makeup/face/foundation/studio-fix-fluid-spf-15-24hr-matte-foundation-oil-control?shade=NC15",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "MAC system: NC = golden/olive (warm), NW = pink/rosy (cool); NW30 official: 'Medium beige with rosy undertone'"
+  },
+  {
+    "id": "mac-studio-fix-fluid-nc25",
+    "brand": "MAC",
+    "line": "Studio Fix Fluid SPF 15 24HR Matte Foundation",
+    "category": "foundation",
+    "shade": "NC25",
+    "hex": "#E3B98F",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "light"
+    ],
+    "barcode": "",
+    "source_url": "https://www.maccosmetics.com/product/13847/120613/products/makeup/face/foundation/studio-fix-fluid-spf-15-24hr-matte-foundation-oil-control?shade=NC25",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "MAC system: NC = golden/olive (warm), NW = pink/rosy (cool); NW30 official: 'Medium beige with rosy undertone'"
+  },
+  {
+    "id": "mac-studio-fix-fluid-nw30",
+    "brand": "MAC",
+    "line": "Studio Fix Fluid SPF 15 24HR Matte Foundation",
+    "category": "foundation",
+    "shade": "NW30",
+    "hex": "#D7AA88",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://www.maccosmetics.com/product/13847/120613/products/makeup/face/foundation/studio-fix-fluid-spf-15-24hr-matte-foundation-oil-control?shade=NW30",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "MAC system: NC = golden/olive (warm), NW = pink/rosy (cool); NW30 official: 'Medium beige with rosy undertone'"
+  },
+  {
+    "id": "mac-studio-fix-fluid-nc42",
+    "brand": "MAC",
+    "line": "Studio Fix Fluid SPF 15 24HR Matte Foundation",
+    "category": "foundation",
+    "shade": "NC42",
+    "hex": "#C08E5F",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium",
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://www.maccosmetics.com/product/13847/120613/products/makeup/face/foundation/studio-fix-fluid-spf-15-24hr-matte-foundation-oil-control?shade=NC42",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "MAC system: NC = golden/olive (warm), NW = pink/rosy (cool); NW30 official: 'Medium beige with rosy undertone'"
+  },
+  {
+    "id": "mac-studio-fix-fluid-nw45",
+    "brand": "MAC",
+    "line": "Studio Fix Fluid SPF 15 24HR Matte Foundation",
+    "category": "foundation",
+    "shade": "NW45",
+    "hex": "#8E5B3E",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://www.maccosmetics.com/product/13847/120613/products/makeup/face/foundation/studio-fix-fluid-spf-15-24hr-matte-foundation-oil-control?shade=NW45",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "MAC system: NC = golden/olive (warm), NW = pink/rosy (cool); NW30 official: 'Medium beige with rosy undertone'"
+  },
+  {
+    "id": "maybelline-fit-me-matte-poreless-110",
+    "brand": "Maybelline",
+    "line": "Fit Me Matte + Poreless Foundation",
+    "category": "foundation",
+    "shade": "110 Porcelain",
+    "hex": "#F0D2B9",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair"
+    ],
+    "barcode": "",
+    "source_url": "https://www.ulta.com/shade-finders/maybelline/fit-me-matte-poreless-liquid-foundation",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "undertone estimated from shade name/reviews (Maybelline does not label undertone on this page)"
+  },
+  {
+    "id": "maybelline-fit-me-matte-poreless-128",
+    "brand": "Maybelline",
+    "line": "Fit Me Matte + Poreless Foundation",
+    "category": "foundation",
+    "shade": "128 Warm Nude",
+    "hex": "#E4BE98",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "light"
+    ],
+    "barcode": "",
+    "source_url": "https://www.ulta.com/shade-finders/maybelline/fit-me-matte-poreless-liquid-foundation",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "undertone estimated from shade name/reviews (Maybelline does not label undertone on this page)"
+  },
+  {
+    "id": "maybelline-fit-me-matte-poreless-220",
+    "brand": "Maybelline",
+    "line": "Fit Me Matte + Poreless Foundation",
+    "category": "foundation",
+    "shade": "220 Natural Beige",
+    "hex": "#DCB18D",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "light",
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://www.ulta.com/shade-finders/maybelline/fit-me-matte-poreless-liquid-foundation",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "undertone estimated from shade name/reviews (Maybelline does not label undertone on this page)"
+  },
+  {
+    "id": "maybelline-fit-me-matte-poreless-312",
+    "brand": "Maybelline",
+    "line": "Fit Me Matte + Poreless Foundation",
+    "category": "foundation",
+    "shade": "312 Golden",
+    "hex": "#C99560",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://www.ulta.com/shade-finders/maybelline/fit-me-matte-poreless-liquid-foundation",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "undertone estimated from shade name/reviews (Maybelline does not label undertone on this page)"
+  },
+  {
+    "id": "maybelline-fit-me-matte-poreless-355",
+    "brand": "Maybelline",
+    "line": "Fit Me Matte + Poreless Foundation",
+    "category": "foundation",
+    "shade": "355 Coconut",
+    "hex": "#8F5E3E",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://www.ulta.com/shade-finders/maybelline/fit-me-matte-poreless-liquid-foundation",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "undertone estimated from shade name/reviews (Maybelline does not label undertone on this page)"
+  },
+  {
+    "id": "nars-radiant-creamy-concealer-chantilly",
+    "brand": "NARS",
+    "line": "Radiant Creamy Concealer",
+    "category": "concealer",
+    "shade": "Chantilly L1",
+    "hex": "#F1D9C4",
+    "finish": "natural",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair"
+    ],
+    "barcode": "",
+    "source_url": "https://narscosmetics.co.uk/en/0607845012313.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "Official shade description (NARS UK): Very light, neutral. Finish: radiant/natural."
+  },
+  {
+    "id": "nars-radiant-creamy-concealer-vanilla",
+    "brand": "NARS",
+    "line": "Radiant Creamy Concealer",
+    "category": "concealer",
+    "shade": "Vanilla L2",
+    "hex": "#EDD2BB",
+    "finish": "natural",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light"
+    ],
+    "barcode": "",
+    "source_url": "https://narscosmetics.co.uk/en/0607845012313.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "Official shade description (NARS UK): Very light, neutral with slight pink. Finish: radiant/natural."
+  },
+  {
+    "id": "nars-radiant-creamy-concealer-creme-brulee",
+    "brand": "NARS",
+    "line": "Radiant Creamy Concealer",
+    "category": "concealer",
+    "shade": "Crème Brûlée L2.5",
+    "hex": "#E8C8AE",
+    "finish": "natural",
+    "undertone": "cool",
+    "skin_depth": [
+      "light"
+    ],
+    "barcode": "",
+    "source_url": "https://narscosmetics.co.uk/en/0607845012313.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "Official shade description (NARS UK): Light, cool. Finish: radiant/natural."
+  },
+  {
+    "id": "nars-radiant-creamy-concealer-honey",
+    "brand": "NARS",
+    "line": "Radiant Creamy Concealer",
+    "category": "concealer",
+    "shade": "Honey L3",
+    "hex": "#DDB894",
+    "finish": "natural",
+    "undertone": "cool",
+    "skin_depth": [
+      "light",
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://narscosmetics.co.uk/en/0607845012313.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "Official shade description (NARS UK): Light to medium, cool. Finish: radiant/natural."
+  },
+  {
+    "id": "nars-radiant-creamy-concealer-custard",
+    "brand": "NARS",
+    "line": "Radiant Creamy Concealer",
+    "category": "concealer",
+    "shade": "Custard M1",
+    "hex": "#D9B08A",
+    "finish": "natural",
+    "undertone": "neutral",
+    "skin_depth": [
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://narscosmetics.co.uk/en/0607845012313.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "Official shade description (NARS UK): Medium, neutral. Finish: radiant/natural."
+  },
+  {
+    "id": "nars-radiant-creamy-concealer-ginger",
+    "brand": "NARS",
+    "line": "Radiant Creamy Concealer",
+    "category": "concealer",
+    "shade": "Ginger M2",
+    "hex": "#CC9C6E",
+    "finish": "natural",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://narscosmetics.co.uk/en/0607845012313.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "Official shade description (NARS UK): Medium, warm golden. Finish: radiant/natural."
+  },
+  {
+    "id": "nars-radiant-creamy-concealer-caramel",
+    "brand": "NARS",
+    "line": "Radiant Creamy Concealer",
+    "category": "concealer",
+    "shade": "Caramel MD2",
+    "hex": "#B98457",
+    "finish": "natural",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium",
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://narscosmetics.co.uk/en/0607845012313.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "Official shade description (NARS UK): Medium to medium-deep, warm golden. Finish: radiant/natural."
+  },
+  {
+    "id": "nars-radiant-creamy-concealer-amande",
+    "brand": "NARS",
+    "line": "Radiant Creamy Concealer",
+    "category": "concealer",
+    "shade": "Amande MD3",
+    "hex": "#A06C48",
+    "finish": "natural",
+    "undertone": "neutral",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://narscosmetics.co.uk/en/0607845012313.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "Official shade description (NARS UK): Medium-deep to deep, neutral with red tone. Finish: radiant/natural."
+  },
+  {
+    "id": "nars-radiant-creamy-concealer-cafe",
+    "brand": "NARS",
+    "line": "Radiant Creamy Concealer",
+    "category": "concealer",
+    "shade": "Café D1",
+    "hex": "#8C5C3D",
+    "finish": "natural",
+    "undertone": "neutral",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://narscosmetics.co.uk/en/0607845012313.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "Official shade description (NARS UK): Medium-deep to deep, neutral with slight red. Finish: radiant/natural."
+  },
+  {
+    "id": "nars-radiant-creamy-concealer-cacao",
+    "brand": "NARS",
+    "line": "Radiant Creamy Concealer",
+    "category": "concealer",
+    "shade": "Cacao D2",
+    "hex": "#6E4429",
+    "finish": "natural",
+    "undertone": "warm",
+    "skin_depth": [
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://narscosmetics.co.uk/en/0607845012313.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "Official shade description (NARS UK): Deep, warm. Finish: radiant/natural."
+  },
+  {
+    "id": "nars-radiant-creamy-concealer-dark-coffee",
+    "brand": "NARS",
+    "line": "Radiant Creamy Concealer",
+    "category": "concealer",
+    "shade": "Dark Coffee D3",
+    "hex": "#563322",
+    "finish": "natural",
+    "undertone": "neutral",
+    "skin_depth": [
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://narscosmetics.co.uk/en/0607845012313.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-19",
+    "note": "Official shade description (NARS UK): Deep, neutral. Finish: radiant/natural."
+  },
+  {
+    "id": "estee-lauder-double-wear-concealer-2n",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Flawless Wear Concealer",
+    "category": "concealer",
+    "shade": "2N Light Medium",
+    "hex": "#E3C2A2",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "light"
+    ],
+    "barcode": "",
+    "source_url": "https://www.sephora.co.uk/p/estee-lauder-double-wear-stay-in-place-flawless-wear-concealer",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "Undertone from Estée Lauder shade code (C=cool, N=neutral, W=warm). Shade names verified at Sephora UK listing."
+  },
+  {
+    "id": "estee-lauder-double-wear-concealer-3c",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Flawless Wear Concealer",
+    "category": "concealer",
+    "shade": "3C Medium",
+    "hex": "#D4AE8E",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://www.sephora.co.uk/p/estee-lauder-double-wear-stay-in-place-flawless-wear-concealer",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "Undertone from Estée Lauder shade code (C=cool, N=neutral, W=warm). Shade names verified at Sephora UK listing."
+  },
+  {
+    "id": "estee-lauder-double-wear-concealer-3n",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Flawless Wear Concealer",
+    "category": "concealer",
+    "shade": "3N Medium",
+    "hex": "#D3AA84",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://www.sephora.co.uk/p/estee-lauder-double-wear-stay-in-place-flawless-wear-concealer",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "Undertone from Estée Lauder shade code (C=cool, N=neutral, W=warm). Shade names verified at Sephora UK listing."
+  },
+  {
+    "id": "estee-lauder-double-wear-concealer-3w",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Flawless Wear Concealer",
+    "category": "concealer",
+    "shade": "3W Medium (Warm)",
+    "hex": "#D2A678",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium"
+    ],
+    "barcode": "",
+    "source_url": "https://www.sephora.co.uk/p/estee-lauder-double-wear-stay-in-place-flawless-wear-concealer",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "Undertone from Estée Lauder shade code (C=cool, N=neutral, W=warm). Shade names verified at Sephora UK listing."
+  },
+  {
+    "id": "estee-lauder-double-wear-concealer-4c",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Flawless Wear Concealer",
+    "category": "concealer",
+    "shade": "4C Medium Deep",
+    "hex": "#B98C6C",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "medium",
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://www.sephora.co.uk/p/estee-lauder-double-wear-stay-in-place-flawless-wear-concealer",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "Undertone from Estée Lauder shade code (C=cool, N=neutral, W=warm). Shade names verified at Sephora UK listing."
+  },
+  {
+    "id": "estee-lauder-double-wear-concealer-4w",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Flawless Wear Concealer",
+    "category": "concealer",
+    "shade": "4W Medium Deep (Warm)",
+    "hex": "#B98559",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://www.sephora.co.uk/p/estee-lauder-double-wear-stay-in-place-flawless-wear-concealer",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "Undertone from Estée Lauder shade code (C=cool, N=neutral, W=warm). Shade names verified at Sephora UK listing."
+  },
+  {
+    "id": "estee-lauder-double-wear-concealer-5w",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Flawless Wear Concealer",
+    "category": "concealer",
+    "shade": "5W Deep (Warm)",
+    "hex": "#94643F",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://www.sephora.co.uk/p/estee-lauder-double-wear-stay-in-place-flawless-wear-concealer",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "Undertone from Estée Lauder shade code (C=cool, N=neutral, W=warm). Shade names verified at Sephora UK listing."
+  },
+  {
+    "id": "estee-lauder-double-wear-concealer-6n",
+    "brand": "Estée Lauder",
+    "line": "Double Wear Stay-in-Place Flawless Wear Concealer",
+    "category": "concealer",
+    "shade": "6N Extra Deep",
+    "hex": "#6A4430",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://www.sephora.co.uk/p/estee-lauder-double-wear-stay-in-place-flawless-wear-concealer",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-19",
+    "note": "Undertone from Estée Lauder shade code (C=cool, N=neutral, W=warm). Shade names verified at Sephora UK listing."
+  }
 ]

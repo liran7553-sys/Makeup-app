@@ -146,6 +146,83 @@ label.linkish:focus-within{outline:3px solid var(--accent)}
   .panel{margin:0;border-radius:0;border-inline-start:1px solid var(--line);overflow:auto;box-shadow:none}
   .grip{display:none}
 }
+/* ---- lookbook (choose a look) ---- */
+main:has(section[data-view=looks].on){max-width:1440px}
+.lb{display:flex;flex-direction:column}
+.lb-side{display:contents}
+.lb-intro{order:1}.lb-stage{order:2}.lb-detail{order:3}.lb-dock{order:4}
+.lb-sentence{font:300 29px/1.4 var(--serif);margin:4px 0 0}
+.lb-pick{position:relative;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lb-pick select{appearance:none;-webkit-appearance:none;width:auto;min-height:0;border:0;border-radius:0;background:transparent;font:500 1em/1.15 var(--serif);color:var(--rouge);padding:0 0 0 18px;border-bottom:1.5px solid var(--champ);cursor:pointer}
+.lb-pick::after{content:"";position:absolute;inset-inline-end:2px;top:50%;width:7px;height:7px;border:solid var(--champ);border-width:0 0 1.5px 1.5px;transform:translateY(-70%) rotate(-45deg);pointer-events:none}
+.lb-odot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),0 0 0 2px var(--card),0 0 0 3px var(--line)}
+.lb-rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 16px 6px;margin-inline:-16px;scrollbar-width:none}
+.lb-rail::-webkit-scrollbar{display:none}
+.lb-card{all:unset;box-sizing:border-box;flex:0 0 78%;max-width:330px;scroll-snap-align:center;position:relative;aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:var(--stage);box-shadow:0 18px 40px rgba(28,20,24,.16);transition:flex .45s var(--ease),box-shadow .45s var(--ease);cursor:pointer;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lb-card canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .18s linear}
+.lb-card .before{opacity:0}.lb-card.hold .before{opacity:1}
+.lb-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,11,13,0) 45%,rgba(15,11,13,.78) 100%);pointer-events:none}
+.lb-card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.lb-card[aria-current=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--rouge),0 22px 46px rgba(28,20,24,.22)}
+.lb-cap{position:absolute;inset-inline:20px;bottom:18px;z-index:1;color:#fff}
+.lb-num{font:400 14px var(--serif);color:#E8CFA9;letter-spacing:.1em}
+.lb-cap h2{font:300 30px/1.1 var(--serif);margin:2px 0 4px;color:#fff}
+.lb-cap p{font-size:14px;line-height:1.45;color:rgba(255,255,255,.82);margin:0}
+.lb-badge{position:absolute;z-index:1;top:14px;inset-inline-start:14px;font:600 12px/1 var(--sans);padding:7px 11px;color:#fff}
+.lb-badge.rec{background:rgba(122,31,53,.82)}
+.lb-hint{position:absolute;z-index:1;top:14px;inset-inline-end:14px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%}
+.lb-hint::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid #fff;background:linear-gradient(90deg,#fff 50%,transparent 50%)}
+.lb-card.hold .lb-cap,.lb-card.hold .lb-badge{opacity:0}
+.lb-holdtag{position:absolute;z-index:2;bottom:18px;inset-inline-start:20px;opacity:0;padding:7px 12px;font-size:13px}
+.lb-card.hold .lb-holdtag{opacity:1}
+.lb-pager{display:flex;justify-content:center;gap:6px;padding:12px 0 2px}
+.lb-pager i{display:block;height:3px;width:12px;border-radius:2px;background:var(--nude);transition:width .35s var(--ease),background .35s}
+.lb-pager i.on{width:28px;background:var(--rouge)}
+.lb-detail{padding:14px 0 0}
+.lb-fade{animation:lbUp .32s var(--ease)}
+@keyframes lbUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lb-rail.shuffle .lb-card{animation:lbRise .55s var(--ease) both}
+.lb-rail.shuffle .lb-card:nth-child(2){animation-delay:.07s}.lb-rail.shuffle .lb-card:nth-child(3){animation-delay:.14s}
+@keyframes lbRise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.lb-stats{display:flex;gap:18px;font-size:14px;color:var(--mute);padding-bottom:14px;border-bottom:1px solid var(--line);margin:0;flex-wrap:wrap}
+.lb-stats div{margin:0}.lb-stats dd{margin:0;display:block;font:400 22px/1.1 var(--serif);color:var(--ink)}.lb-stats dt{order:2}
+.lb-stats div{display:flex;flex-direction:column}
+.lb-why{margin:14px 0 4px;font-size:.95em}
+.lb-detail h3{font:400 20px var(--serif);letter-spacing:0;color:var(--ink);margin:20px 0 10px}
+.lb-prof{display:grid;grid-template-columns:64px 1fr;gap:8px 12px;align-items:center;font-size:14px;color:var(--mute);margin:0}
+.lb-prof dd{margin:0}.lb-prof dt{margin:0}
+.lb-bar{display:flex;gap:4px}.lb-bar span{flex:1;height:6px;border-radius:3px;background:var(--nude)}
+.lb-bar span.f{background:var(--champ)}.lb-bar.peak span.f{background:var(--rouge)}
+.lb-prods{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:0 16px 4px;list-style:none}
+.lb-prods::-webkit-scrollbar{display:none}
+.lb-pc{flex:0 0 150px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px}
+.lb-sw{display:block;width:44px;height:44px;border-radius:50%;margin-bottom:10px;box-shadow:inset 0 -6px 10px rgba(0,0,0,.22),inset 0 5px 8px rgba(255,255,255,.28),0 2px 6px rgba(28,20,24,.15)}
+.lb-br{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--champ);text-transform:uppercase}
+.lb-sh{display:block;font:400 16px/1.2 var(--serif);margin:2px 0}
+.lb-ln{display:block;font-size:12px;color:var(--mute);line-height:1.35}
+.lb-own{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;color:#1C1418;background:#F1E6DA;border-radius:999px;padding:2px 9px}
+.lb-pc.soon{background:transparent;border-style:dashed;color:var(--mute);font-size:13px}
+.lb-pc.soon .lb-sw{background:repeating-linear-gradient(45deg,var(--nude) 0 4px,transparent 4px 8px);box-shadow:none;border:1px dashed var(--champ)}
+:root.contrast .lb-br{color:var(--ink)}
+.lb-dock{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:4;margin:18px -16px 0;padding:10px 16px;background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.lb-cta{width:100%;min-height:56px;font-size:17px}
+@media(min-width:1000px){
+  .lb{display:grid;grid-template-columns:430px minmax(0,1fr);gap:40px;height:calc(100vh - 57px - 40px)}
+  .lb-side{display:flex;flex-direction:column;min-height:0}
+  .lb-sentence{font-size:36px}
+  .lb-detail{flex:1;overflow:auto;padding-top:18px}
+  .lb-prods{margin-inline:0;padding-inline:0;flex-wrap:wrap}
+  .lb-pc{flex:0 0 calc(50% - 5px);display:grid;grid-template-columns:34px 1fr;column-gap:10px;padding:10px 12px;border-radius:14px}
+  .lb-pc .lb-sw{width:34px;height:34px;margin:2px 0 0;grid-row:span 4}
+  .lb-pc .lb-own{justify-self:start;margin-top:4px}
+  .lb-dock{position:static;margin:0;padding:12px 0 0;background:none;backdrop-filter:none;border:0}
+  .lb-stage{display:flex;flex-direction:column;min-height:0}
+  .lb-rail{flex:1;margin:0;padding:0;gap:18px;overflow:visible;scroll-snap-type:none}
+  .lb-card{flex:1 1 0;max-width:none;aspect-ratio:auto;height:100%}
+  .lb-card[aria-current=true]{flex:1.32 1 0}
+  .lb-cap h2{font-size:36px}
+  .lb-pager{padding:14px 0 0}
+}
 .hidden{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:r 1s linear infinite}
@@ -184,11 +261,22 @@ label.linkish:focus-within{outline:3px solid var(--accent)}
 </section>
 
 <section data-view="looks">
-  <h1 data-i="looks.title"></h1>
-  <h3 data-i="looks.occasion"></h3><div class="chips" id="occ" role="group"></div>
-  <h3 data-i="looks.outfit"></h3><div class="chips" id="outfit" role="group"></div>
-  <p id="looksNeed" class="note hidden" data-i="looks.needPhoto"></p>
-  <div class="looks" id="lookList"></div>
+  <div class="lb">
+    <div class="lb-side">
+      <div class="lb-intro">
+        <p class="eyebrow" id="lbBook"></p>
+        <h1 class="sr" data-i="looks.title"></h1>
+        <p class="lb-sentence" id="lbSentence"></p>
+        <p id="looksNeed" class="note hidden" data-i="looks.needPhoto"></p>
+      </div>
+      <div class="lb-detail" id="lbDetail" aria-live="polite"></div>
+      <div class="lb-dock" id="lbDock"><button id="lbStart" class="lb-cta"></button></div>
+    </div>
+    <div class="lb-stage">
+      <div class="lb-rail" id="lookList" role="list"></div>
+      <div class="lb-pager" id="lbPager" aria-hidden="true"></div>
+    </div>
+  </div>
 </section>
 
 <section data-view="together">

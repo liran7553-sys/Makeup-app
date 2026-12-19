@@ -2,7 +2,9 @@
 // Sample content for the prototype, to be reviewed by a makeup artist.
 const base = (skin) => [
   { k: 'foundation', cat: 'foundation', c: skin, min: 6 },
-  { k: 'concealer', cat: 'concealer', c: lighten(skin, 0.18), min: 3 },
+  // brighten under the eyes (a touch lighter than skin), cover spots (exactly skin)
+  { k: 'concealerEyes', cat: 'concealer', c: lighten(skin, 0.09), min: 2 },
+  { k: 'concealerSpot', cat: 'concealer', c: skin, spot: true, min: 2 },
   { k: 'powder', cat: 'powder', c: '#f3e6dc', min: 2 }
 ];
 const RECIPES = {
@@ -11,6 +13,14 @@ const RECIPES = {
   smoky: (o) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, { k: 'eyeshadow', cat: 'eyeshadow', c: o.accent, min: 3 }, { k: 'eyeshadowDeep', cat: 'eyeshadow', c: '#2a2226', deep: true, min: 5 }, { k: 'eyeliner', cat: 'eyeliner', c: '#111111', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', a: 1.2, min: 2 }, { k: 'blush', cat: 'blush', c: '#c98080', a: 0.6, min: 2 }, { k: 'lipstick', cat: 'lipstick', c: '#b88078', a: 0.6, min: 2 }],
   redlip: (o) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, { k: 'eyeshadow', cat: 'eyeshadow', c: '#d9b8a0', a: 0.6, min: 2 }, { k: 'eyelinerWing', cat: 'eyeliner', c: '#111111', wing: true, min: 5 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', min: 2 }, { k: 'blush', cat: 'blush', c: '#d98080', a: 0.5, min: 2 }, { k: 'lipstickBold', cat: 'lipstick', c: o.red, a: 1.15, min: 4 }],
   glam: (o) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, { k: 'eyeshadow', cat: 'eyeshadow', c: '#c09050', shimmer: true, min: 3 }, { k: 'eyeshadowDeep', cat: 'eyeshadow', c: o.deep, deep: true, min: 4 }, { k: 'eyeliner', cat: 'eyeliner', c: '#111111', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', a: 1.2, min: 2 }, { k: 'blush', cat: 'blush', c: '#d97a7a', min: 2 }, { k: 'highlighter', cat: 'highlighter', c: '#fff1d6', min: 2 }, { k: 'lipstick', cat: 'lipstick', c: '#a8505a', min: 2 }]
+};
+// For the lookbook: where the look puts its weight (1-5), how hard it is, total minutes incl. drying.
+export const META = {
+  natural: { skin: 4, eyes: 2, lips: 2, level: 'easy', mins: 20 },
+  soft: { skin: 3, eyes: 3, lips: 3, level: 'easy', mins: 25 },
+  smoky: { skin: 3, eyes: 5, lips: 1, level: 'pro', mins: 35 },
+  redlip: { skin: 3, eyes: 3, lips: 5, level: 'mid', mins: 30 },
+  glam: { skin: 4, eyes: 4, lips: 3, level: 'pro', mins: 35 }
 };
 const OUTFIT = {
   black: { accent: '#9a6a5a', soft: '#c8957a', deep: '#4a2a2a', red: '#b3122a', nudeLip: '#c46a6a' },
