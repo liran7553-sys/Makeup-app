@@ -156,6 +156,12 @@ function drawTone() {
   const box = $('toneCard');
   box.classList.toggle('hidden', !face?.tone);
   if (!face?.tone) return;
+  if (!face.tone.light.bright) {
+    // too dark to trust: say so plainly, no "best match" that could cost her a wrong foundation
+    box.innerHTML = `<p class="eyebrow">${esc(t('tone.eyebrow'))}</p><h2 id="toneT">${esc(t('tone.dimTitle'))}</h2>
+      <p>${esc(t('tone.dimBody'))}</p><button class="btn" data-retake>${esc(t('tone.dimRetake'))}</button>`;
+    return;
+  }
   const lab = hexLab(face.skin), d = describeSkin(lab), good = face.tone.light.bright && face.tone.light.even;
   const found = products.filter((p) => p.cat === 'foundation').map((p) => ({ p, lab: hexLab(p.hex) })).sort((a, b) => b.lab[0] - a.lab[0]);
   const conc = products.filter((p) => p.cat === 'concealer').sort((a, b) => dE(a.hex, face.skin) - dE(b.hex, face.skin))[0];
@@ -183,6 +189,7 @@ function drawTone() {
   c.getContext('2d').drawImage(face.img, ch.x - r, ch.y - r, r * 2, r * 2, 0, 0, 208, 208);
 }
 $('toneCard').addEventListener('click', (e) => {
+  if (e.target.closest('[data-retake]')) { $('takeBtn').click(); return; }
   const b = e.target.closest('[data-adj]'); if (!b || !face) return;
   skinAdj = Math.max(-12, Math.min(12, skinAdj + +b.dataset.adj)); store.set('skinAdj', skinAdj);
   face.skin = adjSkin(face.tone); S.looks = []; S.look = null;
@@ -344,7 +351,7 @@ function setShotMsg(m) {
 function drawChecks(ok) {
   $('shotChecks').innerHTML = CHECKS.map((k) => `<li class="${ok[k] ? 'ok' : ok[k] === false ? 'bad' : ''}"><b aria-hidden="true">${ok[k] ? '✓' : ok[k] === false ? '!' : '·'}</b>${esc(t('shot.ck.' + k))}<span class="sr">: ${esc(t(ok[k] ? 'shot.ok' : 'shot.bad'))}</span></li>`).join('');
   const n = CHECKS.filter((k) => ok[k]).length, arc = $('ringArc');
-  arc.style.strokeDashoffset = 100 - n * 25; arc.classList.toggle('ok', n === 4);
+  arc.style.strokeDashoffset = 100 - n * 25; arc.style.opacity = n ? 1 : 0; arc.classList.toggle('ok', n === 4);
 }
 const tiny = document.createElement('canvas'), tx = tiny.getContext('2d', { willReadFrequently: true });
 function shotChecks(v, lm) {
@@ -462,7 +469,7 @@ const BLUSH = {
 };
 const DEPTHS = ['light', 'medium', 'tan', 'deep'];
 function blushFor(look) {
-  if (!face?.tone) return [];
+  if (!toneKnown()) return [];
   const d = describeSkin(hexLab(face.skin));
   let depth = d.depth === 'fair' ? 'light' : d.depth;
   // glam goes one step deeper; smoky and red lip keep the cheeks quiet (neutral)
@@ -470,9 +477,27 @@ function blushFor(look) {
   const ut = look === 'smoky' || look === 'redlip' ? 'neutral' : d.undertone === 'olive' ? 'neutral' : d.undertone;
   return BLUSH[depth][ut].map((id) => products.find((p) => p.id === id)).filter(Boolean);
 }
+// Highlighter: two or three steps lighter than her skin, in the same warm/cool family, never "white
+// with shimmer" (makeup artist, 2026-12-19 22:27). Pearl stays off tan and deep skin, where it turns grey.
+const CTG = 'charlotte-tilbury-hollywood-glow-glide-face-architect-highlighter-', RBL = 'rare-beauty-positive-light-liquid-luminizer-';
+const MMS = 'mac-mineralize-skinfinish-', FKW = 'fenty-beauty-killawatt-freestyle-highlighter-';
+const GLOW = {
+  fair: { cool: [CTG + 'moonlit-glow', RBL + 'enlighten'], neutral: [MMS + 'lightscapade'], warm: [CTG + 'champagne-glow'] },
+  light: { cool: [CTG + 'pillow-talk-glow', RBL + 'enchant'], neutral: [RBL + 'exhilarate', CTG + 'champagne-glow'], warm: [CTG + 'gilded-glow'] },
+  medium: { cool: [RBL + 'mesmerize'], neutral: [CTG + 'rose-gold-glow', RBL + 'transcend'], warm: [RBL + 'outshine', MMS + 'soft-and-gentle', CTG + 'gilded-glow'] },
+  tan: { cool: [RBL + 'mesmerize'], neutral: [MMS + 'global-glow'], warm: [FKW + 'trophy-wife', RBL + 'flaunt', CTG + 'sunset-glow'] },
+  deep: { cool: [RBL + 'reflect'], neutral: [RBL + 'captivate'], warm: [RBL + 'reveal', CTG + 'bronze-glow', CTG + 'sunset-glow'] }
+};
+function highlighterFor() {
+  if (!toneKnown()) return [];
+  const d = describeSkin(hexLab(face.skin)), ut = d.undertone === 'olive' ? 'warm' : d.undertone;
+  return GLOW[d.depth][ut].map((id) => products.find((p) => p.id === id)).filter(Boolean);
+}
+// A shade measured in the dark is not a shade: no skin-based picks until she retakes in good light.
+const toneKnown = () => !!face?.tone && face.tone.light.bright;
 function withBlush(look, steps) {
-  const p = blushFor(look)[0];
-  return p ? steps.map((s) => (s.cat === 'blush' ? { ...s, c: p.hex, rec: p } : s)) : steps;
+  const p = blushFor(look)[0], h = highlighterFor()[0];
+  return steps.map((s) => (s.cat === 'blush' && p ? { ...s, c: p.hex, rec: p } : s.cat === 'highlighter' && h ? { ...s, c: h.hex, rec: h } : s));
 }
 
 // ---------- together (live mirror + avatar step by step) ----------
