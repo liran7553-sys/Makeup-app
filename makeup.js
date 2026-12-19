@@ -111,6 +111,7 @@ export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
         break;
       }
       case 'eyeshadow': {
+        if (s.role) { eyeRole(lx, g, e => e, s, c, put, faceW, a); break; }
         const deep = s.deep;
         for (const e of P.eyes) {
           const up = g(e.up);
@@ -188,6 +189,46 @@ export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
   }
 }
 
+// A professional eye is built in four roles, light to dark, matte before shimmer:
+// transition (soft matte in the crease), depth (outer V), lid (shimmer on the moving lid),
+// highlight (inner corner + a touch under the brow arch).
+const browAtFn = (br) => (t) => { const f = t * (br.length - 1), i = Math.min(br.length - 2, Math.floor(f)); return lerp(br[i], br[i + 1], f - i); };
+function roleShapes(g, e, role, faceW) {
+  const up = g(e.up), low = g(e.low), n = up.length, browAt = browAtFn(g(e.brow)), ew = dist(up[0], up[n - 1]);
+  const at = (j) => browAt((n - 1 - j) / (n - 1)); // brow point above lid point j (j=0 is the outer corner)
+  switch (role) {
+    case 'transition': {
+      const part = up.slice(0, Math.ceil(n * 0.8));
+      const lo = part.map((p, j) => lerp(p, at(j), 0.3)), hi = part.map((p, j) => lerp(p, at(j), 0.72));
+      const tip = { x: up[0].x + (up[0].x - up[n - 1].x) * 0.16, y: up[0].y - ew * 0.22 };
+      return [{ poly: [tip, ...lo, ...hi.reverse()] }];
+    }
+    case 'depth': return [{ poly: shadowPts(g, e, true) }];
+    case 'lid': return [{ poly: [...up, ...up.slice().reverse().map((p, j) => lerp(p, at(n - 1 - j), 0.36))], cut: [...up, ...low.slice().reverse()] }];
+    case 'highlight': {
+      const inner = up[n - 1];
+      return [{ circle: { x: inner.x + (inner.x - up[0].x) * 0.02, y: inner.y - ew * 0.04 }, r: ew * 0.13 },
+        { circle: lerp(browAt(0.4), up[3], 0.38), r: ew * 0.12 }];
+    }
+  }
+  return [];
+}
+function eyeRole(lx, g, _, s, c, put, faceW, a) {
+  for (const e of P.eyes) for (const z of roleShapes(g, e, s.role, faceW)) {
+    lx.fillStyle = c;
+    if (z.poly) { poly(lx, z.poly); lx.fill(); } else { lx.beginPath(); lx.arc(z.circle.x, z.circle.y, z.r, 0, 7); lx.fill(); }
+    // never paint on the eye itself
+    const up = g(e.up), low = g(e.low);
+    lx.globalCompositeOperation = 'destination-out'; poly(lx, [...up, ...low.reverse()]); lx.fill(); lx.globalCompositeOperation = 'source-over';
+  }
+  switch (s.role) {
+    case 'transition': put('multiply', 0.42 * a, faceW * 0.03); put('color', 0.2 * a, faceW * 0.03); break;
+    case 'depth': put('multiply', 0.85 * a, faceW * 0.016); put('color', 0.3 * a, faceW * 0.016); put('multiply', 0.35 * a, faceW * 0.024); break;
+    case 'lid': put('multiply', 0.45 * a, faceW * 0.01); put('color', 0.35 * a, faceW * 0.01); put('screen', 0.28 * a, faceW * 0.016); break;
+    case 'highlight': put('screen', 0.5 * a, faceW * 0.014); break;
+  }
+}
+
 function shadowPts(g, e, deep) {
   const up = g(e.up), br = g(e.brow), n = up.length;
   const browAt = (t) => { const f = t * (br.length - 1), i = Math.min(br.length - 2, Math.floor(f)); return lerp(br[i], br[i + 1], f - i); };
@@ -218,9 +259,9 @@ function zones(L, g, faceW, s) {
   switch (s.cat) {
     case 'foundation': case 'powder': out.push({ poly: g(P.oval) }); break;
     case 'concealer': out.push(...concealerShapes(L, g, faceW, s)); break;
-    case 'brows': for (const e of P.eyes) out.push({ poly: g(e.browPoly) }); break;
-    case 'eyeshadow': for (const e of P.eyes) out.push({ poly: shadowPts(g, e, s.deep) }); break;
-    case 'eyeliner': case 'mascara': for (const e of P.eyes) out.push({ line: g(e.up), w: dist(g(e.up)[0], g(e.up).at(-1)) * 0.12 }); break;
+    case 'brows': for (const e of P.eyes) out.push({ poly: g(e.browPoly), eye: e }); break;
+    case 'eyeshadow': for (const e of P.eyes) out.push(...(s.role ? roleShapes(g, e, s.role, faceW) : [{ poly: shadowPts(g, e, s.deep) }]).map((z) => ({ ...z, eye: e }))); break;
+    case 'eyeliner': case 'mascara': for (const e of P.eyes) out.push({ line: g(e.up), w: dist(g(e.up)[0], g(e.up).at(-1)) * 0.12, eye: e }); break;
     case 'blush': for (const e of P.eyes) out.push({ circle: avg(g(e.cheek)), r: faceW * 0.12 }); break;
     case 'highlighter': for (const { p, r } of hlSpots(L, g, faceW)) out.push({ circle: p, r }); break;
     case 'lipstick': out.push({ poly: g(P.lipOut) }); break;
@@ -248,8 +289,11 @@ function strokes(L, g, faceW, s) {
       break;
     case 'eyeshadow':
       for (const e of P.eyes) {
-        const u = g(e.up), b = g(e.brow), ew = dist(u[0], u.at(-1));
-        if (s.deep) out.push([u[1], lerp(u[0], b[0], 0.55)]);
+        const u = g(e.up), b = g(e.brow), ew = dist(u[0], u.at(-1)), n = u.length, at = browAtFn(b);
+        if (s.role === 'transition') { const m = Math.floor(n * 0.6); out.push([lerp(u[m], at((n - 1 - m) / (n - 1)), 0.5), lerp(u[1], at((n - 2) / (n - 1)), 0.55)], [lerp(u[2], at((n - 3) / (n - 1)), 0.5), lerp(u[m], at((n - 1 - m) / (n - 1)), 0.55)]); continue; }
+        if (s.role === 'lid') { out.push([up(u.at(-2), ew * 0.1), up(u[1], ew * 0.1)]); continue; }
+        if (s.role === 'highlight') { out.push([up(u.at(-1), ew * 0.02), lerp(u.at(-1), u.at(-2), -0.6)]); continue; }
+        if (s.deep || s.role === 'depth') out.push([u[1], lerp(u[0], b[0], 0.55)]);
         else out.push([up(u.at(-2), ew * 0.22), up(u[1], ew * 0.26)]);
       }
       break;
@@ -281,7 +325,7 @@ function strokes(L, g, faceW, s) {
 // Live guide: marks the area for the current step on the real face, and animates
 // arrows that show where to start and which way to spread. phase: seconds since the
 // step began (0 and still = no motion).
-export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still = false) {
+export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still = false, eye = null) {
   if (!lmNorm || !step) return;
   const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height;
   const L = lmNorm.map((p) => ({ x: (mirror ? 1 - p.x : p.x) * sw, y: p.y * sh }));
@@ -293,7 +337,7 @@ export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still
   const lw = Math.max(1.6, ctx.canvas.width / 260) / k;
   const breathe = still ? 0.5 : 0.5 + 0.5 * Math.sin(phase * Math.PI * 2 / 2.4);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  for (const z of zones(L, g, faceW, step)) {
+  for (const z of zones(L, g, faceW, step).filter((z) => !z.eye || eye == null || z.eye === P.eyes[eye])) {
     ctx.beginPath();
     if (z.poly) poly(ctx, z.poly);
     else if (z.circle) ctx.arc(z.circle.x, z.circle.y, z.r, 0, 7);
@@ -306,7 +350,8 @@ export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still
     ctx.strokeStyle = '#F4D9C6'; ctx.lineWidth = lw * 1.4; ctx.stroke();
   }
   ctx.setLineDash([]);
-  strokes(L, g, faceW, step).forEach(([a, b], i) => {
+  const st = strokes(L, g, faceW, step), per = st.length / (EYE_CATS.has(step.cat) ? 2 : 1);
+  st.filter((_, i) => eye == null || !EYE_CATS.has(step.cat) || Math.floor(i / per) === eye).forEach(([a, b], i) => {
     // draw from a toward b over the first 40% of a 2.4s cycle, hold, then fade out
     const cyc = still ? 1 : (((phase - i * 0.3) % 2.4) + 2.4) % 2.4 / 2.4;
     const grow = Math.min(1, cyc / 0.4), e = 1 - (1 - grow) ** 3;
@@ -354,4 +399,23 @@ export function faceCrop(lmNorm, sw, sh, aspect = 0.8) {
   let h = (Math.max(...ys) - Math.min(...ys)) * 1.45, w = h * aspect;
   w = Math.min(w, sw); h = Math.min(h, sh);
   return { x: Math.max(0, Math.min(sw - w, cx - w / 2)), y: Math.max(0, Math.min(sh - h, cy - h / 2 - h * 0.03)), w, h };
+}
+
+// ---------- focus: zoom the mirror to where the current step goes ----------
+export const EYE_CATS = new Set(['brows', 'eyeshadow', 'eyeliner', 'mascara']);
+// How close the mirror may come, relative to framing the whole face.
+const MAXZ = { brows: 2.3, eyeshadow: 2.3, eyeliner: 2.4, mascara: 2.3, lipstick: 2, blush: 1.5, highlighter: 1.5, concealer: 1.6, foundation: 1, powder: 1 };
+export const maxZoom = (step) => (step ? MAXZ[step.cat] ?? 1 : 1);
+// Bounding box (source px) of the step's area; eye steps only the active eye. Padded 35%.
+export function focusBox(lmNorm, step, sw, sh, mirror, eye = 0) {
+  const L = lmNorm.map((p) => ({ x: (mirror ? 1 - p.x : p.x) * sw, y: p.y * sh }));
+  const g = (ids) => ids.map((i) => L[i]), faceW = dist(L[234], L[454]);
+  let zs = zones(L, g, faceW, step);
+  if (EYE_CATS.has(step.cat)) zs = zs.filter((z) => z.eye === P.eyes[eye]);
+  const pts = zs.flatMap((z) => z.poly || z.line || [{ x: z.circle.x - z.r, y: z.circle.y - z.r }, { x: z.circle.x + z.r, y: z.circle.y + z.r }]);
+  if (!pts.length) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  const px = (x1 - x0) * 0.35, py = (y1 - y0) * 0.35, m = faceW * 0.06;
+  return { x0: x0 - px - m, x1: x1 + px + m, y0: y0 - py - m, y1: y1 + py + m, faceW };
 }

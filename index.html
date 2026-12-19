@@ -99,6 +99,12 @@ label.linkish:focus-within{outline:3px solid var(--accent)}
 .compare .range:focus-visible~.divider .knob{outline:3px solid #fff;outline-offset:3px}
 .lab{position:absolute;inset-block-start:14px;inset-inline-start:14px;font-size:12px;letter-spacing:.08em;padding:7px 12px;z-index:2}
 .compare .lab{display:none}
+.fmap{all:unset;box-sizing:border-box;position:absolute;inset-block-start:14px;inset-inline-end:14px;width:84px;height:105px;border-radius:14px;overflow:hidden;border:1.5px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:4;cursor:pointer;background:#211a1d}
+.fmap.hidden{display:none}
+.fmap canvas{position:static;width:100%;height:100%;display:block;filter:none!important}
+.fmap:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.compare .fmap{display:none}
+.eyebox .chips{margin:-2px 0 6px}
 .lost{position:absolute;inset-inline:14px;inset-block-start:60px;margin:0;padding:10px 14px;text-align:center;border-radius:14px;z-index:4}
 .camstart{position:absolute;left:50%;transform:translateX(-50%);inset-block-start:60px;min-height:46px;font-size:15px;white-space:nowrap;z-index:4;background:#FFFCF9;color:#1C1418;border-color:#FFFCF9;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .light{position:absolute;inset-block-end:16px;left:14px;display:flex;gap:4px;padding:5px;z-index:4}
@@ -290,7 +296,9 @@ main:has(section[data-view=looks].on){max-width:1440px}
       <input id="cut" class="range cmp" type="range" min="0" max="100" value="50" data-i-label="cmp.label">
       <div class="divider cmp" aria-hidden="true"><span class="knob">⇆</span></div>
       <span class="lab glass" id="mirrorLab"></span>
+      <button id="fmap" class="fmap hidden" data-i-label="tog.map"><canvas id="fmapC" aria-hidden="true"></canvas></button>
       <p id="faceLost" class="lost glass hidden" role="status" data-i="cam.noFace"></p>
+      <p id="camNote" class="lost glass hidden" role="alert"></p>
       <button id="camStart" class="big camstart" data-i="tog.camera"></button>
       <div class="light glass" id="light" role="group" data-i-label="light.label"></div>
       <div class="pip"><canvas id="avatar2" role="img" aria-labelledby="pipLab"></canvas><span id="pipLab" data-i="tog.avatar"></span></div>
@@ -300,6 +308,7 @@ main:has(section[data-view=looks].on){max-width:1440px}
       <div class="grip" aria-hidden="true"></div>
       <div class="prog" id="prog" aria-hidden="true"></div>
       <div class="step" id="step" aria-live="polite"></div>
+      <div id="eyeBox" class="eyebox"></div>
       <div id="fanBox"></div>
       <div class="actions">
         <button id="againBtn" class="ghost big" data-i="tog.again"></button>
@@ -308,6 +317,7 @@ main:has(section[data-view=looks].on){max-width:1440px}
       <div class="minor">
         <button id="prevBtn" data-i="common.prev"></button>
         <button id="readBtn" data-i="tog.read"></button>
+        <button id="focusBtn" data-i="tog.focusOff"></button>
         <button id="camBtn" class="hidden" data-i="tog.cameraOn"></button>
       </div>
       <h3 data-i="mode.label"></h3>

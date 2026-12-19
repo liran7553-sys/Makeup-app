@@ -1,4 +1,4 @@
-import { render, drawGuide, skinTone, faceCrop } from './makeup.js';
+import { render, drawGuide, skinTone, faceCrop, focusBox, maxZoom, EYE_CATS } from './makeup.js';
 import { buildLooks, withShelf, OCCASIONS, OUTFITS, META } from './looks.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,7 +13,7 @@ const store = {
 };
 const prefs = Object.assign({ lang: 'he', text: 1, contrast: false, calm: false, speak: false }, store.get('prefs', {}));
 let shelf = store.get('shelf', []);
-const S = { occ: 'dinner', outfit: 'black', looks: [], look: null, sel: 0, step: 0, mode: 'guide', light: 'day', cut: 50 };
+const S = { occ: 'dinner', outfit: 'black', looks: [], look: null, sel: 0, step: 0, mode: 'guide', light: 'day', cut: 50, eye: 0, focus: true };
 
 // ---------- i18n ----------
 const langs = window.I18N;
@@ -315,7 +315,8 @@ function owned(p) {
 function shadesFor(step) {
   let list = products.filter((p) => p.cat === step.cat);
   if (!list.length) return [];
-  if ((step.cat === 'foundation' || step.cat === 'concealer') && face) list = list.sort((a, b) => cd(a.hex, step.c) - cd(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
+  if (step.cat === 'eyeshadow') list = list.sort((a, b) => cd(a.hex, step.c) - cd(b.hex, step.c)).slice(0, 12);
+  else if ((step.cat === 'foundation' || step.cat === 'concealer') && face) list = list.sort((a, b) => cd(a.hex, step.c) - cd(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
   else list = list.sort((a, b) => (UT[a.undertone] ?? 1) - (UT[b.undertone] ?? 1) || luma(b.hex) - luma(a.hex));
   return list;
 }
@@ -354,29 +355,32 @@ function mirrorPlan() {
   if (S.mode === 'preview') return { upto: Math.min(n, i + 1), guide: i < n ? steps[i] : null };
   return { upto: 0, guide: i < n ? steps[i] : null };
 }
-const photoView = (c) => { const k = c.width / face.crop.w; return { k, ox: -face.crop.x * k, oy: -face.crop.y * k }; };
-// Photo mirror (no camera): makeup is drawn once per change, the guide animates on top.
+// Photo mirror (no camera): makeup is redrawn only when the step or the zoom changes, the guide animates on top.
+const PW = 576, PH = 720;
 function paintMirror() {
   if (cam) return; // the live loop draws it
-  const c = $('mirror'), { upto, guide } = mirrorPlan();
-  const key = S.step + '|' + S.mode + '|' + S.look.steps.map((s) => s.c).join();
+  const c = $('mirror'), cb = $('mirrorBefore'), { upto, guide } = mirrorPlan();
+  if (c.width !== PW || c.height !== PH) { c.width = PW; c.height = PH; cb.width = PW; cb.height = PH; base = null; }
+  const img = face.img, view = mirrorView(PW, PH, img.naturalWidth, img.naturalHeight, face.lm, false);
+  const key = S.step + '|' + S.mode + '|' + S.look.steps.map((s) => s.c).join() + '|' + [view.k, view.ox, view.oy].map((v) => v.toFixed(3)).join();
   if (key !== baseKey || !base) {
-    paint(c, S.look.steps, upto);
+    render(c.getContext('2d'), img, face.lm, S.look.steps, upto, view);
     base = base || document.createElement('canvas');
-    base.width = c.width; base.height = c.height; base.getContext('2d').drawImage(c, 0, 0);
-    paint($('mirrorBefore'), [], 0);
+    base.width = PW; base.height = PH; base.getContext('2d').drawImage(c, 0, 0);
+    if (upto) render(cb.getContext('2d'), img, face.lm, [], 0, view);
+    drawMap(img, face.lm, false, view, PW, PH);
     baseKey = key;
   }
   const x = c.getContext('2d');
   x.drawImage(base, 0, 0);
-  if (guide) drawGuide(x, face.img, face.lm, guide, photoView(c), false, (performance.now() - stepT0) / 1000, prefs.calm);
+  if (guide) drawGuide(x, img, face.lm, guide, view, false, (performance.now() - stepT0) / 1000, prefs.calm, guideEye(guide));
 }
 let anim = 0;
 function animate() {
   cancelAnimationFrame(anim);
   if (cam || !S.look || !face || !$('togMain').offsetParent) return;
   paintMirror();
-  if (!prefs.calm && mirrorPlan().guide) anim = requestAnimationFrame(animate);
+  if ((!prefs.calm && mirrorPlan().guide) || tween.moving) anim = requestAnimationFrame(animate);
 }
 const stopAnim = () => cancelAnimationFrame(anim);
 const splitHow = (txt) => txt.split(/(?<=[.!?])\s+/).filter(Boolean);
@@ -385,6 +389,9 @@ function drawStep(sayIt) {
   stepT0 = performance.now();
   for (const id of ['avatar2', 'avatar3']) paint($(id), steps, done ? n : i + 1);
   $('mirrorLab').textContent = t(cam ? 'tog.mirror' : 'tog.mirrorPhoto');
+  const cur = steps[i], eyeStep = !!cur && S.focus && EYE_CATS.has(cur.cat);
+  $('eyeBox').innerHTML = eyeStep ? `<div class="chips" role="radiogroup" aria-label="${esc(t('tog.eyeWhich'))}">${[0, 1].map((e) => `<button class="chip" role="radio" aria-checked="${S.eye === e}" data-eye="${e}">${esc(t(e ? 'tog.eyeL' : 'tog.eyeR'))}</button>`).join('')}</div>` : '';
+  $('focusBtn').textContent = t(S.focus ? 'tog.focusOff' : 'tog.focusOn');
   $('prog').innerHTML = steps.map((_, j) => `<i class="${j < i ? 'd' : j === i ? 'c' : ''}"></i>`).join('');
   $('prevBtn').disabled = i === 0;
   $('nextBtn').disabled = done;
@@ -463,7 +470,7 @@ async function startCam() {
   $('camBtn').textContent = t('tog.cameraOn'); $('camBtn').classList.remove('hidden');
   $('mirrorLab').textContent = t('tog.mirror');
   announce(t('tog.mirror'));
-  lastLm = null; miss = 0; frames = []; zoom = null;
+  lastLm = null; miss = 0; frames = []; tween.cur = null;
   stopAnim();
   const v = $('cam'), c = $('mirror'), x = c.getContext('2d'), cb = $('mirrorBefore'), xb = cb.getContext('2d');
   let lastTs = -1;
@@ -480,11 +487,12 @@ async function startCam() {
     } else if (++miss > 12) lastLm = null;
     const W = Math.round(480 * liveSize), H = Math.round(640 * liveSize);
     if (c.width !== W || c.height !== H) { c.width = W; c.height = H; cb.width = W; cb.height = H; }
-    const view = frameFace(W, H, v.videoWidth, v.videoHeight, lastLm);
+    const view = mirrorView(W, H, v.videoWidth, v.videoHeight, lastLm, true);
     const { upto, guide } = mirrorPlan();
     render(x, v, lastLm, S.look.steps, upto, view, true);
     if (upto) render(xb, v, lastLm, [], 0, view, true);
-    if (guide) drawGuide(x, v, lastLm, guide, view, true, (t0 - stepT0) / 1000, prefs.calm);
+    if (guide) drawGuide(x, v, lastLm, guide, view, true, (t0 - stepT0) / 1000, prefs.calm, guideEye(guide));
+    drawMap(v, lastLm, true, view, W, H);
     $('faceLost').classList.toggle('hidden', !!lastLm);
     // slower phones: draw a smaller mirror
     frames.push(performance.now() - t0);
@@ -492,24 +500,74 @@ async function startCam() {
   };
   loop();
 }
-// Keep the face large and centred, like a makeup mirror. Mirrored x, matching render().
-let zoom = null;
-function frameFace(W, H, vw, vh, lm) {
-  const cover = Math.max(W / vw, H / vh);
-  let tk = cover, cx = vw / 2, cy = vh / 2;
-  if (lm) {
-    let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
-    for (const p of lm) { const x = 1 - p.x; if (x < x0) x0 = x; if (x > x1) x1 = x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
-    tk = Math.min(cover * 3, Math.max(cover, (H * 0.72) / ((y1 - y0) * vh)));
-    cx = (x0 + x1) / 2 * vw; cy = (y0 + y1) / 2 * vh;
-  }
-  const f = zoom ? 0.12 : 1;
-  zoom = zoom || { k: tk, cx, cy };
-  zoom.k += (tk - zoom.k) * f; zoom.cx += (cx - zoom.cx) * f; zoom.cy += (cy - zoom.cy) * f;
-  const k = zoom.k;
-  const ox = Math.min(0, Math.max(W - vw * k, W / 2 - zoom.cx * k)), oy = Math.min(0, Math.max(H - vh * k, H / 2 - zoom.cy * k));
-  return { k, ox, oy };
+// ---------- framing: the whole face, or close in on the area of the current step ----------
+// Whole face = large and centred like a makeup mirror. Focus = the step's area (one eye at a time),
+// up to ×2.3 for eyes, ×2 for lips, ×1.5 for cheeks. Moves only past a 4% dead zone, in a 900ms eased glide.
+const guideEye = (step) => (S.focus && EYE_CATS.has(step.cat) ? S.eye : null);
+const tween = { cur: null, from: null, to: null, t0: 0, moving: false, faceK: 1 };
+const ease = (x) => 1 - (1 - x) ** 3;
+function targetView(W, H, sw, sh, lm, mirror) {
+  const cover = Math.max(W / sw, H / sh);
+  if (!lm) return { k: cover, cx: sw / 2, cy: sh / 2, faceK: cover, faceW: sw * 0.4 };
+  let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+  for (const p of lm) { const x = mirror ? 1 - p.x : p.x; if (x < x0) x0 = x; if (x > x1) x1 = x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+  let faceK, cx, cy;
+  if (mirror) { faceK = Math.min(cover * 3, Math.max(cover, (H * 0.72) / ((y1 - y0) * sh))); cx = (x0 + x1) / 2 * sw; cy = (y0 + y1) / 2 * sh; }
+  else { const cr = face.crop; faceK = W / cr.w; cx = cr.x + cr.w / 2; cy = cr.y + cr.h / 2; }
+  const v = { k: faceK, cx, cy, faceK, faceW: (x1 - x0) * sw };
+  const step = mirrorPlan().guide, z = maxZoom(step);
+  if (!S.focus || !step || z <= 1) return v;
+  const box = focusBox(lm, step, sw, sh, mirror, S.eye);
+  if (!box) return v;
+  let k = Math.min(W / (box.x1 - box.x0), H / (box.y1 - box.y0));
+  k = Math.max(faceK, Math.min(faceK * z, k));
+  if (mirror) k = Math.min(k, Math.max(faceK, 1 / 0.6)); // at least 0.6 camera px per mirror px
+  return { ...v, k, cx: (box.x0 + box.x1) / 2, cy: (box.y0 + box.y1) / 2 };
 }
+function mirrorView(W, H, sw, sh, lm, mirror) {
+  const to = targetView(W, H, sw, sh, lm, mirror), now = performance.now();
+  tween.faceK = to.faceK;
+  if (!tween.cur || prefs.calm) { tween.cur = tween.to = tween.from = to; tween.moving = false; }
+  else {
+    const d = tween.to, dead = to.faceW * 0.04;
+    if (Math.hypot(to.cx - d.cx, to.cy - d.cy) > dead || Math.abs(to.k / d.k - 1) > 0.04) {
+      if (!tween.moving) { tween.from = tween.cur; tween.t0 = now; }
+      tween.to = to; tween.moving = true;
+    }
+    if (tween.moving) {
+      const e = ease(Math.min(1, (now - tween.t0) / 900)), f = tween.from, g = tween.to;
+      tween.cur = { k: f.k + (g.k - f.k) * e, cx: f.cx + (g.cx - f.cx) * e, cy: f.cy + (g.cy - f.cy) * e };
+      if (e >= 1) tween.moving = false;
+    }
+  }
+  const { k, cx, cy } = tween.cur;
+  return { k, ox: Math.min(0, Math.max(W - sw * k, W / 2 - cx * k)), oy: Math.min(0, Math.max(H - sh * k, H / 2 - cy * k)) };
+}
+// Small map of the whole face in the corner, with the part the mirror shows. Tap = whole face.
+function drawMap(src, lm, mirror, view, W, H) {
+  const m = $('fmap'), zoomed = !!lm && view.k > tween.faceK * 1.12;
+  m.classList.toggle('hidden', !zoomed);
+  const z = (view.k / tween.faceK).toFixed(1);
+  $('mirrorLab').textContent = t(cam ? 'tog.mirror' : 'tog.mirrorPhoto') + (zoomed ? ' · ' + t('tog.zoom', { z }) : '');
+  if (!zoomed) return;
+  const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight;
+  let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+  for (const p of lm) { const x = mirror ? 1 - p.x : p.x; if (x < x0) x0 = x; if (x > x1) x1 = x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+  const ch = (y1 - y0) * sh * 1.3, cw = ch * 0.8, cx = (x0 + x1) / 2 * sw - cw / 2, cy = (y0 + y1) / 2 * sh - ch / 2;
+  const c = $('fmapC'); c.width = 168; c.height = 210;
+  const x = c.getContext('2d'), s = c.width / cw;
+  x.save(); x.setTransform(s, 0, 0, s, -cx * s, -cy * s);
+  if (mirror) { x.translate(sw, 0); x.scale(-1, 1); }
+  x.drawImage(src, 0, 0, sw, sh); x.restore();
+  // what the mirror shows, in map pixels
+  const rx = (-view.ox / view.k - cx) * s, ry = (-view.oy / view.k - cy) * s, rw = W / view.k * s, rh = H / view.k * s;
+  x.fillStyle = 'rgba(15,11,13,.45)'; x.beginPath(); x.rect(0, 0, c.width, c.height); x.rect(rx + rw, ry, -rw, rh); x.fill('evenodd');
+  x.strokeStyle = '#fff'; x.lineWidth = 3; x.strokeRect(rx, ry, rw, rh);
+}
+const setFocus = (on) => { S.focus = on; base = null; drawStep(); };
+$('fmap').onclick = () => setFocus(false);
+$('focusBtn').onclick = () => setFocus(!S.focus);
+$('eyeBox').addEventListener('click', (e) => { const b = e.target.closest('[data-eye]'); if (b) { S.eye = +b.dataset.eye; base = null; drawStep(); } });
 $('camStart').onclick = startCam;
 $('camBtn').onclick = () => { stopCam(); base = null; drawStep(); };
 function stopCam() {
@@ -581,14 +639,30 @@ $('fLookup').onclick = async () => {
     const a = document.createElement('a'); a.href = p.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('shelf.src'); st.append(a);
   } catch (e) { console.error(e); st.textContent = t('shelf.lookupFail'); }
 };
+// Barcode reader: the browser's own where it exists (Chrome on Android/Mac). Safari and every
+// iPhone browser lack it, so there we load a ZXing reader in WebAssembly, served from this site.
+let detectorP = null;
+async function nativeOk() {
+  try { return 'BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('ean_13'); } catch { return false; }
+}
+function getDetector() {
+  return detectorP || (detectorP = (async () => {
+    if (await nativeOk()) return window.BarcodeDetector;
+    const { BarcodeDetector: Z, prepareZXingModule } = await import('./lib/barcode_bundle.js');
+    const wasm = new URL('wasm/zxing_reader.wasm', location.href).href;
+    prepareZXingModule({ overrides: { locateFile: (path, prefix) => (path.endsWith('.wasm') ? wasm : prefix + path) } });
+    return Z;
+  })().catch((e) => { detectorP = null; throw e; }));
+}
 $('prodPhoto').addEventListener('change', async (e) => {
   const file = e.target.files[0]; e.target.value = '';
   if (!file) return;
   const st = $('scanStatus');
-  if (!('BarcodeDetector' in window)) { st.textContent = t('shelf.noDetector'); openProd(); $('fCode').focus(); return; }
   st.innerHTML = `<span class="spin" aria-hidden="true"></span> ${esc(t('shelf.scanning'))}`;
+  let Detector;
+  try { Detector = await getDetector(); } catch (err) { console.error(err); st.textContent = t('shelf.noDetector'); openProd(); $('fCode').focus(); return; }
   try {
-    const codes = await new BarcodeDetector().detect(await createImageBitmap(file));
+    const codes = await new Detector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }).detect(await createImageBitmap(file));
     const code = codes.find((c) => /^\d{8,14}$/.test(c.rawValue))?.rawValue;
     st.textContent = '';
     if (!code) { st.textContent = t('shelf.noBarcode'); return; }
