@@ -631,7 +631,7 @@ function motionChip(s) {
   if (m.taps) {
     body = m.taps.map(([x, y], j) => `<circle cx="${x}" cy="${y}" r="${m.press ? 5 : 4}" fill="currentColor" opacity="${calm ? 0.9 : 0.25}">${calm ? '' : `<animate attributeName="opacity" values=".25;1;.25" dur="1.5s" begin="${(j * 0.5).toFixed(1)}s" repeatCount="indefinite"/><animate attributeName="r" values="${m.press ? '5;3.5;5' : '3;5;3'}" dur="1.5s" begin="${(j * 0.5).toFixed(1)}s" repeatCount="indefinite"/>`}</circle>`).join('');
   } else {
-    const end = m.d.trim().split(/\s+/).slice(-2);
+    const end = m.d.match(/-?[\d.]+/g).slice(-2);
     body = `<path d="${m.d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 4" opacity=".55"/>`
       + (calm ? `<circle r="4" fill="currentColor" cx="${end[0]}" cy="${end[1]}"/>` : `<circle r="4" fill="currentColor"><animateMotion dur="1.8s" repeatCount="indefinite" path="${m.d}"${m.alt ? ' keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"' : ''}/></circle>`);
   }
