@@ -19,6 +19,8 @@ const avg = (pts) => ({ x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts
 function poly(x, pts) { x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y))); x.closePath(); }
 function curve(x, pts) { x.beginPath(); x.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length - 1; i++) { const m = lerp(pts[i], pts[i + 1], 0.5); x.quadraticCurveTo(pts[i].x, pts[i].y, m.x, m.y); } x.lineTo(pts.at(-1).x, pts.at(-1).y); }
 function dab(x, p, r, a = 1) { const g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(0.5, `rgba(255,255,255,${a * 0.6})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(p.x, p.y, r, 0, 7); x.fill(); }
+// closed outline through the midpoints, so corners come out round
+function smooth(x, pts) { const n = pts.length, m = (i) => lerp(pts[i % n], pts[(i + 1) % n], 0.5); x.beginPath(); x.moveTo(m(0).x, m(0).y); for (let i = 1; i <= n; i++) { const p = pts[i % n], q = m(i); x.quadraticCurveTo(p.x, p.y, q.x, q.y); } x.closePath(); }
 function cut(x, pts) { x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#fff'; poly(x, pts); x.fill(); x.globalCompositeOperation = 'source-over'; }
 
 const maskCache = new Map();
@@ -39,8 +41,10 @@ function mask(s) {
       // shrink a little so the soft edge fades out inside the face, never a line at the mesh border
       const c0 = avg(g(P.oval));
       poly(x, g(P.oval).map((p) => lerp(c0, p, p.y < L[168].y ? 0.88 : 0.93))); x.fill();
+      // brows: taken out before the blur, so there is no hard-edged patch around them
+      P.eyes.forEach((e) => cut(x, g(e.browPoly)));
       blur = faceW * 0.05;
-      c.__post = () => { cutEyes(); cut(x, g(P.lipOut)); P.eyes.forEach((e) => cut(x, g(e.browPoly))); };
+      c.__post = () => { cutEyes(); cut(x, g(P.lipOut)); };
       break;
     }
     case 'concealer':
@@ -50,12 +54,15 @@ function mask(s) {
       for (const e of P.eyes) {
         // soft, airy start near the nose, defined toward the arch and tail (like a real brow)
         const b = g(e.brow), inner = b.at(-1), outer = b[0];
-        x.save(); poly(x, g(e.browPoly)); x.clip();
+        // a rounded outline (no straight cuts), pulled in a little so the soft edge stays on the brow,
+        // with the tail tapering to a point and the start fading out before the nose
+        const bp = g(e.browPoly), c0 = avg(bp), shape = bp.map((p) => lerp(c0, p, 0.9));
         const gr = x.createLinearGradient(inner.x, inner.y, outer.x, outer.y);
-        gr.addColorStop(0, 'rgba(255,255,255,.25)'); gr.addColorStop(0.35, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,1)');
-        x.fillStyle = gr; x.fillRect(0, 0, MS, MS); x.restore();
+        gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.12, 'rgba(255,255,255,.3)'); gr.addColorStop(0.4, 'rgba(255,255,255,.85)');
+        gr.addColorStop(0.85, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(255,255,255,.35)');
+        x.fillStyle = gr; smooth(x, shape); x.fill();
       }
-      x.fillStyle = '#fff'; blur = faceW * 0.012; break;
+      x.fillStyle = '#fff'; blur = faceW * 0.024; break;
     case 'eyeshadow': {
       for (const e of P.eyes) {
         const up = g(e.up), ew = dist(up[0], up.at(-1));
@@ -94,8 +101,9 @@ function mask(s) {
       for (const { p, r } of hlSpots(L, g, faceW)) dab(x, p, r * 1.3);
       blur = faceW * 0.015; break;
     case 'lipstick':
-      poly(x, g(P.lipOut)); x.fill(); cut(x, g(P.lipIn));
-      blur = faceW * 0.004; break;
+      // rounded outline: no beak or straight cut at the corners
+      smooth(x, g(P.lipOut)); x.fill(); x.globalCompositeOperation = 'destination-out'; smooth(x, g(P.lipIn)); x.fill(); x.globalCompositeOperation = 'source-over';
+      blur = faceW * 0.006; break;
     case 'lipliner':
       // the lip line, inside the lip only, with a little fill inward
       x.save(); poly(x, g(P.lipOut)); x.clip(); x.lineWidth = faceW * 0.022; poly(x, g(P.lipOut)); x.stroke(); x.restore();

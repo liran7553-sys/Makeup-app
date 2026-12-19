@@ -287,17 +287,21 @@ $('lookList').addEventListener('keydown', (e) => {
 });
 $('lookList').addEventListener('keyup', (e) => {
   const c = e.target.closest('.lb-card'); if (!c || e.key !== ' ') return;
-  e.preventDefault(); holdOff(); if (!held) selectLook(+c.dataset.l, true);
+  e.preventDefault(); holdOff(); if (!held) { clearTimeout(railT); tapLock = performance.now() + 700; selectLook(+c.dataset.l, true); }
 });
 $('lookList').addEventListener('click', (e) => {
   const c = e.target.closest('.lb-card'); if (!c) return;
   if (held) { held = false; return; }
+  clearTimeout(railT); tapLock = performance.now() + 700;
   selectLook(+c.dataset.l, true);
 });
 // On phones, the card that settles in the middle of the rail is the chosen one.
-let railT = 0;
+// A tap wins: while the rail glides to the tapped card (or cannot centre it, as on a tablet where
+// the rail is short), the scroll must not pick its neighbour instead.
+let railT = 0, tapLock = 0;
 $('lookList').addEventListener('scroll', () => {
   clearTimeout(railT);
+  if (performance.now() < tapLock) { tapLock = performance.now() + 250; return; }
   railT = setTimeout(() => {
     const r = $('lookList'), mid = r.getBoundingClientRect().left + r.clientWidth / 2;
     let best = S.sel, bd = Infinity;
@@ -696,7 +700,7 @@ async function startCam() {
     $('faceLost').classList.toggle('hidden', !!lastLm);
     // slower phones: draw a smaller mirror
     frames.push(performance.now() - t0);
-    if (frames.length === 40) { const avgMs = frames.reduce((a, b) => a + b) / 40; frames = []; if (avgMs > 45 && liveSize > 0.6) liveSize -= 0.2; }
+    if (frames.length === 40) { const avgMs = frames.reduce((a, b) => a + b) / 40; frames = []; if (avgMs > 45 && liveSize > 0.7) liveSize = Math.round(liveSize * 10 - 2) / 10; else if (avgMs < 22 && liveSize < 1) liveSize = Math.round(liveSize * 10 + 2) / 10; }
   };
   loop();
 }

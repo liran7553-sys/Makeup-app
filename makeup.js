@@ -245,7 +245,7 @@ export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
 const browAtFn = (br) => (t) => { const f = t * (br.length - 1), i = Math.min(br.length - 2, Math.floor(f)); return lerp(br[i], br[i + 1], f - i); };
 export function roleShapes(g, e, role, faceW) {
   const up = g(e.up), low = g(e.low), n = up.length, browAt = browAtFn(g(e.brow)), ew = dist(up[0], up[n - 1]);
-  const at = (j) => browAt((n - 1 - j) / (n - 1)); // brow point above lid point j (j=0 is the outer corner)
+  const at = (j) => browAt(j / (n - 1)); // brow point above lid point j (j=0 is the outer corner, and so is the brow's first point)
   switch (role) {
     case 'transition': {
       const part = up.slice(0, Math.ceil(n * 0.8));
@@ -359,8 +359,8 @@ function strokes(L, g, faceW, s) {
     case 'eyeshadow':
       for (const e of P.eyes) {
         const u = g(e.up), b = g(e.brow), ew = dist(u[0], u.at(-1)), n = u.length, at = browAtFn(b);
-        if (s.role === 'transition') { const m = Math.floor(n * 0.6); out.push([lerp(u[m], at((n - 1 - m) / (n - 1)), 0.5), lerp(u[1], at((n - 2) / (n - 1)), 0.55)], [lerp(u[2], at((n - 3) / (n - 1)), 0.5), lerp(u[m], at((n - 1 - m) / (n - 1)), 0.55)]); continue; }
-        if (s.role === 'lid') { out.push([up(u.at(-2), ew * 0.1), up(u[1], ew * 0.1)]); continue; }
+        if (s.role === 'transition') { const m = Math.floor(n * 0.6), ab = (j) => at(j / (n - 1)); out.push([lerp(u[m], ab(m), 0.5), lerp(u[1], ab(1), 0.55)], [lerp(u[2], ab(2), 0.5), lerp(u[m], ab(m), 0.55)]); continue; }
+        if (s.role === 'lid') { out.push([up(u.at(-2), ew * 0.2), up(u[1], ew * 0.2)]); continue; }
         if (s.role === 'highlight') { out.push([up(u.at(-1), ew * 0.02), lerp(u.at(-1), u.at(-2), -0.6)]); continue; }
         if (s.deep || s.role === 'depth') out.push([u[1], lerp(u[0], b[0], 0.55)]);
         else out.push([up(u.at(-2), ew * 0.22), up(u[1], ew * 0.26)]);
