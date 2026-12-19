@@ -1,0 +1,279 @@
+// Draws makeup layers on a face, from MediaPipe Face Landmarker points.
+// Same code serves the still avatar and the live mirror.
+const P = {
+  oval: [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109],
+  lipOut: [61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185],
+  lipIn: [78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191],
+  eyes: [
+    { up: [33,246,161,160,159,158,157,173,133], low: [33,7,163,144,145,153,154,155,133], brow: [46,53,52,65,55], browPoly: [70,63,105,66,107,55,65,52,53,46], cheek: [50,123], bone: [117,118] },
+    { up: [263,466,388,387,386,385,384,398,362], low: [263,249,390,373,374,380,381,382,362], brow: [276,283,282,295,285], browPoly: [300,293,334,296,336,285,295,282,283,276], cheek: [280,352], bone: [346,347] }
+  ]
+};
+
+const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+const avg = (pts) => ({ x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts.reduce((s, p) => s + p.y, 0) / pts.length });
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function rgba(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+function poly(x, pts, close = true) {
+  x.beginPath();
+  pts.forEach((p, i) => (i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)));
+  if (close) x.closePath();
+}
+function smoothLine(x, pts) {
+  x.beginPath();
+  x.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const m = lerp(pts[i], pts[i + 1], 0.5);
+    x.quadraticCurveTo(pts[i].x, pts[i].y, m.x, m.y);
+  }
+  const l = pts[pts.length - 1];
+  x.lineTo(l.x, l.y);
+}
+
+// ctx: target 2D context, already sized. view: {k, ox, oy} maps source px -> canvas px.
+export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height;
+  const { k, ox, oy } = view;
+  const T = (x) => x.setTransform(k, 0, 0, k, ox, oy);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  T(ctx);
+  if (mirror) { ctx.translate(sw, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(src, 0, 0, sw, sh);
+  ctx.restore();
+  if (!lmNorm) return;
+  const L = lmNorm.map((p) => ({ x: (mirror ? 1 - p.x : p.x) * sw, y: p.y * sh }));
+  const g = (ids) => ids.map((i) => L[i]);
+  const faceW = dist(L[234], L[454]);
+  const layer = getLayer(W, H);
+  const lx = layer.getContext('2d');
+
+  const put = (mode, alpha, blurSrc) => {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = mode;
+    ctx.globalAlpha = Math.min(1, alpha);
+    if (blurSrc) ctx.filter = `blur(${Math.max(0.5, blurSrc * k)}px)`;
+    ctx.drawImage(layer, 0, 0);
+    ctx.restore();
+  };
+  const begin = () => { lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, W, H); T(lx); };
+  const cutFeatures = () => {
+    lx.globalCompositeOperation = 'destination-out';
+    lx.fillStyle = '#000';
+    for (const e of P.eyes) { poly(lx, [...g(e.up), ...g(e.low).reverse()]); lx.fill(); poly(lx, g(e.browPoly)); lx.fill(); }
+    poly(lx, g(P.lipOut)); lx.fill();
+    lx.globalCompositeOperation = 'source-over';
+  };
+
+  for (const s of steps.slice(0, upto)) {
+    const c = s.c, a = s.a ?? 1;
+    begin();
+    switch (s.cat) {
+      case 'foundation': {
+        // smoothing: a blurred copy of the face, then an even tint
+        lx.save(); poly(lx, g(P.oval)); lx.clip();
+        lx.filter = `blur(${faceW * 0.012 * k}px)`;
+        if (mirror) { lx.translate(sw, 0); lx.scale(-1, 1); }
+        lx.drawImage(src, 0, 0, sw, sh);
+        lx.restore();
+        lx.filter = 'none';
+        cutFeatures();
+        put('source-over', 0.55 * a, faceW * 0.02);
+        begin(); poly(lx, g(P.oval)); lx.fillStyle = c; lx.fill(); cutFeatures();
+        put('soft-light', 0.35 * a, faceW * 0.03);
+        break;
+      }
+      case 'concealer': {
+        for (const e of P.eyes) {
+          const low = g(e.low), ew = dist(low[0], low[low.length - 1]);
+          poly(lx, [...low, ...low.slice().reverse().map((p) => ({ x: p.x, y: p.y + ew * 0.32 }))]);
+          lx.fillStyle = c; lx.fill();
+        }
+        put('soft-light', 0.6 * a, faceW * 0.02);
+        put('source-over', 0.12 * a, faceW * 0.02);
+        break;
+      }
+      case 'powder': {
+        poly(lx, g(P.oval)); lx.fillStyle = c; lx.fill(); cutFeatures();
+        put('screen', 0.06 * a, faceW * 0.03);
+        break;
+      }
+      case 'brows': {
+        for (const e of P.eyes) { poly(lx, g(e.browPoly)); lx.fillStyle = c; lx.fill(); }
+        put('multiply', 0.5 * a, faceW * 0.006);
+        break;
+      }
+      case 'eyeshadow': {
+        const deep = s.deep;
+        for (const e of P.eyes) {
+          const up = g(e.up);
+          poly(lx, shadowPts(g, e, deep)); lx.fillStyle = c; lx.fill();
+          lx.globalCompositeOperation = 'destination-out';
+          poly(lx, [...up, ...g(e.low).reverse()]); lx.fill();
+          lx.globalCompositeOperation = 'source-over';
+        }
+        put('multiply', (deep ? 1 : 0.75) * a, faceW * 0.016);
+        put('color', 0.35 * a, faceW * 0.016);
+        if (deep) put('multiply', 0.5 * a, faceW * 0.022);
+        if (s.shimmer) put('screen', 0.15 * a, faceW * 0.03);
+        break;
+      }
+      case 'eyeliner': {
+        for (const e of P.eyes) {
+          const up = g(e.up), outer = up[0], inner = up[up.length - 1], ew = dist(outer, inner);
+          const pts = up.slice().reverse();
+          if (s.wing) {
+            const bt = g(e.brow)[0];
+            pts.push({ x: outer.x + (outer.x - inner.x) * 0.22 + (bt.x - outer.x) * 0.1, y: outer.y + (bt.y - outer.y) * 0.32 });
+          }
+          lx.lineCap = 'round'; lx.lineJoin = 'round';
+          lx.strokeStyle = c; lx.lineWidth = ew * (s.wing ? 0.06 : 0.04);
+          smoothLine(lx, pts); lx.stroke();
+        }
+        put('source-over', 0.85 * a, 0.4);
+        break;
+      }
+      case 'mascara': {
+        for (const e of P.eyes) {
+          const up = g(e.up), ew = dist(up[0], up[up.length - 1]);
+          lx.strokeStyle = c; lx.lineCap = 'round';
+          lx.lineWidth = ew * 0.05; smoothLine(lx, up); lx.stroke();
+          lx.lineWidth = ew * 0.022;
+          for (let i = 1; i < up.length - 1; i++) {
+            const p = up[i], d = (i / (up.length - 1));
+            const len = ew * (0.1 + 0.1 * (1 - d));
+            const dir = (up[0].x < up[up.length - 1].x ? -1 : 1) * (1 - d) * 0.6;
+            lx.beginPath(); lx.moveTo(p.x, p.y); lx.lineTo(p.x + dir * len, p.y - len); lx.stroke();
+          }
+        }
+        put('source-over', 0.6 * a, 0.5);
+        break;
+      }
+      case 'blush': {
+        for (const e of P.eyes) {
+          const ctr = avg(g(e.cheek)), r = faceW * 0.13;
+          const gr = lx.createRadialGradient(ctr.x, ctr.y, 0, ctr.x, ctr.y, r);
+          gr.addColorStop(0, rgba(c, 1)); gr.addColorStop(1, rgba(c, 0));
+          lx.fillStyle = gr; lx.beginPath(); lx.arc(ctr.x, ctr.y, r, 0, 7); lx.fill();
+        }
+        put('multiply', 0.32 * a); put('soft-light', 0.4 * a);
+        break;
+      }
+      case 'highlighter': {
+        for (const { p, r } of hlSpots(L, g, faceW)) {
+          const gr = lx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+          gr.addColorStop(0, rgba(c, 1)); gr.addColorStop(1, rgba(c, 0));
+          lx.fillStyle = gr; lx.beginPath(); lx.arc(p.x, p.y, r, 0, 7); lx.fill();
+        }
+        put('screen', 0.28 * a);
+        break;
+      }
+      case 'lipstick': {
+        poly(lx, g(P.lipOut)); lx.fillStyle = c; lx.fill();
+        lx.globalCompositeOperation = 'destination-out'; poly(lx, g(P.lipIn)); lx.fill();
+        lx.globalCompositeOperation = 'source-over';
+        put('color', 0.55 * a, faceW * 0.004);
+        put('multiply', 0.55 * a, faceW * 0.004);
+        put('soft-light', 0.3 * a, faceW * 0.004);
+        break;
+      }
+    }
+  }
+}
+
+function shadowPts(g, e, deep) {
+  const up = g(e.up), br = g(e.brow), n = up.length;
+  const browAt = (t) => { const f = t * (br.length - 1), i = Math.min(br.length - 2, Math.floor(f)); return lerp(br[i], br[i + 1], f - i); };
+  if (deep) {
+    const part = up.slice(0, Math.ceil(n * 0.5));
+    const outer = part[0], inner = up[n - 1];
+    const tip = { x: outer.x + (outer.x - inner.x) * 0.12, y: outer.y - dist(outer, inner) * 0.08 };
+    return [tip, ...part, ...part.slice().reverse().map((p, j) => lerp(p, browAt(1 - (part.length - 1 - j) / (n - 1)), 0.62))];
+  }
+  return [...up, ...up.slice().reverse().map((p, j) => lerp(p, browAt((n - 1 - j) / (n - 1)), 0.55))];
+}
+const hlSpots = (L, g, faceW) => [...P.eyes.map((e) => ({ p: avg(g(e.bone)), r: faceW * 0.06 })), { p: lerp(L[6], L[197], 0.5), r: faceW * 0.035 }, { p: { x: L[0].x, y: L[0].y - faceW * 0.025 }, r: faceW * 0.02 }];
+
+// Where on the face a step goes, as shapes in source pixels.
+function zones(L, g, faceW, s) {
+  const out = [];
+  switch (s.cat) {
+    case 'foundation': case 'powder': out.push({ poly: g(P.oval) }); break;
+    case 'concealer':
+      for (const e of P.eyes) { const low = g(e.low), ew = dist(low[0], low[low.length - 1]); out.push({ poly: [...low, ...low.slice().reverse().map((p) => ({ x: p.x, y: p.y + ew * 0.32 }))] }); }
+      break;
+    case 'brows': for (const e of P.eyes) out.push({ poly: g(e.browPoly) }); break;
+    case 'eyeshadow': for (const e of P.eyes) out.push({ poly: shadowPts(g, e, s.deep) }); break;
+    case 'eyeliner': case 'mascara': for (const e of P.eyes) out.push({ line: g(e.up), w: dist(g(e.up)[0], g(e.up).at(-1)) * 0.12 }); break;
+    case 'blush': for (const e of P.eyes) out.push({ circle: avg(g(e.cheek)), r: faceW * 0.12 }); break;
+    case 'highlighter': for (const { p, r } of hlSpots(L, g, faceW)) out.push({ circle: p, r }); break;
+    case 'lipstick': out.push({ poly: g(P.lipOut) }); break;
+  }
+  return out;
+}
+
+// Live guide: marks the area for the current step on the real face, no makeup drawn.
+export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0) {
+  if (!lmNorm || !step) return;
+  const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height;
+  const L = lmNorm.map((p) => ({ x: (mirror ? 1 - p.x : p.x) * sw, y: p.y * sh }));
+  const g = (ids) => ids.map((i) => L[i]);
+  const faceW = dist(L[234], L[454]);
+  const { k, ox, oy } = view;
+  ctx.save();
+  ctx.setTransform(k, 0, 0, k, ox, oy);
+  const lw = Math.max(2, ctx.canvas.width / 200) / k;
+  ctx.setLineDash([lw * 3, lw * 2.2]); ctx.lineDashOffset = -phase * lw * 5;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (const z of zones(L, g, faceW, step)) {
+    ctx.beginPath();
+    if (z.poly) { poly(ctx, z.poly); }
+    else if (z.circle) ctx.arc(z.circle.x, z.circle.y, z.r, 0, 7);
+    else if (z.line) smoothLine(ctx, z.line);
+    if (z.line) {
+      ctx.setLineDash([]); ctx.strokeStyle = rgba(step.c, 0.45); ctx.lineWidth = z.w; ctx.stroke();
+      ctx.setLineDash([lw * 3, lw * 2.2]);
+    } else { ctx.fillStyle = rgba(step.c, 0.22); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = lw * 1.6; ctx.stroke();
+    ctx.strokeStyle = '#e0444f'; ctx.lineWidth = lw * 0.8; ctx.stroke();
+  }
+  ctx.restore();
+}
+
+let _layer;
+function getLayer(w, h) {
+  if (!_layer) _layer = document.createElement('canvas');
+  if (_layer.width !== w || _layer.height !== h) { _layer.width = w; _layer.height = h; }
+  return _layer;
+}
+
+// Average skin colour on both cheeks, for a matching foundation.
+export function skinTone(img, lmNorm) {
+  const c = document.createElement('canvas'), w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0);
+  let r = 0, gg = 0, b = 0, n = 0;
+  for (const i of [50, 280, 101, 330]) {
+    const p = lmNorm[i], d = x.getImageData(Math.round(p.x * w) - 3, Math.round(p.y * h) - 3, 7, 7).data;
+    for (let j = 0; j < d.length; j += 4) { r += d[j]; gg += d[j + 1]; b += d[j + 2]; n++; }
+  }
+  const h2 = (v) => Math.round(v / n).toString(16).padStart(2, '0');
+  return '#' + h2(r) + h2(gg) + h2(b);
+}
+
+// Crop around the face, in source pixels, for the avatar view.
+export function faceCrop(lmNorm, sw, sh, aspect = 0.8) {
+  const xs = lmNorm.map((p) => p.x * sw), ys = lmNorm.map((p) => p.y * sh);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  let h = (Math.max(...ys) - Math.min(...ys)) * 1.45, w = h * aspect;
+  w = Math.min(w, sw); h = Math.min(h, sh);
+  return { x: Math.max(0, Math.min(sw - w, cx - w / 2)), y: Math.max(0, Math.min(sh - h, cy - h / 2 - h * 0.03)), w, h };
+}

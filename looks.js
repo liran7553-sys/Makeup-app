@@ -1,0 +1,48 @@
+// Look recipes. Text lives in the i18n dictionaries; here only keys, categories and colours.
+// Sample content for the prototype, to be reviewed by a makeup artist.
+const base = (skin) => [
+  { k: 'foundation', cat: 'foundation', c: skin, min: 6 },
+  { k: 'concealer', cat: 'concealer', c: lighten(skin, 0.18), min: 3 },
+  { k: 'powder', cat: 'powder', c: '#f3e6dc', min: 2 }
+];
+const RECIPES = {
+  natural: (o) => [{ k: 'brows', cat: 'brows', c: '#5a4032', min: 3 }, { k: 'eyeshadow', cat: 'eyeshadow', c: o.soft, a: 0.7, min: 3 }, { k: 'mascara', cat: 'mascara', c: '#1a1414', min: 2 }, { k: 'blush', cat: 'blush', c: '#e07b7b', min: 2 }, { k: 'lipstick', cat: 'lipstick', c: o.nudeLip, a: 0.7, min: 2 }],
+  soft: (o) => [{ k: 'brows', cat: 'brows', c: '#5a4032', min: 3 }, { k: 'eyeshadow', cat: 'eyeshadow', c: o.accent, min: 4 }, { k: 'eyeliner', cat: 'eyeliner', c: '#3b2a22', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#1a1414', min: 2 }, { k: 'blush', cat: 'blush', c: '#e88a8a', min: 2 }, { k: 'lipstick', cat: 'lipstick', c: '#c86d80', min: 2 }],
+  smoky: (o) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, { k: 'eyeshadow', cat: 'eyeshadow', c: o.accent, min: 3 }, { k: 'eyeshadowDeep', cat: 'eyeshadow', c: '#2a2226', deep: true, min: 5 }, { k: 'eyeliner', cat: 'eyeliner', c: '#111111', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', a: 1.2, min: 2 }, { k: 'blush', cat: 'blush', c: '#c98080', a: 0.6, min: 2 }, { k: 'lipstick', cat: 'lipstick', c: '#b88078', a: 0.6, min: 2 }],
+  redlip: (o) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, { k: 'eyeshadow', cat: 'eyeshadow', c: '#d9b8a0', a: 0.6, min: 2 }, { k: 'eyelinerWing', cat: 'eyeliner', c: '#111111', wing: true, min: 5 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', min: 2 }, { k: 'blush', cat: 'blush', c: '#d98080', a: 0.5, min: 2 }, { k: 'lipstickBold', cat: 'lipstick', c: o.red, a: 1.15, min: 4 }],
+  glam: (o) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, { k: 'eyeshadow', cat: 'eyeshadow', c: '#c09050', shimmer: true, min: 3 }, { k: 'eyeshadowDeep', cat: 'eyeshadow', c: o.deep, deep: true, min: 4 }, { k: 'eyeliner', cat: 'eyeliner', c: '#111111', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', a: 1.2, min: 2 }, { k: 'blush', cat: 'blush', c: '#d97a7a', min: 2 }, { k: 'highlighter', cat: 'highlighter', c: '#fff1d6', min: 2 }, { k: 'lipstick', cat: 'lipstick', c: '#a8505a', min: 2 }]
+};
+const OUTFIT = {
+  black: { accent: '#9a6a5a', soft: '#c8957a', deep: '#4a2a2a', red: '#b3122a', nudeLip: '#c46a6a' },
+  white: { accent: '#b88a70', soft: '#d6a88a', deep: '#5a3a2a', red: '#c0182c', nudeLip: '#d07a78' },
+  red: { accent: '#9a6858', soft: '#c8957a', deep: '#4a2626', red: '#a50f24', nudeLip: '#b86a64' },
+  blue: { accent: '#a0683a', soft: '#c89068', deep: '#5a3518', red: '#b3122a', nudeLip: '#c47a6a' },
+  green: { accent: '#7a4a66', soft: '#b48a90', deep: '#4a2440', red: '#9e1830', nudeLip: '#c06a74' },
+  nude: { accent: '#b07a5a', soft: '#cfa080', deep: '#5a3a28', red: '#b02030', nudeLip: '#c4786a' },
+  pink: { accent: '#c07a8a', soft: '#d8a0a8', deep: '#6a3448', red: '#c01848', nudeLip: '#d4788c' }
+};
+const BY_OCC = {
+  dinner: ['natural', 'smoky', 'redlip'], date: ['soft', 'smoky', 'redlip'], event: ['soft', 'glam', 'redlip'],
+  work: ['natural', 'soft', 'redlip'], day: ['natural', 'soft', 'glam']
+};
+export const OCCASIONS = Object.keys(BY_OCC);
+export const OUTFITS = Object.entries({ black: '#1b1b1b', white: '#ffffff', red: '#c0182c', blue: '#22468a', green: '#2f6b4a', nude: '#d8b89a', pink: '#e58fb0' });
+
+export function buildLooks(occ, outfit, skin) {
+  const o = OUTFIT[outfit] || OUTFIT.black;
+  return BY_OCC[occ].map((id) => ({ id, steps: [...base(skin), ...RECIPES[id](o)] }));
+}
+
+// Swap a step's colour for the closest product the person already owns.
+export function withShelf(steps, shelf) {
+  return steps.map((s) => {
+    const own = shelf.filter((p) => p.cat === s.cat && /^#[0-9a-f]{6}$/i.test(p.color || ''));
+    if (!own.length) return { ...s, own: null };
+    const best = own.sort((a, b) => cdist(a.color, s.c) - cdist(b.color, s.c))[0];
+    return { ...s, c: best.color, own: best };
+  });
+}
+
+function hex(c) { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function cdist(a, b) { const x = hex(a), y = hex(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); }
+function lighten(c, t) { return '#' + hex(c).map((v) => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0')).join(''); }
