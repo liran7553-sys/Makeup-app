@@ -379,7 +379,14 @@ function strokes(L, g, faceW, s) {
       }
       break;
     case 'mascara':
-      for (const e of P.eyes) { const u = g(e.up), ew = dist(u[0], u.at(-1)); out.push([u[4], up(u[4], ew * 0.4)]); }
+      // a fan, as the step text teaches (QA-54): inner corner up and a little in, middle straight up,
+      // outer corner up and out. u runs from the outer corner (0) to the inner one.
+      for (const e of P.eyes) {
+        const u = g(e.up), n = u.length, ew = dist(u[0], u.at(-1)), ix = (u.at(-1).x - u[0].x) / ew, iy = (u.at(-1).y - u[0].y) / ew;
+        const fan = (p, h, sx) => ({ x: p.x + ix * ew * sx, y: p.y - h + iy * ew * sx });
+        const pi = u[n - 2], pm = u[Math.floor(n / 2)], po = u[1];
+        out.push([pi, fan(pi, ew * 0.3, 0.1)], [pm, up(pm, ew * 0.38)], [po, fan(po, ew * 0.3, -0.18)]);
+      }
       break;
     case 'blush':
       for (const e of P.eyes) { const c = avg(g(e.cheek)); out.push([c, lerp(c, L[e.temple], 0.62)]); }

@@ -752,8 +752,21 @@ function targetView(W, H, sw, sh, lm, mirror) {
   if (!box) return v;
   // Fit the area into the part of the mirror she actually sees: on phones the canvas is cropped
   // (object-fit) and the avatar window covers a corner, so centre it in what is left (QA-47).
-  const bw = box.x1 - box.x0, bh = box.y1 - box.y0, a = safeArea(W, H, bw, bh);
-  let k = Math.min((a.x1 - a.x0) / bw, (a.y1 - a.y0) / bh);
+  let bw = box.x1 - box.x0, bh = box.y1 - box.y0;
+  const fitK = (q) => Math.min((q.x1 - q.x0) / bw, (q.y1 - q.y0) / bh);
+  let a = safeArea(W, H, bw, bh);
+  // On small phones (iPhone SE) the mirror is short, and no free rectangle between the label, the face
+  // map, the light bar and the avatar window holds the padded area, so lips lost the zoom (QA-55).
+  // Then keep less of the padding clear (focusBox pads 35% a side, half of it may run under a layer),
+  // and if that still does not zoom at all, only the area itself.
+  const want = faceK * Math.min(z, 1.3), m = box.faceW * 0.06, bw0 = bw, bh0 = bh;
+  for (const pad of [1.35, 1]) {
+    if (fitK(a) >= want) break;
+    if (pad === 1 && fitK(a) > faceK * 1.15) break;
+    bw = (bw0 - 2 * m) / 1.7 * pad + 2 * m; bh = (bh0 - 2 * m) / 1.7 * pad + 2 * m;
+    a = safeArea(W, H, bw, bh);
+  }
+  let k = fitK(a);
   k = Math.max(faceK, Math.min(faceK * z, k));
   if (mirror) k = Math.min(k, Math.max(faceK, 1 / 0.6)); // at least 0.6 camera px per mirror px
   const sx = (a.x0 + a.x1) / 2, sy = (a.y0 + a.y1) / 2;
