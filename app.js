@@ -750,10 +750,31 @@ function targetView(W, H, sw, sh, lm, mirror) {
   if (!S.focus || !step || z <= 1) return v;
   const box = focusBox(lm, step, sw, sh, mirror, S.eye);
   if (!box) return v;
-  let k = Math.min(W / (box.x1 - box.x0), H / (box.y1 - box.y0));
+  // Fit the area into the part of the mirror she actually sees: on phones the canvas is cropped
+  // (object-fit) and the avatar window covers a corner, so centre it in what is left (QA-47).
+  const bw = box.x1 - box.x0, bh = box.y1 - box.y0, a = safeArea(W, H, bw, bh);
+  let k = Math.min((a.x1 - a.x0) / bw, (a.y1 - a.y0) / bh);
   k = Math.max(faceK, Math.min(faceK * z, k));
   if (mirror) k = Math.min(k, Math.max(faceK, 1 / 0.6)); // at least 0.6 camera px per mirror px
-  return { ...v, k, cx: (box.x0 + box.x1) / 2, cy: (box.y0 + box.y1) / 2 };
+  const sx = (a.x0 + a.x1) / 2, sy = (a.y0 + a.y1) / 2;
+  return { ...v, k, cx: (box.x0 + box.x1) / 2 + (W / 2 - sx) / k, cy: (box.y0 + box.y1) / 2 + (H / 2 - sy) / k };
+}
+// The visible part of the mirror canvas (canvas px), minus the avatar window when it sits on top.
+// Of "above the window" and "beside it", picks the one where an area of bw x bh shows largest.
+function safeArea(W, H, bw, bh) {
+  const c = $('mirror'), r = c.getBoundingClientRect();
+  if (!r.width || !r.height) return { x0: 0, y0: 0, x1: W, y1: H };
+  const fit = getComputedStyle(c).objectFit, f = fit === 'contain' ? Math.min(r.width / W, r.height / H) : Math.max(r.width / W, r.height / H);
+  const toX = (px) => W / 2 + (px - r.left - r.width / 2) / f, toY = (py) => H / 2 + (py - r.top - r.height / 2) / f;
+  const vis = { x0: Math.max(0, toX(r.left)), y0: Math.max(0, toY(r.top)), x1: Math.min(W, toX(r.right)), y1: Math.min(H, toY(r.bottom)) };
+  const pip = document.querySelector('#togMain .pip');
+  const p = pip && pip.offsetParent ? pip.getBoundingClientRect() : null;
+  if (!p || p.left >= r.right || p.right <= r.left || p.top >= r.bottom || p.bottom <= r.top) return vis;
+  const m = 8 / f, px0 = toX(p.left) - m, py0 = toY(p.top) - m;
+  const above = { ...vis, y1: Math.min(vis.y1, py0) }, beside = { ...vis, x1: Math.min(vis.x1, px0) };
+  const score = (q) => Math.min(Math.max(0, q.x1 - q.x0) / bw, Math.max(0, q.y1 - q.y0) / bh);
+  const best = score(above) >= score(beside) ? above : beside;
+  return score(best) > 0 ? best : vis;
 }
 function mirrorView(W, H, sw, sh, lm, mirror) {
   const to = targetView(W, H, sw, sh, lm, mirror), now = performance.now();
