@@ -358,7 +358,7 @@ function strokes(L, g, faceW, s) {
       // from the middle up and outward, and the start last with small strokes straight up
       for (const e of P.eyes) {
         const b = g(e.brow), top = g(e.browPoly).slice(0, 5); // both run from the tail (0) to the start (4)
-        out.push([b[1], b[0]], [b[2], lerp(top[2], top[1], 0.6)], [lerp(top[4], b[4], 1.15), lerp(b[4], top[4], 0.95)]);
+        out.push([b[1], b[0]], [b[2], lerp(top[2], top[1], 0.6)], [lerp(top[4], b[4], 0.95), lerp(b[4], top[4], 0.95)]);
       }
       break;
     case 'eyeshadow':
