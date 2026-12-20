@@ -759,22 +759,40 @@ function targetView(W, H, sw, sh, lm, mirror) {
   const sx = (a.x0 + a.x1) / 2, sy = (a.y0 + a.y1) / 2;
   return { ...v, k, cx: (box.x0 + box.x1) / 2 + (W / 2 - sx) / k, cy: (box.y0 + box.y1) / 2 + (H / 2 - sy) / k };
 }
-// The visible part of the mirror canvas (canvas px), minus the avatar window when it sits on top.
-// Of "above the window" and "beside it", picks the one where an area of bw x bh shows largest.
+// The visible part of the mirror canvas (canvas px), clear of what sits on top of it: the label and the
+// face map at the top (QA-51), the light bar, and the avatar window when it is on the mirror (QA-47).
+// Tries the free rectangles between those layers and keeps the one where an area of bw x bh shows largest.
 function safeArea(W, H, bw, bh) {
   const c = $('mirror'), r = c.getBoundingClientRect();
   if (!r.width || !r.height) return { x0: 0, y0: 0, x1: W, y1: H };
   const fit = getComputedStyle(c).objectFit, f = fit === 'contain' ? Math.min(r.width / W, r.height / H) : Math.max(r.width / W, r.height / H);
   const toX = (px) => W / 2 + (px - r.left - r.width / 2) / f, toY = (py) => H / 2 + (py - r.top - r.height / 2) / f;
   const vis = { x0: Math.max(0, toX(r.left)), y0: Math.max(0, toY(r.top)), x1: Math.min(W, toX(r.right)), y1: Math.min(H, toY(r.bottom)) };
-  const pip = document.querySelector('#togMain .pip');
-  const p = pip && pip.offsetParent ? pip.getBoundingClientRect() : null;
-  if (!p || p.left >= r.right || p.right <= r.left || p.top >= r.bottom || p.bottom <= r.top) return vis;
-  const m = 8 / f, px0 = toX(p.left) - m, py0 = toY(p.top) - m;
-  const above = { ...vis, y1: Math.min(vis.y1, py0) }, beside = { ...vis, x1: Math.min(vis.x1, px0) };
-  const score = (q) => Math.min(Math.max(0, q.x1 - q.x0) / bw, Math.max(0, q.y1 - q.y0) / bh);
-  const best = score(above) >= score(beside) ? above : beside;
-  return score(best) > 0 ? best : vis;
+  const m = 8 / f, obs = [];
+  const add = (q) => { if (q && q.width && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) obs.push({ x0: toX(q.left) - m, y0: toY(q.top) - m, x1: toX(q.right) + m, y1: toY(q.bottom) + m }); };
+  const vis_ = (el) => el && el.offsetParent ? el.getBoundingClientRect() : null;
+  add(vis_($('mirrorLab'))); add(vis_($('light'))); add(vis_(document.querySelector('#togMain .pip')));
+  // The face map appears as soon as the mirror zooms, so keep its place free even before it shows.
+  const fm = $('fmap');
+  if (fm.offsetParent) add(fm.getBoundingClientRect());
+  else if (c.offsetParent) {
+    const cs = getComputedStyle(fm), st = c.parentElement.getBoundingClientRect(), rtl = getComputedStyle(fm).direction === 'rtl';
+    const w = parseFloat(cs.width) || 84, h = parseFloat(cs.height) || 105, e = 14, top = st.top + e;
+    const left = rtl ? st.left + e : st.right - e - w;
+    add({ left, right: left + w, top, bottom: top + h, width: w });
+  }
+  if (!obs.length) return vis;
+  const xs0 = [vis.x0, ...obs.map((o) => o.x1)], xs1 = [vis.x1, ...obs.map((o) => o.x0)];
+  const ys0 = [vis.y0, ...obs.map((o) => o.y1)], ys1 = [vis.y1, ...obs.map((o) => o.y0)];
+  const hit = (q) => obs.some((o) => o.x0 < q.x1 && o.x1 > q.x0 && o.y0 < q.y1 && o.y1 > q.y0);
+  let best = null, bs = 0;
+  for (const x0 of xs0) for (const x1 of xs1) for (const y0 of ys0) for (const y1 of ys1) {
+    const q = { x0: Math.max(vis.x0, x0), x1: Math.min(vis.x1, x1), y0: Math.max(vis.y0, y0), y1: Math.min(vis.y1, y1) };
+    if (q.x1 <= q.x0 || q.y1 <= q.y0 || hit(q)) continue;
+    const sc = Math.min((q.x1 - q.x0) / bw, (q.y1 - q.y0) / bh) + (q.x1 - q.x0) * (q.y1 - q.y0) / (W * H) * 1e-3;
+    if (sc > bs) { bs = sc; best = q; }
+  }
+  return best || vis;
 }
 function mirrorView(W, H, sw, sh, lm, mirror) {
   const to = targetView(W, H, sw, sh, lm, mirror), now = performance.now();
