@@ -4,7 +4,7 @@ import { buildLooks, withShelf, OCCASIONS, OUTFITS, META, MOTION } from './looks
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const CATS = ['foundation', 'concealer', 'powder', 'brows', 'eyeshadow', 'eyeliner', 'mascara', 'blush', 'highlighter', 'lipliner', 'lipstick', 'other'];
+const CATS = ['foundation', 'concealer', 'powder', 'brows', 'eyeshadow', 'eyeliner', 'mascara', 'blush', 'highlighter', 'lipliner', 'lipstick', 'setting', 'other'];
 
 // ---------- storage (this device only) ----------
 const store = {
@@ -13,7 +13,9 @@ const store = {
   del(k) { try { localStorage.removeItem('mk.' + k); } catch {} }
 };
 const prefs = Object.assign({ lang: 'he', text: 1, contrast: false, calm: false, speak: false }, store.get('prefs', {}));
-let shelf = store.get('shelf', []);
+// QA-70: before the fix every product without a chosen colour was saved as #c46a6a. Only lipstick-like
+// products could plausibly be that colour; elsewhere it is the old default, so drop it.
+let shelf = store.get('shelf', []).map((p) => (p.color === '#c46a6a' && !['lipstick', 'lipliner', 'blush'].includes(p.cat) ? { ...p, color: '' } : p));
 const S = { occ: 'dinner', outfit: 'black', looks: [], look: null, sel: 0, step: 0, mode: 'guide', light: 'day', cut: 50, eye: 0, focus: true };
 
 // ---------- i18n ----------
@@ -253,8 +255,8 @@ function drawLookDetail() {
   const bar = (k) => { const v = m[k], peak = v === Math.max(m.skin, m.eyes, m.lips);
     return `<dt>${esc(t('emph.' + k))}</dt><dd><span class="lb-bar${peak ? ' peak' : ''}" role="img" aria-label="${esc(t('looks.emphOf', { a: t('emph.' + k), n: v }))}">${[1, 2, 3, 4, 5].map((j) => `<span class="${j <= v ? 'f' : ''}"></span>`).join('')}</span></dd>`; };
   const card = ({ p, own: o, s }) => {
-    if (o) return `<li class="lb-pc"><span class="lb-sw" style="background:${/^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '#ccc'}"></span><span class="lb-br">${esc(o.brand || t('cat.' + s.cat))}</span><bdi class="lb-sh">${esc(o.shade || o.name || '')}</bdi><span class="lb-ln">${esc(t('step.' + s.k))}</span><span class="lb-own">${esc(t('looks.inShelf'))}</span></li>`;
-    if (p) return `<li class="lb-pc"><span class="lb-sw" style="background:${esc(p.hex)}"></span><span class="lb-br">${esc(p.brand)}</span><bdi class="lb-sh">${esc(p.shade)}</bdi><span class="lb-ln">${esc(t('step.' + s.k))}</span>${owned(p) ? `<span class="lb-own">${esc(t('looks.inShelf'))}</span>` : ''}</li>`;
+    if (o) return `<li class="lb-pc"><span class="lb-sw" style="background:${/^#[0-9a-f]{6}$/i.test(o.color) ? o.color : esc(s.c)}"></span><span class="lb-br">${esc(o.brand || t('cat.' + s.cat))}</span><bdi class="lb-sh">${esc(o.shade || o.name || '')}</bdi><span class="lb-ln">${esc(t('step.' + s.k))}</span><span class="lb-own">${esc(t('looks.inShelf'))}</span></li>`;
+    if (p) return `<li class="lb-pc"><span class="lb-sw" style="background:${esc(p.hex)}"></span><span class="lb-br">${esc(p.brand)}</span><bdi class="lb-sh">${esc(pname(p))}</bdi><span class="lb-ln">${esc(t('step.' + s.k))}</span>${owned(p) ? `<span class="lb-own">${esc(t('looks.inShelf'))}</span>` : ''}</li>`;
     return `<li class="lb-pc soon"><span class="lb-sw"></span><span class="lb-br">${esc(t('cat.' + s.cat))}</span><span class="lb-ln">${esc(t('looks.soon'))}</span></li>`;
   };
   $('lbDetail').innerHTML = `<div class="lb-fade">
@@ -428,7 +430,8 @@ $('shotTake').onclick = takeShot;
 let products = [];
 const PCAT = { brow: 'brows', setting: 'powder', 'lip-liner': 'lipliner', 'lip-gloss': 'lipstick' };
 fetch('data/products.json').then((r) => r.json()).then((list) => {
-  products = list.filter((p) => /^#[0-9a-f]{6}$/i.test(p.hex)).map((p) => ({ ...p, cat: PCAT[p.category] || p.category }));
+  // setting sprays are their own step; setting powders belong to the powder step
+  products = list.filter((p) => /^#[0-9a-f]{6}$/i.test(p.hex)).map((p) => ({ ...p, cat: p.category === 'setting' && p.format === 'spray' ? 'setting' : PCAT[p.category] || p.category }));
   if (S.look && $('togMain').offsetParent) drawStep();
   if (face && $('lbDetail').offsetParent) drawLooks();
   if (face && $('toneCard').offsetParent) drawTone();
@@ -437,6 +440,10 @@ const UT = { cool: 0, neutral: 1, olive: 2, warm: 3 };
 const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const luma = (h) => { const [r, g, b] = rgb(h); return 0.3 * r + 0.59 * g + 0.11 * b; };
 const cd = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
+// a product's short name: its shade, or for a spray (no shade) its line without the generic words
+const pname = (p) => (p.shade && p.shade !== '—' ? p.shade : String(p.line || '').replace(/Makeup |Prep \+ Prime |Setting (Spray|Mist)|Multitasking Spray|Alcohol[- ]Free|24HR|Micro-Fine/g, '').replace(/\s+/g, ' ').trim());
+// setting sprays: natural finish first, the glossy "glass" one last
+const FIN = { natural: 0, matte: 1, dewy: 2, shimmer: 3, glossy: 4 };
 const norm = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, ' ').trim();
 // Is this product on her shelf? Same brand, and the shade name appears in what she saved.
 function owned(p) {
@@ -447,6 +454,7 @@ function owned(p) {
 function shadesFor(step) {
   let list = products.filter((p) => p.cat === step.cat);
   if (!list.length) return [];
+  if (step.cat === 'setting') return list.sort((a, b) => (FIN[a.finish] ?? 5) - (FIN[b.finish] ?? 5));
   if (step.cat === 'lipliner') {
     const pair = (p) => (step.lip && (p.pairs_with || []).includes(step.lip.id) ? 0 : 1);
     return list.sort((a, b) => pair(a) - pair(b) || dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
@@ -570,8 +578,9 @@ function paintMirror() {
   }
   const x = c.getContext('2d');
   x.drawImage(base, 0, 0);
-  if (guide) drawGuide(x, img, face.lm, guide, view, false, (performance.now() - stepT0) / 1000, prefs.calm, guideEye(guide));
+  if (guide) drawGuide(x, img, face.lm, guide, view, false, (performance.now() - stepT0) / 1000, prefs.calm, guideEye(guide), guideOpt());
 }
+const guideOpt = () => ({ browLabels: [t('brow.start'), t('brow.arch'), t('brow.end')] });
 let anim = 0;
 function animate() {
   cancelAnimationFrame(anim);
@@ -606,10 +615,29 @@ function drawStep(sayIt) {
     <h2>${esc(t('step.' + s.k))}</h2>
     ${motionChip(s)}
     <ol class="how${how.length < 2 ? ' one' : ''}">${how.map((h) => `<li>${esc(h)}</li>`).join('')}</ol>
-    ${has('step.' + s.k + '.why') ? `<p class="why"><b>${esc(t('tog.why'))}</b>${esc(t('step.' + s.k + '.why'))}</p>` : ''}`;
+    ${has('step.' + s.k + '.why') ? `<p class="why"><b>${esc(t('tog.why'))}</b>${esc(t('step.' + s.k + '.why'))}</p>` : ''}
+    ${s.cat === 'setting' ? `<div class="dry"><button class="ghost" id="dryBtn">${esc(t('dry.start'))}</button><span class="dry-ring hidden" id="dryRing" role="timer" aria-live="off"><b id="dryN">30</b></span><span id="dryMsg"></span></div>` : ''}`;
+  stopDry();
+  if (s.cat === 'setting') $('dryBtn').onclick = startDry;
   drawFan(s, i);
   animate();
   if (sayIt) { announce(t('tog.step', { a: i + 1, b: n }) + ': ' + t('step.' + s.k)); if (prefs.speak) speak(stepSpeech(s)); }
+}
+// Setting spray: 30 seconds hands off, counted down in a ring.
+let dryT = 0;
+const stopDry = () => clearInterval(dryT);
+function startDry() {
+  stopDry();
+  const ring = $('dryRing'), n = $('dryN'), msg = $('dryMsg'), end = Date.now() + 30000;
+  ring.classList.remove('hidden'); $('dryBtn').classList.add('hidden');
+  msg.textContent = t('dry.wait'); announce(t('dry.wait'));
+  const tick = () => {
+    if (!ring.isConnected) return stopDry();
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    n.textContent = left; ring.style.setProperty('--p', (1 - left / 30) * 100 + '%');
+    if (!left) { stopDry(); ring.classList.add('ok'); msg.textContent = t('dry.done'); announce(t('dry.done')); if (prefs.speak) speak(t('dry.done')); }
+  };
+  tick(); dryT = setInterval(tick, 250);
 }
 const has = (key) => !!(L.s[key] ?? langs.he.s[key]);
 const stepSpeech = (s) => [t('step.' + s.k), t('step.' + s.k + '.b'), has('step.' + s.k + '.why') ? t('step.' + s.k + '.why') : ''].filter(Boolean).join('. ');
@@ -621,7 +649,7 @@ const MOTION_SVG = {
   browHairs: { d: 'M34 20 L44 18 M22 21 L28 13 M28 20 L34 13 M10 24 L10 16 M15 23 L15 15' }, sweep: { d: 'M10 19 Q24 7 38 19', alt: true },
   vShape: { d: 'M40 7 L15 16 L40 25' }, line: { d: 'M7 20 Q24 11 41 18' }, wing: { d: 'M6 21 Q22 12 36 18 L44 9' },
   comb: { d: 'M14 27 L17 7 M24 27 L24 6 M34 27 L31 7' }, up: { d: 'M12 25 Q24 20 40 7' },
-  inward: { d: 'M5 18 L19 16 M43 18 L29 16' }, outward: { d: 'M24 16 L7 19 M24 16 L41 19' }
+  inward: { d: 'M5 18 L19 16 M43 18 L29 16' }, mist: { d: 'M12 5 L36 27 M36 5 L12 27 M8 6 L40 6 M24 6 L24 28' }, outward: { d: 'M24 16 L7 19 M24 16 L41 19' }
 };
 function motionChip(s) {
   const id = MOTION[s.k], m = MOTION_SVG[id];
@@ -641,7 +669,7 @@ function prodCard(s) {
   const dot = (c) => `<span class="dot" style="background:${esc(c)}"></span>`;
   if (s.pick) {
     const p = s.pick;
-    return `<div class="prod">${dot(p.hex)}<div><b>${esc(p.brand)} · ${esc(p.shade)}</b><small>${esc(p.line)} · ${esc(t('finish.' + p.finish))}${owned(p) ? ' · ' + esc(t('fan.ownYes')) : ''}</small>
+    return `<div class="prod">${dot(p.hex)}<div><b>${esc(p.brand)} · ${esc(pname(p))}</b><small>${esc(p.line)} · ${esc(t('finish.' + p.finish))}${p.wear_hours ? ' · ' + esc(t('tog.hours', { n: p.wear_hours })) : ''}${owned(p) ? ' · ' + esc(t('fan.ownYes')) : ''}</small>
       ${/^https:\/\//.test(p.source_url || '') ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(t('shelf.src'))}</a>` : ''}</div></div>`;
   }
   if (s.rec && (s.cat === 'lipliner' || s.cat === 'lipstick')) {
@@ -650,14 +678,20 @@ function prodCard(s) {
     const why = s.cat === 'lipstick' ? esc(t('fan.suggestT')) : paired ? esc(t(p.brand === s.lip.brand ? 'tog.madeFor' : 'tog.pairs', { p: '\u0000' })).replace('\u0000', `<bdi>${esc(s.lip.brand + ' ' + s.lip.shade)}</bdi>`) : esc(t('tog.near'));
     return `<div class="prod">${dot(p.hex)}<div><b><bdi>${esc(p.brand)} · ${esc(p.shade)}</bdi></b><small>${why}</small></div></div>`;
   }
-  if (s.own) return `<div class="prod">${dot(/^#[0-9a-f]{6}$/i.test(s.own.color) ? s.own.color : '#ccc')}<div><b>${esc([s.own.brand, s.own.name, s.own.shade].filter(Boolean).join(' '))}</b><small>${esc(t('fan.fromShelf'))}</small></div></div>`;
+  if (s.cat === 'setting' && !s.own) {
+    // no spray of hers: suggest the classic all-skin event spray from the database
+    const p = shadesFor(s)[0];
+    if (p) return `<div class="prod">${dot(p.hex)}<div><b><bdi>${esc(p.brand)} · ${esc(pname(p))}</bdi></b><small>${esc(t('fan.suggestSpray'))}${p.wear_hours ? ' · ' + esc(t('tog.hours', { n: p.wear_hours })) : ''}</small></div></div>`;
+  }
+  if (s.own) return `<div class="prod">${dot(/^#[0-9a-f]{6}$/i.test(s.own.color) ? s.own.color : s.c)}<div><b>${esc([s.own.brand, s.own.name, s.own.shade].filter(Boolean).join(' '))}</b><small>${esc(t('fan.fromShelf'))}</small></div></div>`;
   return `<div class="prod">${dot(s.c)}<div><b>${esc(t('fan.suggestT'))}</b><small>${esc(t('tog.suggest', { c: t('cat.' + s.cat) }))}</small></div></div>`;
 }
 function drawFan(s, i) {
   const list = shadesFor(s), sel = s.pick?.id;
-  $('fanBox').innerHTML = (list.length ? `<div class="fanhead"><h3>${esc(t('fan.title'))}</h3><small>${esc(t(s.cat === 'foundation' || s.cat === 'concealer' ? 'fan.nearSkin' : 'fan.count', { n: list.length }))}</small></div>
-    <div class="fan" role="group" aria-label="${esc(t('fan.title'))}">${list.map((p) => `<button aria-pressed="${p.id === sel}" data-pid="${esc(p.id)}" aria-label="${esc(p.brand + ' ' + p.shade)}">
-      <span class="dot" style="background:${esc(p.hex)}">${owned(p) ? `<span class="own">${esc(t('fan.own'))}</span>` : ''}</span><span class="n" aria-hidden="true">${esc(p.shade)}</span></button>`).join('')}</div>` : '') + prodCard(s);
+  const spray = s.cat === 'setting', title = t(spray ? 'fan.titleSpray' : 'fan.title');
+  $('fanBox').innerHTML = (list.length ? `<div class="fanhead"><h3>${esc(title)}</h3><small>${esc(t(s.cat === 'foundation' || s.cat === 'concealer' ? 'fan.nearSkin' : spray ? 'fan.countSpray' : 'fan.count', { n: list.length }))}</small></div>
+    <div class="fan" role="group" aria-label="${esc(title)}">${list.map((p) => `<button aria-pressed="${p.id === sel}" data-pid="${esc(p.id)}" aria-label="${esc(p.brand + ' ' + pname(p))}">
+      <span class="dot" style="background:${esc(p.hex)}">${owned(p) ? `<span class="own">${esc(t('fan.own'))}</span>` : ''}</span><span class="n" aria-hidden="true"><bdi>${esc(pname(p))}</bdi></span></button>`).join('')}</div>` : '') + prodCard(s);
 }
 $('fanBox').addEventListener('click', (e) => {
   const b = e.target.closest('[data-pid]'); if (!b) return;
@@ -669,7 +703,7 @@ $('fanBox').addEventListener('click', (e) => {
   drawStep();
   const f = $('fanBox').querySelector('.fan'); if (f) f.scrollLeft = left;
   $('fanBox').querySelector(`[data-pid="${CSS.escape(p.id)}"]`)?.focus();
-  announce(picks[S.step] ? p.brand + ' ' + p.shade : t('fan.cleared'));
+  announce(picks[S.step] ? p.brand + ' ' + pname(p) : t('fan.cleared'));
 });
 const go = (d) => { S.step = Math.max(0, Math.min(S.look.steps.length, S.step + d)); drawStep(true); };
 $('nextBtn').onclick = () => go(1);
@@ -722,7 +756,7 @@ async function startCam() {
     const { upto, guide } = mirrorPlan();
     render(x, v, lastLm, S.look.steps, upto, view, true);
     if (upto) render(xb, v, lastLm, [], 0, view, true);
-    if (guide) drawGuide(x, v, lastLm, guide, view, true, (t0 - stepT0) / 1000, prefs.calm, guideEye(guide));
+    if (guide) drawGuide(x, v, lastLm, guide, view, true, (t0 - stepT0) / 1000, prefs.calm, guideEye(guide), guideOpt());
     drawMap(v, lastLm, true, view, W, H);
     $('faceLost').classList.toggle('hidden', !!lastLm);
     // slower phones: draw a smaller mirror
@@ -879,18 +913,25 @@ function openProd(p = {}, conf = '', sources = []) {
   $('fCat').value = CATS.includes(p.cat) ? p.cat : 'lipstick';
   $('fCode').value = '';
   $('fBrand').value = p.brand || ''; $('fName').value = p.name || ''; $('fShade').value = p.shade || '';
-  $('fColor').value = /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : '#c46a6a';
+  // QA-70: a scanned product has no colour. Show a sensible one for its kind, but save none until she picks one.
+  const has = /^#[0-9a-f]{6}$/i.test(p.color || '');
+  $('fColor').dataset.set = has ? '1' : '';
+  $('fColor').value = has ? p.color : catColor($('fCat').value);
   $('dlgTitle').textContent = t(conf ? 'shelf.found' : 'shelf.manual');
   $('dlgConf').textContent = conf ? t('shelf.confidence', { c: t('conf.' + conf) }) : '';
   const src = $('fSrc'); src.textContent = '';
   sources.filter((s) => /^https:\/\//.test(s.url || '')).slice(0, 3).forEach((s) => { const a = document.createElement('a'); a.href = s.url; a.textContent = s.title || s.url; a.target = '_blank'; a.rel = 'noopener'; src.append(a, document.createElement('br')); });
   $('prodDlg').showModal();
 }
+// A colour that is believable for the kind of product, shown in the picker until she chooses her own.
+const catColor = (c) => ({ mascara: '#1a1414', eyeliner: '#1a1414', brows: '#5a4032', foundation: face?.skin, concealer: face?.skin, powder: '#f3e6dc', setting: '#eef2f5', blush: '#e07b7b', highlighter: '#fff1d6', bronzer: '#a8714f' })[c] || '#c46a6a';
+$('fColor').addEventListener('input', () => { $('fColor').dataset.set = '1'; });
+$('fCat').addEventListener('change', () => { if (!$('fColor').dataset.set) $('fColor').value = catColor($('fCat').value); });
 $('manualBtn').onclick = () => openProd();
 $('dlgCancel').onclick = () => $('prodDlg').close();
 $('prodForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  shelf.push({ cat: $('fCat').value, brand: $('fBrand').value.trim(), name: $('fName').value.trim(), shade: $('fShade').value.trim(), color: $('fColor').value, code: $('fCode').value.replace(/\D/g, ''), added: Date.now() });
+  shelf.push({ cat: $('fCat').value, brand: $('fBrand').value.trim(), name: $('fName').value.trim(), shade: $('fShade').value.trim(), color: $('fColor').dataset.set ? $('fColor').value : '', code: $('fCode').value.replace(/\D/g, ''), added: Date.now() });
   store.set('shelf', shelf);
   $('prodDlg').close(); announce(t('shelf.added')); drawShelf();
 });
@@ -917,7 +958,7 @@ $('fLookup').onclick = async () => {
     if (!p) { st.textContent = t('shelf.lookupNone'); return; }
     if (p.brand) $('fBrand').value = p.brand;
     if (p.name) $('fName').value = p.name;
-    if (p.cat) $('fCat').value = p.cat;
+    if (p.cat) { $('fCat').value = p.cat; if (!$('fColor').dataset.set) $('fColor').value = catColor(p.cat); }
     st.textContent = t('shelf.lookupOk') + ' ';
     const a = document.createElement('a'); a.href = p.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('shelf.src'); st.append(a);
   } catch (e) { console.error(e); st.textContent = t('shelf.lookupFail'); }
