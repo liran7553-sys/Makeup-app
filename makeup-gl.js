@@ -221,6 +221,7 @@ export function renderGL(ctx, src, lmNorm, steps, upto, view, mirror) {
   const faceW = Math.hypot(pos[234 * 2] - pos[454 * 2], pos[234 * 2 + 1] - pos[454 * 2 + 1]);
   const lp = g0.layer, uLoc = (n) => gl.getUniformLocation(lp, n);
   for (const s of steps.slice(0, upto)) {
+    if (!passes(s).length) continue; // e.g. setting spray: nothing to paint
     const m = mask(s);
     let mt = g0.masks.get(m);
     if (!mt) { mt = tex(gl); gl.bindTexture(gl.TEXTURE_2D, mt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m); g0.masks.set(m, mt); }
