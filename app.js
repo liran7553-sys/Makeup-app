@@ -242,7 +242,7 @@ function lookProducts(l) {
     seen.add(s.k);
     if (s.own) { out.push({ own: s.own, s }); continue; }
     const p = s.rec || products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0];
-    out.push(p ? { p, s } : { s });
+    if (p) out.push({ p, s }); // no real product yet (e.g. mascara): leave it out rather than show an empty "coming soon" card
   }
   // keep one card per category for the same product (both concealer jobs can share a shade)
   return out.filter((x, i) => !x.p || out.findIndex((y) => y.p?.id === x.p.id) === i);
@@ -451,7 +451,7 @@ function shadesFor(step) {
     const pair = (p) => (step.lip && (p.pairs_with || []).includes(step.lip.id) ? 0 : 1);
     return list.sort((a, b) => pair(a) - pair(b) || dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
   }
-  if (step.cat === 'eyeshadow') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
+  if (step.cat === 'eyeshadow' || step.cat === 'brows') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
   else if ((step.cat === 'foundation' || step.cat === 'concealer') && face) list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
   else if (step.cat === 'blush') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c));
   else list = list.sort((a, b) => (UT[a.undertone] ?? 1) - (UT[b.undertone] ?? 1) || luma(b.hex) - luma(a.hex));
@@ -616,7 +616,9 @@ const stepSpeech = (s) => [t('step.' + s.k), t('step.' + s.k + '.b'), has('step.
 // A small animated icon of the hand movement: a dot travelling along the stroke, or taps.
 const MOTION_SVG = {
   tap: { taps: [[13, 18], [24, 12], [35, 18]] }, dot: { taps: [[24, 16]] }, press: { taps: [[17, 16], [31, 16]], press: true },
-  strokes: { d: 'M10 23 L16 14 M21 23 L27 13 M32 22 L38 12' }, sweep: { d: 'M10 19 Q24 7 38 19', alt: true },
+  strokes: { d: 'M10 23 L16 14 M21 23 L27 13 M32 22 L38 12' },
+  // a brow from its start (left) to the tail: line under the tail, hairs outward from the middle, the start straight up last
+  browHairs: { d: 'M34 20 L44 18 M22 21 L28 13 M28 20 L34 13 M10 24 L10 16 M15 23 L15 15' }, sweep: { d: 'M10 19 Q24 7 38 19', alt: true },
   vShape: { d: 'M40 7 L15 16 L40 25' }, line: { d: 'M7 20 Q24 11 41 18' }, wing: { d: 'M6 21 Q22 12 36 18 L44 9' },
   comb: { d: 'M14 27 L17 7 M24 27 L24 6 M34 27 L31 7' }, up: { d: 'M12 25 Q24 20 40 7' },
   inward: { d: 'M5 18 L19 16 M43 18 L29 16' }, outward: { d: 'M24 16 L7 19 M24 16 L41 19' }
@@ -629,7 +631,7 @@ function motionChip(s) {
   if (m.taps) {
     body = m.taps.map(([x, y], j) => `<circle cx="${x}" cy="${y}" r="${m.press ? 5 : 4}" fill="currentColor" opacity="${calm ? 0.9 : 0.25}">${calm ? '' : `<animate attributeName="opacity" values=".25;1;.25" dur="1.5s" begin="${(j * 0.5).toFixed(1)}s" repeatCount="indefinite"/><animate attributeName="r" values="${m.press ? '5;3.5;5' : '3;5;3'}" dur="1.5s" begin="${(j * 0.5).toFixed(1)}s" repeatCount="indefinite"/>`}</circle>`).join('');
   } else {
-    const end = m.d.trim().split(/\s+/).slice(-2);
+    const end = m.d.match(/-?[\d.]+/g).slice(-2);
     body = `<path d="${m.d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 4" opacity=".55"/>`
       + (calm ? `<circle r="4" fill="currentColor" cx="${end[0]}" cy="${end[1]}"/>` : `<circle r="4" fill="currentColor"><animateMotion dur="1.8s" repeatCount="indefinite" path="${m.d}"${m.alt ? ' keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"' : ''}/></circle>`);
   }
@@ -748,10 +750,49 @@ function targetView(W, H, sw, sh, lm, mirror) {
   if (!S.focus || !step || z <= 1) return v;
   const box = focusBox(lm, step, sw, sh, mirror, S.eye);
   if (!box) return v;
-  let k = Math.min(W / (box.x1 - box.x0), H / (box.y1 - box.y0));
+  // Fit the area into the part of the mirror she actually sees: on phones the canvas is cropped
+  // (object-fit) and the avatar window covers a corner, so centre it in what is left (QA-47).
+  const bw = box.x1 - box.x0, bh = box.y1 - box.y0, a = safeArea(W, H, bw, bh);
+  let k = Math.min((a.x1 - a.x0) / bw, (a.y1 - a.y0) / bh);
   k = Math.max(faceK, Math.min(faceK * z, k));
   if (mirror) k = Math.min(k, Math.max(faceK, 1 / 0.6)); // at least 0.6 camera px per mirror px
-  return { ...v, k, cx: (box.x0 + box.x1) / 2, cy: (box.y0 + box.y1) / 2 };
+  const sx = (a.x0 + a.x1) / 2, sy = (a.y0 + a.y1) / 2;
+  return { ...v, k, cx: (box.x0 + box.x1) / 2 + (W / 2 - sx) / k, cy: (box.y0 + box.y1) / 2 + (H / 2 - sy) / k };
+}
+// The visible part of the mirror canvas (canvas px), clear of what sits on top of it: the label and the
+// face map at the top (QA-51), the light bar, and the avatar window when it is on the mirror (QA-47).
+// Tries the free rectangles between those layers and keeps the one where an area of bw x bh shows largest.
+function safeArea(W, H, bw, bh) {
+  const c = $('mirror'), r = c.getBoundingClientRect();
+  if (!r.width || !r.height) return { x0: 0, y0: 0, x1: W, y1: H };
+  const fit = getComputedStyle(c).objectFit, f = fit === 'contain' ? Math.min(r.width / W, r.height / H) : Math.max(r.width / W, r.height / H);
+  const toX = (px) => W / 2 + (px - r.left - r.width / 2) / f, toY = (py) => H / 2 + (py - r.top - r.height / 2) / f;
+  const vis = { x0: Math.max(0, toX(r.left)), y0: Math.max(0, toY(r.top)), x1: Math.min(W, toX(r.right)), y1: Math.min(H, toY(r.bottom)) };
+  const m = 8 / f, obs = [];
+  const add = (q) => { if (q && q.width && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) obs.push({ x0: toX(q.left) - m, y0: toY(q.top) - m, x1: toX(q.right) + m, y1: toY(q.bottom) + m }); };
+  const vis_ = (el) => el && el.offsetParent ? el.getBoundingClientRect() : null;
+  add(vis_($('mirrorLab'))); add(vis_($('light'))); add(vis_(document.querySelector('#togMain .pip')));
+  // The face map appears as soon as the mirror zooms, so keep its place free even before it shows.
+  const fm = $('fmap');
+  if (fm.offsetParent) add(fm.getBoundingClientRect());
+  else if (c.offsetParent) {
+    const cs = getComputedStyle(fm), st = c.parentElement.getBoundingClientRect(), rtl = getComputedStyle(fm).direction === 'rtl';
+    const w = parseFloat(cs.width) || 84, h = parseFloat(cs.height) || 105, e = 14, top = st.top + e;
+    const left = rtl ? st.left + e : st.right - e - w;
+    add({ left, right: left + w, top, bottom: top + h, width: w });
+  }
+  if (!obs.length) return vis;
+  const xs0 = [vis.x0, ...obs.map((o) => o.x1)], xs1 = [vis.x1, ...obs.map((o) => o.x0)];
+  const ys0 = [vis.y0, ...obs.map((o) => o.y1)], ys1 = [vis.y1, ...obs.map((o) => o.y0)];
+  const hit = (q) => obs.some((o) => o.x0 < q.x1 && o.x1 > q.x0 && o.y0 < q.y1 && o.y1 > q.y0);
+  let best = null, bs = 0;
+  for (const x0 of xs0) for (const x1 of xs1) for (const y0 of ys0) for (const y1 of ys1) {
+    const q = { x0: Math.max(vis.x0, x0), x1: Math.min(vis.x1, x1), y0: Math.max(vis.y0, y0), y1: Math.min(vis.y1, y1) };
+    if (q.x1 <= q.x0 || q.y1 <= q.y0 || hit(q)) continue;
+    const sc = Math.min((q.x1 - q.x0) / bw, (q.y1 - q.y0) / bh) + (q.x1 - q.x0) * (q.y1 - q.y0) / (W * H) * 1e-3;
+    if (sc > bs) { bs = sc; best = q; }
+  }
+  return best || vis;
 }
 function mirrorView(W, H, sw, sh, lm, mirror) {
   const to = targetView(W, H, sw, sh, lm, mirror), now = performance.now();
