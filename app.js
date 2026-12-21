@@ -230,7 +230,7 @@ function drawLooks(shuffle) {
   const n = String(S.looks.length).padStart(2, '0');
   $('lookList').innerHTML = S.looks.map((l, i) => `<div role="listitem" style="display:contents"><button class="lb-card" data-l="${i}" aria-current="${i === S.sel}" aria-describedby="lbHold">
       <canvas id="lk${i}" aria-hidden="true"></canvas><canvas id="lkb${i}" class="before" aria-hidden="true"></canvas>
-      ${i === 0 ? `<span class="lb-badge rec glass">${esc(t('looks.rec'))}</span>` : ''}<span class="lb-hint glass" aria-hidden="true"></span>
+      ${i === 0 ? `<span class="lb-badge rec glass">${esc(t('looks.rec'))}</span>` : ''}<span class="lb-hint glass" aria-hidden="true"></span><span class="lb-prodtag glass" aria-hidden="true">${esc(t('looks.tapProds'))}</span>
       <span class="lb-holdtag glass" aria-hidden="true">${esc(t('looks.holdOn'))}</span>
       <span class="lb-cap"><span class="lb-num">${String(i + 1).padStart(2, '0')} / ${n}</span><h2>${esc(t('look.' + l.id))}</h2><p>${esc(t('look.' + l.id + '.d'))}</p></span></button></div>`).join('')
     + `<span class="sr" id="lbHold">${esc(t('looks.hold'))}</span>`;
@@ -268,9 +268,42 @@ function drawLookDetail() {
       <div><dd>${esc(t('level.' + m.level))}</dd><dt>${esc(t('looks.levelL'))}</dt></div><div><dd>${own}/${l.steps.length}</dd><dt>${esc(t('looks.shelfL'))}</dt></div></dl>
     <p class="lb-why">${esc(t('look.' + l.id + '.why'))} ${esc(t('outfit.' + S.outfit + '.why'))}</p>
     <h3>${esc(t('looks.emph'))}</h3><dl class="lb-prof">${['skin', 'eyes', 'lips'].map(bar).join('')}</dl>
-    <h3>${esc(t('looks.prods'))}</h3><ul class="lb-prods">${lookProducts(l).map(card).join('')}</ul></div>`;
+    <div class="lb-ph"><h3>${esc(t('looks.prods'))}</h3><button class="lb-allp" id="lbAllP">${esc(t('looks.allProds'))}</button></div><ul class="lb-prods">${lookProducts(l).map(card).join('')}</ul></div>`;
   $('lbStart').textContent = t('looks.startMins', { n: m.mins });
+  $('lbAllP').onclick = () => openSheet(S.sel);
 }
+// Tap the chosen look: every product that exact look uses, step by step (Liran 2026-12-21).
+// Hers first; otherwise the real product the look was built from, or the closest real shade.
+function sheetItems(l) {
+  return l.steps.map((s, i) => {
+    if (s.own) return { s, i, own: s.own };
+    const p = s.pick || s.rec || (s.cat === 'setting' ? shadesFor(s)[0] : products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0]);
+    return { s, i, p };
+  });
+}
+function openSheet(idx) {
+  const l = S.looks[idx]; if (!l || !face) return;
+  const items = sheetItems(l), mine = items.filter((x) => x.own || (x.p && owned(x.p))).length;
+  $('lsTitle').textContent = t('look.' + l.id);
+  $('lsMeta').textContent = t('ls.meta', { n: items.length, k: mine, m: META[l.id].mins });
+  paint($('lsFace'), l.steps, l.steps.length, face, 180);
+  $('lsList').innerHTML = items.map(({ s, i, own: o, p }) => {
+    const col = o ? (/^#[0-9a-f]{6}$/i.test(o.color) ? o.color : s.c) : p ? p.hex : s.c;
+    const name = o ? [o.brand, o.name, o.shade].filter(Boolean).join(' ') : p ? p.brand + ' · ' + pname(p) : t('ls.any', { c: t('cat.' + s.cat) });
+    const line = o ? esc(t('fan.fromShelf')) : p ? `<bdi>${esc(p.line || '')}</bdi>${p.finish ? ' · ' + esc(t('finish.' + p.finish)) : ''}` : esc(t('ls.anyB'));
+    const have = o || (p && owned(p));
+    const link = !o && p && /^https:\/\//.test(p.source_url || '') ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(t('shelf.src'))}</a>` : '';
+    return `<li><span class="ls-sw" style="background:${esc(col)}"></span><span class="ls-step">${esc(t('ls.step', { n: i + 1 }))} · ${esc(t('step.' + s.k))}</span>
+      <span class="ls-name"><bdi>${esc(name)}</bdi></span><span class="ls-line">${line}${link}</span>
+      <span class="ls-tag${have ? ' own' : ''}">${esc(t(have ? 'looks.inShelf' : p ? 'ls.get' : 'ls.yours'))}</span></li>`;
+  }).join('');
+  $('lsStart').textContent = t('ls.start');
+  $('lsStart').onclick = () => { $('lookSheet').close(); selectLook(idx); $('lbStart').click(); };
+  $('lookSheet').showModal();
+  $('lsList').scrollTop = 0;
+}
+$('lsClose').onclick = () => $('lookSheet').close();
+$('lookSheet').addEventListener('click', (e) => { if (e.target === $('lookSheet')) $('lookSheet').close(); });
 function selectLook(i, scroll) {
   if (i === S.sel && !scroll) return;
   S.sel = i;
@@ -306,6 +339,8 @@ $('lookList').addEventListener('click', (e) => {
   const c = e.target.closest('.lb-card'); if (!c) return;
   if (held) { held = false; return; }
   clearTimeout(railT); tapLock = performance.now() + 700;
+  // a tap on the chosen look opens its products; a tap on another look chooses it
+  if (+c.dataset.l === S.sel) { openSheet(S.sel); return; }
   selectLook(+c.dataset.l, true);
 });
 // On phones, the card that settles in the middle of the rail is the chosen one.
@@ -485,8 +520,8 @@ function blushFor(look) {
   const d = describeSkin(hexLab(face.skin));
   let depth = d.depth === 'fair' ? 'light' : d.depth;
   // glam goes one step deeper; smoky and red lip keep the cheeks quiet (neutral)
-  if (look === 'glam') depth = DEPTHS[Math.min(3, DEPTHS.indexOf(depth) + 1)];
-  const ut = look === 'smoky' || look === 'redlip' ? 'neutral' : d.undertone === 'olive' ? 'neutral' : d.undertone;
+  if (look === 'glam' || look === 'bronze') depth = DEPTHS[Math.min(3, DEPTHS.indexOf(depth) + 1)];
+  const ut = ['smoky', 'redlip', 'plum', 'berry', 'graphic'].includes(look) ? 'neutral' : d.undertone === 'olive' ? 'neutral' : d.undertone;
   return BLUSH[depth][ut].map((id) => products.find((p) => p.id === id)).filter(Boolean);
 }
 // Highlighter: two or three steps lighter than her skin, in the same warm/cool family, never "white
