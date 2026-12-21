@@ -222,7 +222,7 @@ function drawLooks(shuffle) {
   $('lbDock').classList.toggle('hidden', need);
   $('lbDetail').classList.toggle('hidden', need);
   if (need) { $('lbBook').textContent = ''; $('lookList').innerHTML = `<a class="btn" href="#home">${esc(t('home.take'))}</a>`; $('lbPager').innerHTML = ''; return; }
-  S.looks = buildLooks(S.occ, S.outfit, face.skin).map((l) => ({ ...l, steps: linerFollowsLip(withShelf(withBlush(l.id, l.steps), shelf)) }));
+  S.looks = buildLooks(S.occ, S.outfit, face.skin).map((l) => ({ ...l, steps: blushByFormat(linerFollowsLip(withShelf(withBlush(l.id, l.steps), shelf))) }));
   S.sel = Math.min(S.sel, S.looks.length - 1);
   $('lbBook').textContent = t('looks.book', { n: S.looks.length });
   const n = String(S.looks.length).padStart(2, '0');
@@ -499,6 +499,23 @@ function highlighterFor() {
 }
 // A shade measured in the dark is not a shade: no skin-based picks until she retakes in good light.
 const toneKnown = () => !!face?.tone && face.tone.light.bright;
+// Liquid and cream blush melt into damp foundation but catch in patches on powder, so they go on
+// before the powder, with their own how-to; powder blush stays after it (makeup artist, 2026-12-21 00:27).
+const blushFormat = (p) => {
+  if (!p) return '';
+  if (p.format) return /liquid/.test(p.format) ? 'liquid' : /cream|stick/.test(p.format) ? 'cream' : 'powder';
+  const n = [p.line, p.name].filter(Boolean).join(' ');
+  return /liquid|fluid|tint/i.test(n) ? 'liquid' : /cream|stick|balm/i.test(n) ? 'cream' : 'powder';
+};
+function blushByFormat(steps) {
+  const bi = steps.findIndex((s) => s.cat === 'blush'), pi = steps.findIndex((s) => s.cat === 'powder');
+  if (bi < 0) return steps;
+  const f = blushFormat(steps[bi].own || steps[bi].rec);
+  if (f !== 'liquid' && f !== 'cream') return steps;
+  const out = steps.filter((_, i) => i !== bi), b = { ...steps[bi], k: f === 'liquid' ? 'blushLiquid' : 'blushCream' };
+  out.splice(pi < 0 || pi > bi ? bi : pi, 0, b);
+  return out;
+}
 function withBlush(look, steps) {
   const p = blushFor(look)[0], h = highlighterFor()[0];
   return steps.map((s) => (s.cat === 'blush' && p ? { ...s, c: p.hex, rec: p } : s.cat === 'highlighter' && h ? { ...s, c: h.hex, rec: h } : s));
