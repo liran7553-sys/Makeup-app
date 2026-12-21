@@ -411,6 +411,13 @@ function strokes(L, g, faceW, s) {
       out.push([L[61], lerp(L[61], L[0], 0.45)], [L[291], lerp(L[291], L[0], 0.45)]);
       break;
     }
+    case 'setting': {
+      // setting spray: an X, then a T (makeup artist + researcher 2026-12-20 20:13/20:27)
+      const tl = L[103], tr = L[332], bl = L[172], br = L[397];
+      out.push([lerp(tl, br, 0.08), lerp(tl, br, 0.92)], [lerp(tr, bl, 0.08), lerp(tr, bl, 0.92)]);
+      out.push([lerp(L[103], L[105], 0.45), lerp(L[332], L[334], 0.45)], [L[9], lerp(L[9], L[152], 0.92)]);
+      break;
+    }
     case 'lipstick': {
       const c = lerp(L[0], L[13], 0.5);
       out.push([c, lerp(c, L[61], 0.85)], [c, lerp(c, L[291], 0.85)]);
@@ -423,7 +430,65 @@ function strokes(L, g, faceW, s) {
 // Live guide: marks the area for the current step on the real face, and animates
 // arrows that show where to start and which way to spread. phase: seconds since the
 // step began (0 and still = no motion).
-export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still = false, eye = null) {
+// Brow map (designer 2026-12-20 16:19): three lines from the wing of the nose to where her brow
+// should start (straight up), peak (through the pupil) and end (through the outer eye corner).
+// Per eye: [nose wing, pupil, outer corner]. Computed on the original points, mirrored like the rest.
+const BROW_MAP = [[129, 468, 33], [358, 473, 263]];
+function hitBrow(A, d, mid) {
+  // where the ray A + t·d first crosses her brow's middle line (extended a little past both ends)
+  const ext = [lerp(mid[0], mid[1], -0.6), ...mid, lerp(mid.at(-1), mid.at(-2), -0.9)];
+  let best = null;
+  for (let j = 0; j < ext.length - 1; j++) {
+    const p = ext[j], q = ext[j + 1], ex = q.x - p.x, ey = q.y - p.y, den = d.x * ey - d.y * ex;
+    if (Math.abs(den) < 1e-9) continue;
+    const t = ((p.x - A.x) * ey - (p.y - A.y) * ex) / den, u = ((p.x - A.x) * d.y - (p.y - A.y) * d.x) / den;
+    if (t > 0 && u >= 0 && u <= 1 && (!best || t < best.t)) best = { t, x: A.x + d.x * t, y: A.y + d.y * t };
+  }
+  return best;
+}
+export function browMap(L, g) {
+  const up0 = { x: L[10].x - L[152].x, y: L[10].y - L[152].y }, n = Math.hypot(up0.x, up0.y), up = { x: up0.x / n, y: up0.y / n };
+  return P.eyes.map((e, i) => {
+    const [a, iris, outer] = BROW_MAP[i].map((j) => L[j]);
+    if (!a || !iris || !outer) return null;
+    const top = g(e.browPoly).slice(0, 5), bot = g(e.brow), mid = top.map((p, j) => lerp(p, bot[j], 0.5)); // tail (0) -> start (4)
+    const dir = (b) => ({ x: b.x - a.x, y: b.y - a.y });
+    const pts = [up, dir(iris), dir(outer)].map((d) => hitBrow(a, d, mid));
+    return pts.every(Boolean) ? { eye: e, a, pts } : null;
+  }).filter(Boolean);
+}
+function drawBrowMap(ctx, L, g, eye, lw, phase, still, labels, k) {
+  const dur = 0.7, fadeAt = 5;
+  const lineA = still ? 0.55 : phase < fadeAt ? 1 : Math.max(0, 1 - (phase - fadeAt) / 0.6);
+  const fs = Math.max(13, lw * k * 8.5) / k;
+  ctx.font = `700 ${fs}px Assistant, Arial, sans-serif`; ctx.textAlign = 'center';
+  for (const m of browMap(L, g).filter((m) => eye == null || m.eye === P.eyes[eye])) {
+    m.pts.forEach((p, i) => {
+      const grow = still ? 1 : Math.max(0, Math.min(1, (phase - i * dur) / dur)), e = 1 - (1 - grow) ** 3;
+      if (lineA > 0 && e > 0) {
+        const tip = lerp(m.a, p, e);
+        ctx.globalAlpha = lineA;
+        for (const [col, w] of [['rgba(15,11,13,.5)', lw * 2.6], ['#FFF4EA', lw * 1.3]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(m.a.x, m.a.y); ctx.lineTo(tip.x, tip.y); ctx.stroke(); }
+        ctx.fillStyle = '#FFF4EA'; ctx.beginPath(); ctx.arc(m.a.x, m.a.y, lw * 1.8, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      // the point pops in when its line arrives, and stays for the whole brow step
+      const pop = still ? 1 : Math.max(0, Math.min(1, (phase - (i + 1) * dur) / 0.35));
+      if (pop <= 0) return;
+      const sc = 0.4 + 0.6 * (1 - (1 - pop) ** 3);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, lw * 4.2 * sc, 0, 7); ctx.fill();
+      ctx.fillStyle = '#7A1F35'; ctx.beginPath(); ctx.arc(p.x, p.y, lw * 2.6 * sc, 0, 7); ctx.fill();
+      const lab = labels?.[i]; if (!lab) return;
+      const ty = i === 0 ? p.y + lw * 4.2 + fs : p.y - lw * 5.2;
+      ctx.globalAlpha = pop; ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(15,11,13,.75)'; ctx.lineWidth = fs * 0.22; ctx.strokeText(lab, p.x, ty);
+      ctx.fillStyle = '#fff'; ctx.fillText(lab, p.x, ty);
+      ctx.globalAlpha = 1;
+    });
+  }
+}
+
+export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still = false, eye = null, opt = {}) {
   if (!lmNorm || !step) return;
   const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height;
   const L = lmNorm.map((p) => ({ x: (mirror ? 1 - p.x : p.x) * sw, y: p.y * sh }));
@@ -448,10 +513,21 @@ export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still
     ctx.strokeStyle = '#F4D9C6'; ctx.lineWidth = lw * 1.4; ctx.stroke();
   }
   ctx.setLineDash([]);
+  if (step.cat === 'setting') {
+    // a soft mist in front of the face
+    const c = L[195], r = faceW * 0.85, gr = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, r);
+    gr.addColorStop(0, `rgba(255,255,255,${0.1 + 0.12 * breathe})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 7); ctx.fill();
+  }
+  if (step.cat === 'brows') drawBrowMap(ctx, L, g, eye, lw, phase, still, opt.browLabels, k);
+  // the brow map plays first; the hand strokes follow it after 5 seconds
+  const ph = step.cat === 'brows' && !still ? phase - 5.6 : phase;
   const st = strokes(L, g, faceW, step), per = st.length / (EYE_CATS.has(step.cat) ? 2 : 1);
   st.filter((_, i) => eye == null || !EYE_CATS.has(step.cat) || Math.floor(i / per) === eye).forEach(([a, b], i) => {
+    if (ph < 0) return;
+    // numbered order for the spray (X, then T)
     // draw from a toward b over the first 40% of a 2.4s cycle, hold, then fade out
-    const cyc = still ? 1 : (((phase - i * 0.3) % 2.4) + 2.4) % 2.4 / 2.4;
+    const cyc = still ? 1 : (((ph - i * 0.3) % 2.4) + 2.4) % 2.4 / 2.4;
     const grow = Math.min(1, cyc / 0.4), e = 1 - (1 - grow) ** 3;
     const alpha = still ? 1 : cyc > 0.85 ? (1 - cyc) / 0.15 : 1;
     if (e <= 0.02) return;
@@ -465,6 +541,16 @@ export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still
     }
     ctx.globalAlpha = 1;
   });
+  if (step.cat === 'setting') {
+    // the order of the spray, numbered on top of the arrows: a little way along each stroke so they never overlap
+    st.forEach(([a, b], i) => {
+      const q = lerp(a, b, [0.16, 0.16, 0.12, 0.42][i] ?? 0.2), r = lw * 8, fs = r * 1.15;
+      ctx.fillStyle = '#7A1F35'; ctx.strokeStyle = '#fff'; ctx.lineWidth = lw * 1.4;
+      ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = `700 ${fs}px Assistant, Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(i + 1), q.x, q.y + fs * 0.06); ctx.textBaseline = 'alphabetic';
+    });
+  }
   ctx.restore();
 }
 
@@ -541,7 +627,7 @@ export function faceCrop(lmNorm, sw, sh, aspect = 0.8) {
 // ---------- focus: zoom the mirror to where the current step goes ----------
 export const EYE_CATS = new Set(['brows', 'eyeshadow', 'eyeliner', 'mascara']);
 // How close the mirror may come, relative to framing the whole face.
-const MAXZ = { brows: 2.3, eyeshadow: 2.3, eyeliner: 2.4, mascara: 2.3, lipstick: 2, lipliner: 2.2, blush: 1.5, highlighter: 1.5, concealer: 1.6, foundation: 1, powder: 1 };
+const MAXZ = { brows: 2.3, eyeshadow: 2.3, eyeliner: 2.4, mascara: 2.3, lipstick: 2, lipliner: 2.2, blush: 1.5, highlighter: 1.5, concealer: 1.6, foundation: 1, powder: 1, setting: 1 };
 export const maxZoom = (step) => (step ? MAXZ[step.cat] ?? 1 : 1);
 // Bounding box (source px) of the step's area; eye steps only the active eye. Padded 35%.
 export function focusBox(lmNorm, step, sw, sh, mirror, eye = 0) {

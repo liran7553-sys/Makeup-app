@@ -7,6 +7,8 @@ const base = (skin) => [
   { k: 'concealerSpot', cat: 'concealer', c: skin, spot: true, min: 2 },
   { k: 'powder', cat: 'powder', c: '#f3e6dc', min: 2 }
 ];
+// Last step of every look: setting spray, X then T, then 30 seconds hands off (agents 2026-12-20 20:13-20:27).
+const SET = { k: 'setting', cat: 'setting', c: '#eef2f5', min: 1 };
 // The eye in professional roles (makeup artist, 2026-12-19): transition -> depth -> lid -> highlight.
 // Light to dark, matte before shimmer. Transition is a soft matte one or two shades deeper than skin.
 const eye = (skin, o, roles, opt = {}) => roles.map((r) => ({
@@ -31,15 +33,15 @@ export const MOTION = {
   foundation: 'tap', concealerEyes: 'tap', concealerSpot: 'dot', powder: 'press', brows: 'browHairs',
   eyeTransition: 'sweep', eyeDepth: 'vShape', eyeLid: 'tap', eyeHighlight: 'dot', eyeliner: 'line',
   eyelinerWing: 'wing', mascara: 'comb', blush: 'up', blushLiquid: 'up', blushCream: 'up', highlighter: 'tap', lipliner: 'inward',
-  lipstick: 'outward', lipstickBold: 'outward'
+  lipstick: 'outward', lipstickBold: 'outward', setting: 'mist'
 };
 // For the lookbook: where the look puts its weight (1-5), how hard it is, total minutes incl. drying.
 export const META = {
-  natural: { skin: 4, eyes: 2, lips: 2, level: 'easy', mins: 20 },
-  soft: { skin: 3, eyes: 3, lips: 3, level: 'easy', mins: 25 },
-  smoky: { skin: 3, eyes: 5, lips: 1, level: 'pro', mins: 38 },
-  redlip: { skin: 3, eyes: 3, lips: 5, level: 'mid', mins: 33 },
-  glam: { skin: 4, eyes: 4, lips: 3, level: 'pro', mins: 38 }
+  natural: { skin: 4, eyes: 2, lips: 2, level: 'easy', mins: 21 },
+  soft: { skin: 3, eyes: 3, lips: 3, level: 'easy', mins: 26 },
+  smoky: { skin: 3, eyes: 5, lips: 1, level: 'pro', mins: 39 },
+  redlip: { skin: 3, eyes: 3, lips: 5, level: 'mid', mins: 34 },
+  glam: { skin: 4, eyes: 4, lips: 3, level: 'pro', mins: 39 }
 };
 const OUTFIT = {
   black: { accent: '#9a6a5a', soft: '#c8957a', deep: '#4a2a2a', red: '#b3122a', nudeLip: '#c46a6a' },
@@ -59,14 +61,15 @@ export const OUTFITS = Object.entries({ black: '#1b1b1b', white: '#ffffff', red:
 
 export function buildLooks(occ, outfit, skin) {
   const o = OUTFIT[outfit] || OUTFIT.black;
-  return BY_OCC[occ].map((id) => ({ id, steps: [...base(skin), ...RECIPES[id](o, skin)] }));
+  return BY_OCC[occ].map((id) => ({ id, steps: [...base(skin), ...RECIPES[id](o, skin), SET] }));
 }
 
 // Swap a step's colour for the closest product the person already owns.
 export function withShelf(steps, shelf) {
   return steps.map((s) => {
-    const own = shelf.filter((p) => p.cat === s.cat && /^#[0-9a-f]{6}$/i.test(p.color || ''));
-    if (!own.length) return { ...s, own: null };
+    const mine = shelf.filter((p) => p.cat === s.cat), own = mine.filter((p) => /^#[0-9a-f]{6}$/i.test(p.color || ''));
+    // her product with no known colour (QA-70): she uses it, the look keeps its own colour
+    if (!own.length) return { ...s, own: mine[0] || null };
     const best = own.sort((a, b) => cdist(a.color, s.c) - cdist(b.color, s.c))[0];
     return { ...s, c: best.color, own: best };
   });
