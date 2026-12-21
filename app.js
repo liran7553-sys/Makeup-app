@@ -13,6 +13,10 @@ const store = {
   del(k) { try { localStorage.removeItem('mk.' + k); } catch {} }
 };
 const prefs = Object.assign({ lang: 'he', text: 1, contrast: false, calm: false, speak: false }, store.get('prefs', {}));
+// QA-82: "reduce motion" on the phone turns on calm mode everywhere (mirror arrows, zoom glide, selfie
+// flash), until she sets the switch in the app herself (calmSet).
+const sysCalm = matchMedia('(prefers-reduced-motion: reduce)');
+if (!prefs.calmSet) prefs.calm = sysCalm.matches;
 let shelf = store.get('shelf', []);
 const S = { occ: 'dinner', outfit: 'black', looks: [], look: null, sel: 0, step: 0, mode: 'guide', light: 'day', cut: 50, eye: 0, focus: true };
 
@@ -964,7 +968,8 @@ function drawPrefs() {
 $('lang').onchange = (e) => { prefs.lang = e.target.value; L = langs[prefs.lang] || langs.he; applyPrefs(); applyLang(); drawTabs(); route(); };
 $('textSize').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) { prefs.text = +b.dataset.t; applyPrefs(); drawPrefs(); } });
 $('optContrast').onchange = (e) => { prefs.contrast = e.target.checked; applyPrefs(); };
-$('optCalm').onchange = (e) => { prefs.calm = e.target.checked; applyPrefs(); base = null; };
+$('optCalm').onchange = (e) => { prefs.calm = e.target.checked; prefs.calmSet = true; applyPrefs(); base = null; };
+sysCalm.addEventListener?.('change', (e) => { if (prefs.calmSet) return; prefs.calm = e.matches; applyPrefs(); base = null; drawPrefs(); });
 $('optSpeak').onchange = (e) => { prefs.speak = e.target.checked; applyPrefs(); };
 $('resetBtn').onclick = () => { store.del('photo'); store.del('shelf'); shelf = []; face = null; S.look = null; S.looks = []; $('resetMsg').textContent = t('set.resetDone'); };
 
