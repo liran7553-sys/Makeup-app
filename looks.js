@@ -65,33 +65,42 @@ const OUTFIT = {
   blue: { accent: '#a0683a', soft: '#c89068', deep: '#5a3518', red: '#b3122a', nudeLip: '#c47a6a' },
   green: { accent: '#7a4a66', soft: '#b48a90', deep: '#4a2440', red: '#9e1830', nudeLip: '#c06a74' },
   nude: { accent: '#b07a5a', soft: '#cfa080', deep: '#5a3a28', red: '#b02030', nudeLip: '#c4786a' },
-  pink: { accent: '#c07a8a', soft: '#d8a0a8', deep: '#6a3448', red: '#c01848', nudeLip: '#d4788c' }
+  pink: { accent: '#c07a8a', soft: '#d8a0a8', deep: '#6a3448', red: '#c01848', nudeLip: '#d4788c' },
+  // researcher 2026-12-21 08:13: four common evening colours that were missing
+  purple: { accent: '#b08a4a', soft: '#c8a070', deep: '#4a3428', red: '#a8203a', nudeLip: '#c47a74' },
+  mustard: { accent: '#7a4a66', soft: '#a88070', deep: '#4a2a3a', red: '#b01830', nudeLip: '#c4786a' },
+  metallic: { accent: '#a88a78', soft: '#c8a08a', deep: '#4a3430', red: '#b3122a', nudeLip: '#c47a70' },
+  burgundy: { accent: '#9a6a4a', soft: '#c8957a', deep: '#4a2e22', red: '#9a1a2a', nudeLip: '#c07a70' }
 };
 // Which looks suit an occasion, best first, and how each look sits with the outfit colour
 // (+2 made for it, +1 good, -2 clashes). The lookbook shows the four best for the pair, so changing
 // either the occasion or the colour changes the samples (Liran 2026-12-21).
 const BY_OCC = {
   dinner: ['natural', 'smoky', 'redlip', 'berry', 'bronze', 'nudeGlow', 'rose', 'graphic'],
-  date: ['soft', 'smoky', 'redlip', 'rose', 'berry', 'plum', 'peach', 'bronze'],
-  event: ['glam', 'soft', 'redlip', 'smoky', 'plum', 'rose', 'graphic', 'bronze'],
+  date: ['soft', 'smoky', 'redlip', 'rose', 'berry', 'plum', 'peach', 'bronze', 'graphic', 'nudeGlow'],
+  event: ['glam', 'soft', 'redlip', 'smoky', 'plum', 'rose', 'graphic', 'bronze', 'nudeGlow'],
   work: ['natural', 'soft', 'nudeGlow', 'peach', 'graphic', 'rose', 'berry'],
-  day: ['natural', 'peach', 'soft', 'bronze', 'nudeGlow', 'rose']
+  day: ['natural', 'peach', 'soft', 'bronze', 'nudeGlow', 'rose', 'graphic', 'berry']
 };
 const BY_OUT = {
   black: { redlip: 2, smoky: 2, graphic: 2, glam: 1, berry: 1, plum: 1 },
   white: { redlip: 2, bronze: 2, peach: 1, glam: 1, nudeGlow: 1, berry: 1 },
-  red: { nudeGlow: 2, smoky: 2, bronze: 1, natural: 1, graphic: 1, redlip: -1, berry: -2, rose: -2, peach: -2 },
+  red: { nudeGlow: 2, smoky: 2, bronze: 2, natural: 1, graphic: 1, redlip: -1, berry: -2, rose: -2, peach: -2 },
   blue: { bronze: 2, peach: 2, smoky: 1, redlip: 1, natural: 1, plum: -1 },
-  green: { plum: 2, berry: 2, rose: 1, bronze: 1, peach: -1, redlip: -1 },
+  green: { plum: 2, berry: 2, bronze: 2, rose: 1, peach: -1, redlip: -1 },
   nude: { berry: 2, redlip: 2, bronze: 1, glam: 1, graphic: 1, nudeGlow: -2, natural: -1 },
-  pink: { rose: 2, soft: 2, berry: 1, peach: 1, redlip: -2, bronze: -1 }
+  pink: { rose: 2, soft: 2, berry: 1, peach: 1, redlip: -2, bronze: -1 },
+  purple: { glam: 2, bronze: 2, rose: 1, natural: 1, plum: -2, berry: -1 },
+  mustard: { plum: 2, bronze: 2, graphic: 2, berry: 1, peach: -2, rose: -1, nudeGlow: -1 },
+  metallic: { graphic: 2, natural: 2, nudeGlow: 1, redlip: 1, glam: -1, rose: -1 },
+  burgundy: { smoky: 2, bronze: 2, graphic: 2, nudeGlow: 1, berry: -1, plum: -1, redlip: -1 }
 };
 export function pickLooks(occ, outfit, n = 4) {
   const list = BY_OCC[occ] || BY_OCC.dinner, fit = BY_OUT[outfit] || {};
   return list.map((id, i) => ({ id, sc: 3 - i * 0.35 + (fit[id] || 0) })).sort((a, b) => b.sc - a.sc).slice(0, n).map((x) => x.id);
 }
 export const OCCASIONS = Object.keys(BY_OCC);
-export const OUTFITS = Object.entries({ black: '#1b1b1b', white: '#ffffff', red: '#c0182c', blue: '#22468a', green: '#2f6b4a', nude: '#d8b89a', pink: '#e58fb0' });
+export const OUTFITS = Object.entries({ black: '#1b1b1b', white: '#ffffff', red: '#c0182c', blue: '#22468a', green: '#2f6b4a', nude: '#d8b89a', pink: '#e58fb0', purple: '#7a4a9a', mustard: '#d0a028', metallic: '#c8b48a', burgundy: '#6a1a2a' });
 
 export function buildLooks(occ, outfit, skin) {
   const o = OUTFIT[outfit] || OUTFIT.black;
