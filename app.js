@@ -215,7 +215,11 @@ function sentence() {
   const sel = (id, label, opts) => `<span class="lb-pick">${id === 'lbOut' ? `<span class="lb-odot" id="lbDot" style="background:${OUTFITS.find(([o]) => o === S.outfit)[1]}"></span>` : ''}<label class="sr" for="${id}">${esc(t(label))}</label><select id="${id}">${opts}</select></span>`;
   const occ = sel('lbOcc', 'looks.occasion', OCCASIONS.map((o) => `<option value="${o}"${o === S.occ ? ' selected' : ''}>${esc(t('occTo.' + o))}</option>`).join(''));
   const out = sel('lbOut', 'looks.outfit', OUTFITS.map(([o]) => `<option value="${o}"${o === S.outfit ? ' selected' : ''}>${esc(t('col.' + o))}</option>`).join(''));
-  return t('looks.sentence', { occ: '{occ}', outfit: '{outfit}' }).split(/(\{occ\}|\{outfit\})/).map((part) => (part === '{occ}' ? occ : part === '{outfit}' ? out : esc(part))).join('');
+  // a picker and the punctuation right after it stay on one line ("לבן ▾." never leaves the dot alone)
+  return t('looks.sentence', { occ: '{occ}', outfit: '{outfit}' }).split(/(\{occ\}|\{outfit\})/).map((part, i, all) => {
+    if (part === '{occ}' || part === '{outfit}') { const p = (all[i + 1] || '').match(/^[.,!?]*/)[0]; return `<span class="lb-nw">${part === '{occ}' ? occ : out}${esc(p)}</span>`; }
+    return esc(i && /^\{/.test(all[i - 1]) ? part.replace(/^[.,!?]*/, '') : part);
+  }).join('');
 }
 function drawLooks(shuffle) {
   const need = !face;
@@ -275,25 +279,29 @@ function drawLookDetail() {
 // Tap the chosen look: every product that exact look uses, step by step (Liran 2026-12-21).
 // Hers first; otherwise the real product the look was built from, or the closest real shade.
 function sheetItems(l) {
-  return l.steps.map((s, i) => {
-    if (s.own) return { s, i, own: s.own };
-    const p = s.pick || s.rec || (s.cat === 'setting' ? shadesFor(s)[0] : products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0]);
-    return { s, i, p };
+  const out = [];
+  l.steps.forEach((s, i) => {
+    const it = s.own ? { s, i, own: s.own } : { s, i, p: s.pick || s.rec || (s.cat === 'setting' ? shadesFor(s)[0] : products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0]) };
+    // the same product in two steps in a row (both concealer jobs) is one row: "steps 2 and 3"
+    const prev = out.at(-1), key = (x) => x.own || x.p?.id;
+    if (prev && key(it) && key(prev) === key(it) && prev.s.cat === s.cat) { prev.also = i; return; }
+    out.push(it);
   });
+  return out;
 }
 function openSheet(idx) {
   const l = S.looks[idx]; if (!l || !face) return;
   const items = sheetItems(l), mine = items.filter((x) => x.own || (x.p && owned(x.p))).length;
   $('lsTitle').textContent = t('look.' + l.id);
-  $('lsMeta').textContent = t('ls.meta', { n: items.length, k: mine, m: META[l.id].mins });
+  $('lsMeta').textContent = t(mine ? 'ls.meta' : 'ls.meta0', { n: l.steps.length, k: mine, m: META[l.id].mins });
   paint($('lsFace'), l.steps, l.steps.length, face, 180);
-  $('lsList').innerHTML = items.map(({ s, i, own: o, p }) => {
+  $('lsList').innerHTML = items.map(({ s, i, own: o, p, also }) => {
     const col = o ? (/^#[0-9a-f]{6}$/i.test(o.color) ? o.color : s.c) : p ? p.hex : s.c;
     const name = o ? [o.brand, o.name, o.shade].filter(Boolean).join(' ') : p ? p.brand + ' · ' + pname(p) : t('ls.any', { c: t('cat.' + s.cat) });
     const line = o ? esc(t('fan.fromShelf')) : p ? `<bdi>${esc(p.line || '')}</bdi>${p.finish ? ' · ' + esc(t('finish.' + p.finish)) : ''}` : esc(t('ls.anyB'));
     const have = o || (p && owned(p));
     const link = !o && p && /^https:\/\//.test(p.source_url || '') ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(t('shelf.src'))}</a>` : '';
-    return `<li><span class="ls-sw" style="background:${esc(col)}"></span><span class="ls-step">${esc(t('ls.step', { n: i + 1 }))} · ${esc(t('step.' + s.k))}</span>
+    return `<li><span class="ls-sw" style="background:${esc(col)}"></span><span class="ls-step">${esc(also != null ? t('ls.steps2', { a: i + 1, b: also + 1 }) + ' · ' + t('cat.' + s.cat) : t('ls.step', { n: i + 1 }) + ' · ' + t('step.' + s.k))}</span>
       <span class="ls-name"><bdi>${esc(name)}</bdi></span><span class="ls-line">${line}${link}</span>
       <span class="ls-tag${have ? ' own' : ''}">${esc(t(have ? 'looks.inShelf' : p ? 'ls.get' : 'ls.yours'))}</span></li>`;
   }).join('');
