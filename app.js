@@ -966,7 +966,12 @@ function drawPrefs() {
   $('optSpeak').closest('label').classList.toggle('hidden', !canSpeak);
 }
 $('lang').onchange = (e) => { prefs.lang = e.target.value; L = langs[prefs.lang] || langs.he; applyPrefs(); applyLang(); drawTabs(); route(); };
-$('textSize').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) { prefs.text = +b.dataset.t; applyPrefs(); drawPrefs(); } });
+// QA-79: only the pressed state changes, so focus stays on the button she pressed
+$('textSize').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  prefs.text = +b.dataset.t; applyPrefs();
+  $('textSize').querySelectorAll('[data-t]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+});
 $('optContrast').onchange = (e) => { prefs.contrast = e.target.checked; applyPrefs(); };
 $('optCalm').onchange = (e) => { prefs.calm = e.target.checked; prefs.calmSet = true; applyPrefs(); base = null; };
 sysCalm.addEventListener?.('change', (e) => { if (prefs.calmSet) return; prefs.calm = e.matches; applyPrefs(); base = null; drawPrefs(); });
