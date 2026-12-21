@@ -417,7 +417,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep",
+    "discontinued": "retiring"
   },
   {
     "id": "fenty-pro-filtr-soft-matte-120",
@@ -437,7 +438,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep",
+    "discontinued": "retiring"
   },
   {
     "id": "fenty-pro-filtr-soft-matte-240",
@@ -457,7 +459,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep",
+    "discontinued": "retiring"
   },
   {
     "id": "fenty-pro-filtr-soft-matte-290",
@@ -476,7 +479,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep",
+    "discontinued": "retiring"
   },
   {
     "id": "fenty-pro-filtr-soft-matte-330",
@@ -496,7 +500,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep",
+    "discontinued": "retiring"
   },
   {
     "id": "fenty-pro-filtr-soft-matte-360",
@@ -506,7 +511,7 @@
     "shade": "360",
     "hex": "#A8774E",
     "finish": "matte",
-    "undertone": "olive",
+    "undertone": "neutral",
     "skin_depth": [
       "tan"
     ],
@@ -515,7 +520,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep",
+    "discontinued": "retiring"
   },
   {
     "id": "fenty-pro-filtr-soft-matte-420",
@@ -525,7 +531,7 @@
     "shade": "420",
     "hex": "#8A5A3A",
     "finish": "matte",
-    "undertone": "neutral",
+    "undertone": "warm",
     "skin_depth": [
       "tan",
       "deep"
@@ -535,7 +541,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep",
+    "discontinued": "retiring"
   },
   {
     "id": "fenty-pro-filtr-soft-matte-490",
@@ -545,7 +552,7 @@
     "shade": "490",
     "hex": "#4E2E22",
     "finish": "matte",
-    "undertone": "cool",
+    "undertone": "neutral",
     "skin_depth": [
       "deep"
     ],
@@ -554,7 +561,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep"
+    "note": "undertone per Fenty shade finder (https://www.sephora.com/contentimages/pdf/Fenty_ProFiltrFoundationShadeFinder.pdf); depth by Fenty numbering 100s light .. 400s deep",
+    "discontinued": "retiring"
   },
   {
     "id": "estee-lauder-double-wear-1n1",
@@ -1296,7 +1304,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Peachy pink with golden shimmer\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Peachy pink with golden shimmer\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "nars-powder-blush-orgasm-edge",
@@ -1319,7 +1328,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Matte peachy pink\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Matte peachy pink\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "nars-powder-blush-orgasm-x",
@@ -1341,7 +1351,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Shimmering deep coral with gold pearl\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Shimmering deep coral with gold pearl\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "nars-powder-blush-orgasm-rush",
@@ -1362,7 +1373,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Deep rose bronze with shimmer\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Deep rose bronze with shimmer\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "nars-powder-blush-deep-throat",
@@ -1383,7 +1395,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Soft pink with golden sheen\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Soft pink with golden sheen\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "nars-powder-blush-dolce-vita",
@@ -1404,7 +1417,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Matte dusty rose\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Matte dusty rose\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "nars-powder-blush-torrid",
@@ -1425,7 +1439,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Warm coral with golden shimmer\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Warm coral with golden shimmer\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "nars-powder-blush-gina",
@@ -1446,7 +1461,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Matte tangerine\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Matte tangerine\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "nars-powder-blush-thrill",
@@ -1466,7 +1482,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Matte cool light pink\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Matte cool light pink\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "nars-powder-blush-dominant",
@@ -1487,7 +1504,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Matte poppy pink\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Matte poppy pink\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "nars-powder-blush-teased",
@@ -1507,7 +1525,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Matte fuchsia\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Matte fuchsia\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "nars-powder-blush-exhibit-a",
@@ -1527,7 +1546,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Matte red\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Matte red\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "nars-powder-blush-mad-love",
@@ -1548,7 +1568,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Mauve pink with gold shimmer\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Mauve pink with gold shimmer\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "nars-powder-blush-never-enough",
@@ -1569,7 +1590,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Matte peachy rose\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Matte peachy rose\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "nars-powder-blush-hot-one",
@@ -1588,7 +1610,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (NARS UK): \"Matte burgundy\". Undertone/depth: artist judgement from description."
+    "note": "Official shade description (NARS UK): \"Matte burgundy\". Undertone/depth: artist judgement from description.",
+    "format": "powder"
   },
   {
     "id": "rare-beauty-soft-pinch-liquid-blush-joy",
@@ -1610,7 +1633,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (rarebeauty.com): \"Muted peach, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement."
+    "note": "Official shade description (rarebeauty.com): \"Muted peach, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement.",
+    "format": "liquid"
   },
   {
     "id": "rare-beauty-soft-pinch-liquid-blush-happy",
@@ -1631,7 +1655,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (rarebeauty.com): \"Cool pink, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement."
+    "note": "Official shade description (rarebeauty.com): \"Cool pink, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement.",
+    "format": "liquid"
   },
   {
     "id": "rare-beauty-soft-pinch-liquid-blush-grateful",
@@ -1652,7 +1677,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (rarebeauty.com): \"True red, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement."
+    "note": "Official shade description (rarebeauty.com): \"True red, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement.",
+    "format": "liquid"
   },
   {
     "id": "rare-beauty-soft-pinch-liquid-blush-hope",
@@ -1673,7 +1699,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (rarebeauty.com): \"Nude mauve, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement."
+    "note": "Official shade description (rarebeauty.com): \"Nude mauve, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement.",
+    "format": "liquid"
   },
   {
     "id": "rare-beauty-soft-pinch-liquid-blush-encourage",
@@ -1694,7 +1721,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (rarebeauty.com): \"Soft neutral pink, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement."
+    "note": "Official shade description (rarebeauty.com): \"Soft neutral pink, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement.",
+    "format": "liquid"
   },
   {
     "id": "rare-beauty-soft-pinch-liquid-blush-virtue",
@@ -1715,7 +1743,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (rarebeauty.com): \"Beige-toned peach, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement."
+    "note": "Official shade description (rarebeauty.com): \"Beige-toned peach, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement.",
+    "format": "liquid"
   },
   {
     "id": "rare-beauty-soft-pinch-liquid-blush-truth",
@@ -1735,7 +1764,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (rarebeauty.com): \"Mauve maroon, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement."
+    "note": "Official shade description (rarebeauty.com): \"Mauve maroon, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement.",
+    "format": "liquid"
   },
   {
     "id": "rare-beauty-soft-pinch-liquid-blush-charm",
@@ -1756,7 +1786,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (rarebeauty.com): \"Coral pink, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement."
+    "note": "Official shade description (rarebeauty.com): \"Coral pink, dewy\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement.",
+    "format": "liquid"
   },
   {
     "id": "rare-beauty-soft-pinch-liquid-blush-faith",
@@ -1776,7 +1807,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (rarebeauty.com): \"Deep berry, matte\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement."
+    "note": "Official shade description (rarebeauty.com): \"Deep berry, matte\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement.",
+    "format": "liquid"
   },
   {
     "id": "rare-beauty-soft-pinch-liquid-blush-intrigue",
@@ -1798,7 +1830,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (rarebeauty.com): \"Watermelon, matte\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement."
+    "note": "Official shade description (rarebeauty.com): \"Watermelon, matte\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement.",
+    "format": "liquid"
   },
   {
     "id": "rare-beauty-soft-pinch-liquid-blush-enamored",
@@ -1819,7 +1852,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (rarebeauty.com): \"Mid-tone magenta, matte\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement."
+    "note": "Official shade description (rarebeauty.com): \"Mid-tone magenta, matte\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement.",
+    "format": "liquid"
   },
   {
     "id": "rare-beauty-soft-pinch-liquid-blush-daydream",
@@ -1840,7 +1874,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (rarebeauty.com): \"Muted cool mauve, matte\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement."
+    "note": "Official shade description (rarebeauty.com): \"Muted cool mauve, matte\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement.",
+    "format": "liquid"
   },
   {
     "id": "rare-beauty-soft-pinch-liquid-blush-forever",
@@ -1861,7 +1896,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (rarebeauty.com): \"Warm nude, matte\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement."
+    "note": "Official shade description (rarebeauty.com): \"Warm nude, matte\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement.",
+    "format": "liquid"
   },
   {
     "id": "rare-beauty-soft-pinch-liquid-blush-charisma",
@@ -1882,7 +1918,8 @@
     "hex_source": "swatch-estimate",
     "available_israel": null,
     "added": "2026-12-19",
-    "note": "Official shade description (rarebeauty.com): \"Warm berry, matte\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement."
+    "note": "Official shade description (rarebeauty.com): \"Warm berry, matte\". Very pigmented: one dot per cheek. Undertone/depth: artist judgement.",
+    "format": "liquid"
   },
   {
     "id": "mac-small-eye-shadow-brule",
@@ -6391,5 +6428,1155 @@
     "waterproof": false,
     "note": "Official: up to 36h, transfer/sweat/smudge-resistant, aerosol micro-mist dries instantly, oil-free, natural healthy glow.",
     "wear_hours": 36
+  },
+  {
+    "id": "laura-mercier-translucent-loose-translucent",
+    "brand": "Laura Mercier",
+    "line": "Translucent Loose Setting Powder",
+    "category": "setting",
+    "shade": "Translucent",
+    "hex": "#F1E3D3",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium"
+    ],
+    "source_url": "https://www.sephora.com/product/translucent-loose-setting-powder-P109908",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "translucent",
+    "note": "Sephora: \"very fair to medium\". Leaves no color; can look white/flashback on tan-deep skin."
+  },
+  {
+    "id": "laura-mercier-translucent-loose-medium-deep",
+    "brand": "Laura Mercier",
+    "line": "Translucent Loose Setting Powder",
+    "category": "setting",
+    "shade": "Medium Deep",
+    "hex": "#C9A07A",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "source_url": "https://www.harrods.com/en-gb/p/laura-mercier-translucent-loose-setting-powder-000000000005532259",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "translucent",
+    "note": "Deeper translucent so no ashy cast on tan/deep skin."
+  },
+  {
+    "id": "laura-mercier-translucent-loose-honey",
+    "brand": "Laura Mercier",
+    "line": "Translucent Loose Setting Powder",
+    "category": "setting",
+    "shade": "Honey",
+    "hex": "#D8AE76",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium",
+      "tan"
+    ],
+    "source_url": "https://www.harrods.com/en-co/p/laura-mercier-translucent-loose-setting-powder-000000000006679565",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "tint",
+    "note": "Golden tint; warms and brightens medium-tan skin."
+  },
+  {
+    "id": "huda-easy-bake-sugar-cookie",
+    "brand": "Huda Beauty",
+    "line": "Easy Bake Loose Baking & Setting Powder",
+    "category": "setting",
+    "shade": "Sugar Cookie",
+    "hex": "#F4EEE6",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light"
+    ],
+    "source_url": "https://www.beautybay.com/p/huda-beauty/easy-bake-loose-baking-and-setting-powder",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "translucent",
+    "note": "Near-white translucent for fair skin."
+  },
+  {
+    "id": "huda-easy-bake-cupcake",
+    "brand": "Huda Beauty",
+    "line": "Easy Bake Loose Baking & Setting Powder",
+    "category": "setting",
+    "shade": "Cupcake",
+    "hex": "#F2DCD6",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "fair",
+      "light"
+    ],
+    "source_url": "https://www.beautybay.com/p/huda-beauty/easy-bake-loose-baking-and-setting-powder",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "brighten",
+    "note": "Soft pink; brightens under-eye on fair skin."
+  },
+  {
+    "id": "huda-easy-bake-pound-cake",
+    "brand": "Huda Beauty",
+    "line": "Easy Bake Loose Baking & Setting Powder",
+    "category": "setting",
+    "shade": "Pound Cake",
+    "hex": "#EEDCC4",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium"
+    ],
+    "source_url": "https://hudabeauty.com/-/easy-bake-loose-powder-pound-cake-HB00141.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "translucent",
+    "note": "Neutral light translucent, fair-medium."
+  },
+  {
+    "id": "huda-easy-bake-banana-bread",
+    "brand": "Huda Beauty",
+    "line": "Easy Bake Loose Baking & Setting Powder",
+    "category": "setting",
+    "shade": "Banana Bread",
+    "hex": "#EED8A6",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "light",
+      "medium",
+      "tan"
+    ],
+    "source_url": "https://cultbeauty.co.uk/p/huda-beauty-easy-bake-loose-powder-20g-various-shades/13318124",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "color-correct",
+    "note": "Yellow; neutralises redness/purple under-eye. Classic baking shade."
+  },
+  {
+    "id": "huda-easy-bake-blondie",
+    "brand": "Huda Beauty",
+    "line": "Easy Bake Loose Baking & Setting Powder",
+    "category": "setting",
+    "shade": "Blondie",
+    "hex": "#E9CFA2",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "light",
+      "medium"
+    ],
+    "source_url": "https://www.beautybay.com/p/huda-beauty/easy-bake-loose-baking-and-setting-powder/blondie",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "brighten",
+    "note": "Soft golden-beige."
+  },
+  {
+    "id": "huda-easy-bake-cinnamon-bun",
+    "brand": "Huda Beauty",
+    "line": "Easy Bake Loose Baking & Setting Powder",
+    "category": "setting",
+    "shade": "Cinnamon Bun",
+    "hex": "#D9A983",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium",
+      "tan"
+    ],
+    "source_url": "https://www.beautybay.com/p/huda-beauty/easy-bake-loose-baking-and-setting-powder",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "color-correct",
+    "note": "Peach; cancels blue-grey darkness on medium-tan skin."
+  },
+  {
+    "id": "huda-easy-bake-kunafa",
+    "brand": "Huda Beauty",
+    "line": "Easy Bake Loose Baking & Setting Powder",
+    "category": "setting",
+    "shade": "Kunafa",
+    "hex": "#C98F55",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "source_url": "https://www.beautybay.com/p/huda-beauty/easy-bake-loose-baking-and-setting-powder",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "tint",
+    "note": "Golden-orange for tan-deep."
+  },
+  {
+    "id": "huda-easy-bake-coffee-cake",
+    "brand": "Huda Beauty",
+    "line": "Easy Bake Loose Baking & Setting Powder",
+    "category": "setting",
+    "shade": "Coffee Cake",
+    "hex": "#9A6A47",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "deep"
+    ],
+    "source_url": "https://www.beautybay.com/p/huda-beauty/easy-bake-loose-baking-and-setting-powder",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "tint",
+    "note": "Deep warm brown; no ashiness on deep skin."
+  },
+  {
+    "id": "huda-easy-bake-cherry-blossom-cake",
+    "brand": "Huda Beauty",
+    "line": "Easy Bake Loose Baking & Setting Powder",
+    "category": "setting",
+    "shade": "Cherry Blossom Cake",
+    "hex": "#F0D3D6",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium"
+    ],
+    "source_url": "https://hudabeauty.com/dt/en_DE/just-dropped/easy-bake-loose-powder-cherry-blossom-HB00570.html",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "brighten",
+    "note": "Pink, limited/re-released shade."
+  },
+  {
+    "id": "fenty-instant-retouch-lavender",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Instant Retouch Setting Powder",
+    "category": "setting",
+    "shade": "Lavender",
+    "hex": "#E6DDEA",
+    "finish": "matte",
+    "undertone": "cool",
+    "skin_depth": [
+      "fair",
+      "light"
+    ],
+    "source_url": "https://community.sephora.com/t5/c-sephora/Fenty+Beauty+by+Rihanna+Pro+Filt%252527r+Instant+Retouch+Setting+Powder+Lavender/pd-p/P88779810_2173599",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "pressed",
+    "role": "color-correct",
+    "note": "Lilac; cancels sallowness on very fair skin."
+  },
+  {
+    "id": "fenty-instant-retouch-butter",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Instant Retouch Setting Powder",
+    "category": "setting",
+    "shade": "Butter",
+    "hex": "#EFDDB8",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "light",
+      "medium"
+    ],
+    "source_url": "https://www.walmart.com/ip/832497186",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "pressed",
+    "role": "translucent",
+    "note": "Walmart listing: light-medium to medium, warm."
+  },
+  {
+    "id": "fenty-instant-retouch-banana",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Instant Retouch Setting Powder",
+    "category": "setting",
+    "shade": "Banana",
+    "hex": "#ECD18F",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "light",
+      "medium",
+      "tan"
+    ],
+    "source_url": "https://fentybeauty.co.uk/products/pro-filtr-instant-retouch-setting-powder-banana",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "pressed",
+    "role": "color-correct",
+    "note": "Walmart: light-medium to medium-deep warm. Yellow brightening."
+  },
+  {
+    "id": "fenty-instant-retouch-cashew",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Instant Retouch Setting Powder",
+    "category": "setting",
+    "shade": "Cashew",
+    "hex": "#D7AE85",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium",
+      "tan"
+    ],
+    "source_url": "https://www.harveynichols.com/fenty-beauty/pro-filtr-instant-retouch-setting-powder---cashew-727812-133255",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "pressed",
+    "role": "tint",
+    "note": "Medium peach-beige."
+  },
+  {
+    "id": "fenty-instant-retouch-honey",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Instant Retouch Setting Powder",
+    "category": "setting",
+    "shade": "Honey",
+    "hex": "#C8955C",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium",
+      "tan"
+    ],
+    "source_url": "https://www.kohls.com/product/prd-5077337/pro-filtr-instant-retouch-setting-powder.jsp",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "pressed",
+    "role": "tint",
+    "note": "Golden."
+  },
+  {
+    "id": "fenty-instant-retouch-hazelnut",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Instant Retouch Setting Powder",
+    "category": "setting",
+    "shade": "Hazelnut",
+    "hex": "#AD7A52",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "source_url": "https://wikorn-cuptasanti.squarespace.com/blogs/2019/2/11/fenty-beauty-pro-filtr-instant-retouch-setting-powder-swatches",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "pressed",
+    "role": "tint",
+    "note": "Medium-dark per swatch review."
+  },
+  {
+    "id": "fenty-instant-retouch-nutmeg",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Instant Retouch Setting Powder",
+    "category": "setting",
+    "shade": "Nutmeg",
+    "hex": "#8C5A3A",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "deep"
+    ],
+    "source_url": "https://www.kohls.com/product/prd-5077337/pro-filtr-instant-retouch-setting-powder.jsp",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "pressed",
+    "role": "tint",
+    "note": "Deep."
+  },
+  {
+    "id": "fenty-instant-retouch-coffee",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Instant Retouch Setting Powder",
+    "category": "setting",
+    "shade": "Coffee",
+    "hex": "#5E3B27",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "deep"
+    ],
+    "source_url": "https://wikorn-cuptasanti.squarespace.com/blogs/2019/2/11/fenty-beauty-pro-filtr-instant-retouch-setting-powder-swatches",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "pressed",
+    "role": "tint",
+    "note": "Very deep."
+  },
+  {
+    "id": "charlotte-tilbury-airbrush-flawless-finish-1-fair",
+    "brand": "Charlotte Tilbury",
+    "line": "Airbrush Flawless Finish Setting Powder",
+    "category": "setting",
+    "shade": "1 Fair",
+    "hex": "#EAD2BD",
+    "finish": "natural",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light"
+    ],
+    "source_url": "https://www.charlottetilbury.com/us/product/airbrush-flawless-finish-1-fair",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "pressed",
+    "role": "tint",
+    "note": "Micro-fine pressed powder; soft-focus."
+  },
+  {
+    "id": "charlotte-tilbury-airbrush-flawless-finish-2-medium",
+    "brand": "Charlotte Tilbury",
+    "line": "Airbrush Flawless Finish Setting Powder",
+    "category": "setting",
+    "shade": "2 Medium",
+    "hex": "#D8B391",
+    "finish": "natural",
+    "undertone": "neutral",
+    "skin_depth": [
+      "light",
+      "medium"
+    ],
+    "source_url": "https://ulta.com/p/airbrush-flawless-finish-setting-powder-pimprod2043374",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "pressed",
+    "role": "tint",
+    "note": ""
+  },
+  {
+    "id": "charlotte-tilbury-airbrush-flawless-finish-3-tan",
+    "brand": "Charlotte Tilbury",
+    "line": "Airbrush Flawless Finish Setting Powder",
+    "category": "setting",
+    "shade": "3 Tan",
+    "hex": "#B98A62",
+    "finish": "natural",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium",
+      "tan"
+    ],
+    "source_url": "https://ulta.com/p/airbrush-flawless-finish-setting-powder-pimprod2043374",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "pressed",
+    "role": "tint",
+    "note": "Ulta: \"for tan skin tones\"."
+  },
+  {
+    "id": "charlotte-tilbury-airbrush-flawless-finish-4-deep",
+    "brand": "Charlotte Tilbury",
+    "line": "Airbrush Flawless Finish Setting Powder",
+    "category": "setting",
+    "shade": "4 Deep",
+    "hex": "#8C5E3F",
+    "finish": "natural",
+    "undertone": "warm",
+    "skin_depth": [
+      "deep"
+    ],
+    "source_url": "https://www.charlottetilbury.com/us/product/airbrush-flawless-finish-4-deep",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-20",
+    "format": "pressed",
+    "role": "tint",
+    "note": ""
+  },
+  {
+    "id": "maybelline-fit-me-loose-01-translucent",
+    "brand": "Maybelline",
+    "line": "Fit Me Loose Finishing Powder",
+    "category": "setting",
+    "shade": "01 Translucent",
+    "hex": "#F0E4D6",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light",
+      "medium"
+    ],
+    "source_url": "https://www.ulta.com/p/fit-me-loose-finishing-powder-xlsImpprod16211173",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "translucent",
+    "note": "Budget option sold in Israeli pharmacies."
+  },
+  {
+    "id": "maybelline-fit-me-loose-03-banana",
+    "brand": "Maybelline",
+    "line": "Fit Me Loose Finishing Powder",
+    "category": "setting",
+    "shade": "03 Banana",
+    "hex": "#EBD196",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "light",
+      "medium",
+      "tan"
+    ],
+    "source_url": "https://www.ulta.com/p/fit-me-loose-finishing-powder-xlsImpprod16211173",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "color-correct",
+    "note": ""
+  },
+  {
+    "id": "maybelline-fit-me-loose-15-light",
+    "brand": "Maybelline",
+    "line": "Fit Me Loose Finishing Powder",
+    "category": "setting",
+    "shade": "15 Light",
+    "hex": "#E6C9A8",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "fair",
+      "light"
+    ],
+    "source_url": "https://www.ulta.com/p/fit-me-loose-finishing-powder-xlsImpprod16211173",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "tint",
+    "note": "Reviewer: can read darker than expected on fair skin."
+  },
+  {
+    "id": "maybelline-fit-me-loose-25-medium",
+    "brand": "Maybelline",
+    "line": "Fit Me Loose Finishing Powder",
+    "category": "setting",
+    "shade": "25 Medium",
+    "hex": "#CFA47C",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium"
+    ],
+    "source_url": "https://www.ulta.com/p/fit-me-loose-finishing-powder-xlsImpprod16211173",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "tint",
+    "note": ""
+  },
+  {
+    "id": "maybelline-fit-me-loose-30-medium-deep",
+    "brand": "Maybelline",
+    "line": "Fit Me Loose Finishing Powder",
+    "category": "setting",
+    "shade": "30 Medium Deep",
+    "hex": "#B8885F",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium",
+      "tan"
+    ],
+    "source_url": "https://target.com/p/maybelline-fit-me-loose-powder-30-medium-deep-0-7oz/-/A-52117588",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "tint",
+    "note": ""
+  },
+  {
+    "id": "maybelline-fit-me-loose-40-dark",
+    "brand": "Maybelline",
+    "line": "Fit Me Loose Finishing Powder",
+    "category": "setting",
+    "shade": "40 Dark",
+    "hex": "#7F5236",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "deep"
+    ],
+    "source_url": "https://www.ulta.com/p/fit-me-loose-finishing-powder-xlsImpprod16211173",
+    "hex_source": "swatch-estimate",
+    "available_israel": true,
+    "added": "2026-12-20",
+    "format": "loose",
+    "role": "tint",
+    "note": "Reviewer with dark skin: good match."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-376n",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "376N",
+    "hex": "#B0835C",
+    "finish": "matte",
+    "undertone": "olive",
+    "skin_depth": [
+      "medium",
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-376n",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for medium skin tones with neutral olive undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-386w",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "386W",
+    "hex": "#B57B54",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "medium",
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-386w",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for medium skin tones with warm undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-396n",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "396N",
+    "hex": "#A57B56",
+    "finish": "matte",
+    "undertone": "olive",
+    "skin_depth": [
+      "medium",
+      "tan"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-396n",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for medium skin tones with neutral olive undertone\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-406n",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "406N",
+    "hex": "#A37352",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-406n",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for medium-deep skin tones with neutral undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-416w",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "416W",
+    "hex": "#A2734A",
+    "finish": "matte",
+    "undertone": "olive",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-416w",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for medium-deep skin tones with warm olive\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-426w",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "426W",
+    "hex": "#9F6B47",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-426w",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for medium-deep skin tones with warm undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-436n",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "436N",
+    "hex": "#936649",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-436n",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for medium-deep skin tones with neutral warm\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-446n",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "446N",
+    "hex": "#8D6246",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-446n",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for medium-deep skin tones with neutral undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-456w",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "456W",
+    "hex": "#8F613A",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-456w",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for medium-deep skin tones with warm golden\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-466w",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "466W",
+    "hex": "#8A5A3B",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-466w",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for medium-deep skin tones with warm undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-476n",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "476N",
+    "hex": "#7D563D",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-476n",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for medium-deep skin tones with neutral undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-486w",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "486W",
+    "hex": "#82522F",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-486w",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for medium-deep skin tones with warm bronze\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-496w",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "496W",
+    "hex": "#7A502D",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "tan",
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-496w",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for medium-deep skin tones with warm golden undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-506w",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "506W",
+    "hex": "#75492E",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-506w",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for deep skin tones with warm undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-516w",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "516W",
+    "hex": "#724526",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-516w",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for deep skin tones with warm bronze undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-526n",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "526N",
+    "hex": "#63412D",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-526n",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for deep skin tones with neutral undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-536w",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "536W",
+    "hex": "#653F21",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-536w",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for deep skin tones with warm golden undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-546n",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "546N",
+    "hex": "#583927",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-546n",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for deep skin tones with neutral undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-556n",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "556N",
+    "hex": "#533720",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-556n",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for rich deep skin tones with neutral golden undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-566n",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "566N",
+    "hex": "#4D3020",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-566n",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for rich deep skin tones with neutral undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-576w",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "576W",
+    "hex": "#502C18",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-576w",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for rich deep skin tones with warm undertone\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-586w",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "586W",
+    "hex": "#4D2810",
+    "finish": "matte",
+    "undertone": "warm",
+    "skin_depth": [
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-586w",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for rich deep skin tones with warm bronze undertones\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
+  },
+  {
+    "id": "fenty-pro-filtr-fluid-flex-596n",
+    "brand": "Fenty Beauty",
+    "line": "Pro Filt'r Fluid Flex Natural Matte Longwear Foundation",
+    "category": "foundation",
+    "shade": "596N",
+    "hex": "#3D2417",
+    "finish": "matte",
+    "undertone": "neutral",
+    "skin_depth": [
+      "deep"
+    ],
+    "barcode": "",
+    "source_url": "https://fentybeauty.com/products/pro-filtr-fluid-flex-natural-matte-longwear-foundation-596n",
+    "hex_source": "swatch-estimate",
+    "available_israel": null,
+    "added": "2026-12-21",
+    "coverage": "medium",
+    "waterproof": true,
+    "wear_hours": 12,
+    "note": "Official shade description (fentybeauty.com): \"for rich deep skin tones with neutral undertone\". Depth label also on sephora.co.uk ('Medium Deep'/'Deep'). Natural matte, medium buildable, waterproof, transfer-resistant, 30 mL. Replaces the retiring Pro Filt'r Soft Matte as Fenty's matte foundation (Fenty calls Soft Matte 'retiring'). Fenty sells in Israel; this new line not verified there."
   }
 ]

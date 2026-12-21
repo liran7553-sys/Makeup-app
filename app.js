@@ -1,6 +1,6 @@
 import { render, drawGuide, measureSkin, faceCrop, focusBox, maxZoom, EYE_CATS } from './makeup.js';
 import { hexLab, labHex, dE, describeSkin } from './color.js';
-import { buildLooks, withShelf, OCCASIONS, OUTFITS, META, MOTION } from './looks.js';
+import { buildLooks, withShelf, mix, OCCASIONS, OUTFITS, META, MOTION } from './looks.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -481,7 +481,9 @@ let products = [];
 const PCAT = { brow: 'brows', setting: 'powder', 'lip-liner': 'lipliner', 'lip-gloss': 'lipstick' };
 fetch('data/products.json').then((r) => r.json()).then((list) => {
   // setting sprays are their own step; setting powders belong to the powder step
-  products = list.filter((p) => /^#[0-9a-f]{6}$/i.test(p.hex)).map((p) => ({ ...p, cat: p.category === 'setting' && p.format === 'spray' ? 'setting' : PCAT[p.category] || p.category }));
+  // a product leaving the market is never recommended to buy (makeup artist, 2026-12-21 08:27);
+  // if she owns it, her shelf item still wins through withShelf.
+  products = list.filter((p) => /^#[0-9a-f]{6}$/i.test(p.hex) && !p.discontinued).map((p) => ({ ...p, cat: p.category === 'setting' && p.format === 'spray' ? 'setting' : PCAT[p.category] || p.category }));
   if (S.look && $('togMain').offsetParent) drawStep();
   if (face && $('lbDetail').offsetParent) drawLooks();
   if (face && $('toneCard').offsetParent) drawTone();
@@ -511,7 +513,7 @@ function shadesFor(step) {
   }
   if (step.cat === 'eyeshadow' || step.cat === 'brows') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
   else if ((step.cat === 'foundation' || step.cat === 'concealer') && face) list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
-  else if (step.cat === 'blush') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c));
+  else if (step.cat === 'blush' || step.cat === 'powder') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c));
   else list = list.sort((a, b) => (UT[a.undertone] ?? 1) - (UT[b.undertone] ?? 1) || luma(b.hex) - luma(a.hex));
   return list;
 }
@@ -571,8 +573,17 @@ function blushByFormat(steps) {
   return out;
 }
 function withBlush(look, steps) {
-  const p = blushFor(look)[0], h = highlighterFor()[0];
-  return steps.map((s) => (s.cat === 'blush' && p ? { ...s, c: p.hex, rec: p } : s.cat === 'highlighter' && h ? { ...s, c: h.hex, rec: h } : s));
+  const p = blushFor(look)[0], h = highlighterFor()[0], pw = powderFor();
+  return steps.map((s) => (s.cat === 'blush' && p ? { ...s, c: p.hex, rec: p } : s.cat === 'highlighter' && h ? { ...s, c: h.hex, rec: h } : s.cat === 'powder' ? { ...s, ...pw } : s));
+}
+// Powder by skin depth (makeup artist, 2026-12-21 08:27 #3): white translucent powder turns grey on
+// tan and deep skin and flashes back white in photos, so deeper skin gets a warm tinted powder.
+function powderFor() {
+  if (!face?.skin) return {};
+  const depth = describeSkin(hexLab(face.skin)).depth, deep = depth === 'tan' || depth === 'deep';
+  const c = deep ? mix(face.skin, '#c08a5a', 0.3) : depth === 'medium' ? mix(face.skin, '#f3e6dc', 0.5) : '#f3e6dc';
+  const rec = products.filter((p) => p.cat === 'powder' && (p.skin_depth || []).includes(depth)).sort((a, b) => dE(a.hex, c) - dE(b.hex, c))[0];
+  return { c, ...(rec ? { rec } : {}), ...(deep ? { bk: 'step.powder.b.deep' } : {}) };
 }
 
 // ---------- together (live mirror + avatar step by step) ----------
@@ -623,7 +634,8 @@ $('cut').addEventListener('input', (e) => { S.cut = +e.target.value; $('stage').
 // What the mirror shows: makeup steps drawn, and which step's area to mark.
 function mirrorPlan() {
   const steps = S.look.steps, n = steps.length, i = S.step;
-  if (S.mode === 'full') return { upto: n, guide: null };
+  // QA-65: at the end the photo mirror shows the whole look (the live camera shows her real face)
+  if (S.mode === 'full' || (i >= n && !cam)) return { upto: n, guide: null };
   if (S.mode === 'preview') return { upto: Math.min(n, i + 1), guide: i < n ? steps[i] : null };
   return { upto: 0, guide: i < n ? steps[i] : null };
 }
@@ -667,17 +679,20 @@ function drawStep(sayIt) {
   $('focusBtn').textContent = t(S.focus ? 'tog.focusOff' : 'tog.focusOn');
   $('prog').innerHTML = steps.map((_, j) => `<i class="${j < i ? 'd' : j === i ? 'c' : ''}"></i>`).join('');
   $('prevBtn').disabled = i === 0;
-  $('nextBtn').disabled = done;
-  $('againBtn').disabled = done;
-  $('nextBtn').textContent = t(i === n - 1 ? 'tog.finish' : 'tog.next');
+  // QA-37: at the end the two buttons become "start again" and "another look", never greyed out
+  $('nextBtn').disabled = false;
+  $('againBtn').disabled = false;
+  $('nextBtn').textContent = t(done ? 'tog.otherLook' : i === n - 1 ? 'tog.finish' : 'tog.next');
+  $('againBtn').textContent = t(done ? 'tog.restart' : 'tog.again');
+  $('stage').classList.toggle('compare', S.mode !== 'guide' || (done && !cam));
   if (done) {
-    $('step').innerHTML = `<p class="eyebrow">${esc(t('look.' + S.look.id))}</p><h2>${esc(t('tog.done'))}</h2><p>${esc(t('tog.doneB'))}</p>`;
+    $('step').innerHTML = `<p class="eyebrow">${esc(t('look.' + S.look.id))}</p><h2>${esc(t('tog.done'))}</h2><p>${esc(t(cam ? 'tog.doneCam' : 'tog.doneB'))}</p>`;
     $('fanBox').innerHTML = '';
     if (sayIt) speak(t('tog.done'));
     animate();
     return;
   }
-  const s = steps[i], how = splitHow(t('step.' + s.k + '.b'));
+  const s = steps[i], how = splitHow(t(s.bk || 'step.' + s.k + '.b'));
   $('step').innerHTML = `<p class="eyebrow">${esc(t('tog.step', { a: i + 1, b: n }))} · ${esc(t('cat.' + s.cat))} · ${esc(t('common.minutes', { n: s.min }))}</p>
     <h2>${esc(t('step.' + s.k))}</h2>
     ${motionChip(s)}
@@ -707,7 +722,7 @@ function startDry() {
   tick(); dryT = setInterval(tick, 250);
 }
 const has = (key) => !!(L.s[key] ?? langs.he.s[key]);
-const stepSpeech = (s) => [t('step.' + s.k), t('step.' + s.k + '.b'), has('step.' + s.k + '.why') ? t('step.' + s.k + '.why') : ''].filter(Boolean).join('. ');
+const stepSpeech = (s) => [t('step.' + s.k), t(s.bk || 'step.' + s.k + '.b'), has('step.' + s.k + '.why') ? t('step.' + s.k + '.why') : ''].filter(Boolean).join('. ');
 // A small animated icon of the hand movement: a dot travelling along the stroke, or taps.
 const MOTION_SVG = {
   tap: { taps: [[13, 18], [24, 12], [35, 18]] }, dot: { taps: [[24, 16]] }, press: { taps: [[17, 16], [31, 16]], press: true },
@@ -773,9 +788,9 @@ $('fanBox').addEventListener('click', (e) => {
   announce(picks[S.step] ? p.brand + ' ' + pname(p) : t('fan.cleared'));
 });
 const go = (d) => { S.step = Math.max(0, Math.min(S.look.steps.length, S.step + d)); drawStep(true); };
-$('nextBtn').onclick = () => go(1);
+$('nextBtn').onclick = () => { if (S.step >= S.look.steps.length) { location.hash = 'looks'; return; } go(1); };
 $('prevBtn').onclick = () => go(-1);
-$('againBtn').onclick = () => { stepT0 = performance.now(); animate(); announce(t('tog.again')); };
+$('againBtn').onclick = () => { if (S.step >= S.look.steps.length) { S.step = 0; drawStep(true); return; } stepT0 = performance.now(); animate(); announce(t('tog.again')); };
 $('readBtn').onclick = () => { const s = S.look.steps[S.step]; speak(s ? stepSpeech(s) : t('tog.done')); };
 addEventListener('keydown', (e) => {
   if (!$('togMain').offsetParent || /INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) return;
@@ -1063,6 +1078,7 @@ $('prodPhoto').addEventListener('change', async (e) => {
 
 // ---------- settings ----------
 function drawPrefs() {
+  disarmReset(); $('resetMsg').textContent = '';
   $('lang').innerHTML = Object.values(langs).map((l) => `<option value="${esc(l.code)}">${esc(l.name)}</option>`).join('');
   $('lang').value = L.code;
   $('textSize').innerHTML = [1, 2, 3].map((n) => `<button class="chip" aria-pressed="${prefs.text === n}" data-t="${n}" style="font-size:${[1, 1.15, 1.3][n - 1]}em">${esc(t('set.text.' + n))}</button>`).join('');
@@ -1080,7 +1096,19 @@ $('optContrast').onchange = (e) => { prefs.contrast = e.target.checked; applyPre
 $('optCalm').onchange = (e) => { prefs.calm = e.target.checked; prefs.calmSet = true; applyPrefs(); base = null; };
 sysCalm.addEventListener?.('change', (e) => { if (prefs.calmSet) return; prefs.calm = e.matches; applyPrefs(); base = null; drawPrefs(); });
 $('optSpeak').onchange = (e) => { prefs.speak = e.target.checked; applyPrefs(); };
-$('resetBtn').onclick = () => { store.del('photo'); store.del('shelf'); shelf = []; face = null; S.look = null; S.looks = []; $('resetMsg').textContent = t('set.resetDone'); };
+// QA-81: deleting needs a second press within 6 seconds, and says what will go
+let resetArm = 0;
+$('resetBtn').onclick = () => {
+  const b = $('resetBtn');
+  if (!resetArm) {
+    b.textContent = t('set.resetSure', { n: shelf.length }); b.classList.add('danger'); $('resetMsg').textContent = t('set.resetHint');
+    resetArm = setTimeout(disarmReset, 6000);
+    return;
+  }
+  disarmReset();
+  store.del('photo'); store.del('shelf'); shelf = []; face = null; S.look = null; S.looks = []; $('resetMsg').textContent = t('set.resetDone');
+};
+function disarmReset() { clearTimeout(resetArm); resetArm = 0; $('resetBtn').textContent = t('set.reset'); $('resetBtn').classList.remove('danger'); if ($('resetMsg').textContent === t('set.resetHint')) $('resetMsg').textContent = ''; }
 
 // ---------- start ----------
 applyPrefs(); applyLang(); drawTabs(); route();
