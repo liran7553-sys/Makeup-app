@@ -289,6 +289,8 @@ main:has(section[data-view=looks].on){max-width:1440px}
 .lb-sw{display:block;width:44px;height:44px;border-radius:50%;margin-bottom:10px;box-shadow:inset 0 -6px 10px rgba(0,0,0,.22),inset 0 5px 8px rgba(255,255,255,.28),0 2px 6px rgba(28,20,24,.15)}
 .lb-br{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--champ);text-transform:uppercase}
 .lb-sh{display:block;font:400 16px/1.2 var(--serif);margin:2px 0}
+/* QA-78: a shade name in Latin letters (bdi, dir=auto) still lines up with the brand above it */
+:root[dir=rtl] :is(.tmatch .sh,.lb-sh){text-align:right}:root[dir=ltr] :is(.tmatch .sh,.lb-sh){text-align:left}
 .lb-ln{display:block;font-size:12px;color:var(--mute);line-height:1.35}
 .lb-own{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;color:#1C1418;background:#F1E6DA;border-radius:999px;padding:2px 9px}
 .lb-pc.soon{background:transparent;border-style:dashed;color:var(--mute);font-size:13px}
@@ -323,7 +325,7 @@ main:has(section[data-view=looks].on){max-width:1440px}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:r 1s linear infinite}
 @keyframes r{to{transform:rotate(1turn)}}
 :root.calm *{animation:none!important;transition:none!important}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rflash{display:none}}
 </style>
 </head>
 <body>
@@ -434,8 +436,8 @@ main:has(section[data-view=looks].on){max-width:1440px}
   <div class="card">
     <label><span data-i="set.lang"></span><select id="lang"></select></label>
     <p class="meta" data-i="set.langSoon"></p>
-    <h3 data-i="set.text"></h3>
-    <div class="chips" id="textSize" role="group"></div>
+    <h3 data-i="set.text" id="textSizeH"></h3>
+    <div class="chips" id="textSize" role="group" aria-labelledby="textSizeH"></div>
     <label class="toggle"><span data-i="set.contrast"></span><input type="checkbox" id="optContrast"></label>
     <label class="toggle"><span data-i="set.motion"></span><input type="checkbox" id="optCalm"></label>
     <label class="toggle"><span data-i="set.speak"></span><input type="checkbox" id="optSpeak"></label>

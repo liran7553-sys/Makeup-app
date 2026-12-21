@@ -13,6 +13,10 @@ const store = {
   del(k) { try { localStorage.removeItem('mk.' + k); } catch {} }
 };
 const prefs = Object.assign({ lang: 'he', text: 1, contrast: false, calm: false, speak: false }, store.get('prefs', {}));
+// QA-82: "reduce motion" on the phone turns on calm mode everywhere (mirror arrows, zoom glide, selfie
+// flash), until she sets the switch in the app herself (calmSet).
+const sysCalm = matchMedia('(prefers-reduced-motion: reduce)');
+if (!prefs.calmSet) prefs.calm = sysCalm.matches;
 // QA-70: before the fix every product without a chosen colour was saved as #c46a6a. Only lipstick-like
 // products could plausibly be that colour; elsewhere it is the old default, so drop it.
 let shelf = store.get('shelf', []).map((p) => (p.color === '#c46a6a' && !['lipstick', 'lipliner', 'blush'].includes(p.cat) ? { ...p, color: '' } : p));
@@ -220,7 +224,7 @@ function drawLooks(shuffle) {
   $('lbDock').classList.toggle('hidden', need);
   $('lbDetail').classList.toggle('hidden', need);
   if (need) { $('lbBook').textContent = ''; $('lookList').innerHTML = `<a class="btn" href="#home">${esc(t('home.take'))}</a>`; $('lbPager').innerHTML = ''; return; }
-  S.looks = buildLooks(S.occ, S.outfit, face.skin).map((l) => ({ ...l, steps: linerFollowsLip(withShelf(withBlush(l.id, l.steps), shelf)) }));
+  S.looks = buildLooks(S.occ, S.outfit, face.skin).map((l) => ({ ...l, steps: blushByFormat(linerFollowsLip(withShelf(withBlush(l.id, l.steps), shelf))) }));
   S.sel = Math.min(S.sel, S.looks.length - 1);
   $('lbBook').textContent = t('looks.book', { n: S.looks.length });
   const n = String(S.looks.length).padStart(2, '0');
@@ -503,6 +507,23 @@ function highlighterFor() {
 }
 // A shade measured in the dark is not a shade: no skin-based picks until she retakes in good light.
 const toneKnown = () => !!face?.tone && face.tone.light.bright;
+// Liquid and cream blush melt into damp foundation but catch in patches on powder, so they go on
+// before the powder, with their own how-to; powder blush stays after it (makeup artist, 2026-12-21 00:27).
+const blushFormat = (p) => {
+  if (!p) return '';
+  if (p.format) return /liquid/.test(p.format) ? 'liquid' : /cream|stick/.test(p.format) ? 'cream' : 'powder';
+  const n = [p.line, p.name].filter(Boolean).join(' ');
+  return /liquid|fluid|tint/i.test(n) ? 'liquid' : /cream|stick|balm/i.test(n) ? 'cream' : 'powder';
+};
+function blushByFormat(steps) {
+  const bi = steps.findIndex((s) => s.cat === 'blush'), pi = steps.findIndex((s) => s.cat === 'powder');
+  if (bi < 0) return steps;
+  const f = blushFormat(steps[bi].own || steps[bi].rec);
+  if (f !== 'liquid' && f !== 'cream') return steps;
+  const out = steps.filter((_, i) => i !== bi), b = { ...steps[bi], k: f === 'liquid' ? 'blushLiquid' : 'blushCream' };
+  out.splice(pi < 0 || pi > bi ? bi : pi, 0, b);
+  return out;
+}
 function withBlush(look, steps) {
   const p = blushFor(look)[0], h = highlighterFor()[0];
   return steps.map((s) => (s.cat === 'blush' && p ? { ...s, c: p.hex, rec: p } : s.cat === 'highlighter' && h ? { ...s, c: h.hex, rec: h } : s));
@@ -1003,9 +1024,15 @@ function drawPrefs() {
   $('optSpeak').closest('label').classList.toggle('hidden', !canSpeak);
 }
 $('lang').onchange = (e) => { prefs.lang = e.target.value; L = langs[prefs.lang] || langs.he; applyPrefs(); applyLang(); drawTabs(); route(); };
-$('textSize').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) { prefs.text = +b.dataset.t; applyPrefs(); drawPrefs(); } });
+// QA-79: only the pressed state changes, so focus stays on the button she pressed
+$('textSize').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  prefs.text = +b.dataset.t; applyPrefs();
+  $('textSize').querySelectorAll('[data-t]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+});
 $('optContrast').onchange = (e) => { prefs.contrast = e.target.checked; applyPrefs(); };
-$('optCalm').onchange = (e) => { prefs.calm = e.target.checked; applyPrefs(); base = null; };
+$('optCalm').onchange = (e) => { prefs.calm = e.target.checked; prefs.calmSet = true; applyPrefs(); base = null; };
+sysCalm.addEventListener?.('change', (e) => { if (prefs.calmSet) return; prefs.calm = e.matches; applyPrefs(); base = null; drawPrefs(); });
 $('optSpeak').onchange = (e) => { prefs.speak = e.target.checked; applyPrefs(); };
 $('resetBtn').onclick = () => { store.del('photo'); store.del('shelf'); shelf = []; face = null; S.look = null; S.looks = []; $('resetMsg').textContent = t('set.resetDone'); };
 

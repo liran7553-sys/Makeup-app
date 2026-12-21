@@ -75,6 +75,15 @@ function smoothLine(x, pts) {
 
 // ctx: target 2D context, already sized. view: {k, ox, oy} maps source px -> canvas px.
 export let useGL = !/[?&]gl=0/.test(location.search);
+// Layers are painted with blush over powder, also when a liquid or cream blush is applied before the
+// powder: the picture stays the same, only the order she works in changes.
+export function paintOrder(list) {
+  const pi = list.findIndex((s) => s.cat === 'powder');
+  if (pi < 0 || !list.slice(0, pi).some((s) => s.cat === 'blush')) return list;
+  const early = list.slice(0, pi).filter((s) => s.cat === 'blush'), rest = list.filter((s) => !early.includes(s));
+  rest.splice(rest.findIndex((s) => s.cat === 'powder') + 1, 0, ...early);
+  return rest;
+}
 export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
   if (useGL && lmNorm && renderGL(ctx, src, lmNorm, steps, upto, view, mirror)) return;
   const W = ctx.canvas.width, H = ctx.canvas.height;
@@ -114,7 +123,7 @@ export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
     lx.globalCompositeOperation = 'source-over';
   };
 
-  for (const s of steps.slice(0, upto)) {
+  for (const s of paintOrder(steps.slice(0, upto))) {
     const c = s.c, a = s.a ?? 1;
     begin();
     switch (s.cat) {

@@ -3,7 +3,7 @@
 // blended with a per-product formula: pigment for shadow and blush, texture-keeping colour for
 // lips, a light-and-smooth pass for base, glow for highlight. Masks are face-independent, so they
 // are painted once and reused for every face and every video frame.
-import { P, roleShapes, concealerShapes, shadowPts, hlSpots, blurCanvas } from './makeup.js';
+import { P, roleShapes, concealerShapes, shadowPts, hlSpots, blurCanvas, paintOrder } from './makeup.js';
 
 const MS = 1024; // mask size (UV space)
 let mesh = null, meshP = null;
@@ -220,7 +220,7 @@ export function renderGL(ctx, src, lmNorm, steps, upto, view, mirror) {
   }
   const faceW = Math.hypot(pos[234 * 2] - pos[454 * 2], pos[234 * 2 + 1] - pos[454 * 2 + 1]);
   const lp = g0.layer, uLoc = (n) => gl.getUniformLocation(lp, n);
-  for (const s of steps.slice(0, upto)) {
+  for (const s of paintOrder(steps.slice(0, upto))) {
     if (!passes(s).length) continue; // e.g. setting spray: nothing to paint
     const m = mask(s);
     let mt = g0.masks.get(m);

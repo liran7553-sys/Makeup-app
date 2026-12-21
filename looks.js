@@ -32,7 +32,7 @@ const RECIPES = {
 export const MOTION = {
   foundation: 'tap', concealerEyes: 'tap', concealerSpot: 'dot', powder: 'press', brows: 'browHairs',
   eyeTransition: 'sweep', eyeDepth: 'vShape', eyeLid: 'tap', eyeHighlight: 'dot', eyeliner: 'line',
-  eyelinerWing: 'wing', mascara: 'comb', blush: 'up', highlighter: 'tap', lipliner: 'inward',
+  eyelinerWing: 'wing', mascara: 'comb', blush: 'up', blushLiquid: 'up', blushCream: 'up', highlighter: 'tap', lipliner: 'inward',
   lipstick: 'outward', lipstickBold: 'outward', setting: 'mist'
 };
 // For the lookbook: where the look puts its weight (1-5), how hard it is, total minutes incl. drying.
