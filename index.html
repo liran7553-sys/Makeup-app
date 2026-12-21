@@ -258,6 +258,30 @@ main:has(section[data-view=looks].on){max-width:1440px}
 .lb-num{font:400 14px var(--serif);color:#E8CFA9;letter-spacing:.1em}
 .lb-cap h2{font:300 30px/1.1 var(--serif);margin:2px 0 4px;color:#fff}
 .lb-cap p{font-size:14px;line-height:1.45;color:rgba(255,255,255,.82);margin:0}
+/* tap the chosen look: the products for that exact look */
+.lb-prodtag{position:absolute;z-index:1;top:14px;inset-inline-end:58px;font:600 12px/1 var(--sans);padding:7px 11px;color:#fff;display:none}
+.lb-card[aria-current=true] .lb-prodtag{display:block}
+.lb-allp{margin-inline-start:auto;font:600 .8em var(--sans);background:none;border:0;color:var(--rouge);text-decoration:underline;text-underline-offset:3px;padding:6px 0;min-height:44px;cursor:pointer}
+.lb-nw{white-space:nowrap}
+.lb-pick select:focus-visible{outline:2px solid var(--rouge);outline-offset:3px;border-radius:6px}
+.lb-ph{display:flex;align-items:center;gap:8px}.lb-ph h3{margin:0}
+dialog.sheet{width:min(560px,100vw);max-width:none;max-height:min(88dvh,880px);margin:auto auto 0;border-radius:24px 24px 0 0;padding:20px 18px calc(16px + env(safe-area-inset-bottom));display:none;flex-direction:column;box-sizing:border-box}
+dialog.sheet[open]{display:flex}
+@media(min-width:700px){dialog.sheet{margin:auto;border-radius:24px}}
+.ls-head{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.ls-head canvas{width:72px;height:90px;border-radius:14px;flex:none;object-fit:cover}
+.ls-head h2{margin:0 0 2px}.ls-head .meta{margin:0;color:var(--mute);font-size:.9em}
+.ls-list{list-style:none;margin:0 -18px;padding:0 18px;overflow-y:auto;flex:1;overscroll-behavior:contain}
+.ls-list li{display:grid;grid-template-columns:40px 1fr auto;gap:2px 12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--hair)}
+.ls-sw{width:40px;height:40px;border-radius:50%;grid-row:span 3;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.ls-step{font-size:.78em;color:var(--champ-ink);font-weight:600}
+.ls-name{font-weight:700;line-height:1.3}.ls-line{font-size:.85em;color:var(--mute);line-height:1.3}
+.ls-tag{grid-row:1/span 3;grid-column:3;font:600 12px/1 var(--sans);padding:6px 9px;border-radius:99px;white-space:nowrap;border:1px solid var(--line)}
+.ls-tag.own{background:var(--rouge);color:#fff;border-color:var(--rouge)}
+.ls-near{display:block;color:var(--rouge);font-weight:600}
+.ls-list a{display:block;width:max-content;font-size:.95em;color:var(--rouge);padding:4px 0}
+.ls-actions{display:flex;gap:10px;padding-top:12px}.ls-actions button{flex:1}.ls-actions .ghost{flex:.6}
+:root.contrast .ls-step{color:var(--ink)}:root.contrast .ls-tag.own{color:var(--bg)}
 .lb-badge{position:absolute;z-index:1;top:14px;inset-inline-start:14px;font:600 12px/1 var(--sans);padding:7px 11px;color:#fff}
 .lb-badge.rec{background:rgba(122,31,53,.82)}
 .lb-hint{position:absolute;z-index:1;top:14px;inset-inline-end:14px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%}
@@ -450,6 +474,11 @@ main:has(section[data-view=looks].on){max-width:1440px}
 
 <nav class="tabs" id="tabs"></nav>
 
+<dialog id="lookSheet" class="sheet" aria-labelledby="lsTitle">
+  <div class="ls-head"><canvas id="lsFace" aria-hidden="true"></canvas><div><p class="eyebrow" data-i="ls.eyebrow"></p><h2 id="lsTitle"></h2><p id="lsMeta" class="meta"></p></div></div>
+  <ol class="ls-list" id="lsList"></ol>
+  <div class="ls-actions"><button id="lsStart"></button><button id="lsClose" class="ghost" data-i="common.close"></button></div>
+</dialog>
 <dialog id="prodDlg">
   <form id="prodForm">
     <h2 id="dlgTitle"></h2>
