@@ -1,3 +1,4 @@
+import { dE } from './color.js';
 // Look recipes. Text lives in the i18n dictionaries; here only keys, categories and colours.
 // Sample content for the prototype, to be reviewed by a makeup artist.
 const base = (skin) => [
@@ -23,16 +24,16 @@ const liner = (lip) => ({ k: 'lipliner', cat: 'lipliner', c: mix(lip, '#3a1a1a',
 const RECIPES = {
   natural: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#5a4032', min: 3 }, ...eye(skin, o, ['transition', 'lid'], { ta: 0.7, lid: o.soft, la: 0.6 }), { k: 'mascara', cat: 'mascara', c: '#1a1414', min: 2 }, { k: 'blush', cat: 'blush', c: '#e07b7b', min: 2 }, { k: 'lipstick', cat: 'lipstick', c: o.nudeLip, a: 0.7, min: 2 }],
   soft: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#5a4032', min: 3 }, ...eye(skin, o, ['transition', 'lid', 'highlight']), { k: 'eyeliner', cat: 'eyeliner', c: '#3b2a22', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#1a1414', min: 2 }, { k: 'blush', cat: 'blush', c: '#e88a8a', min: 2 }, { k: 'lipstick', cat: 'lipstick', c: '#c86d80', min: 2 }],
-  smoky: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, ...eye(skin, o, ['transition', 'depth', 'lid', 'highlight'], { deep: mix(o.deep, '#3a2620', 0.5) }), { k: 'eyeliner', cat: 'eyeliner', c: '#111111', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', a: 1.2, min: 2 }, { k: 'blush', cat: 'blush', c: '#c98080', a: 0.6, min: 2 }, liner('#b88078'), { k: 'lipstick', cat: 'lipstick', c: '#b88078', a: 0.6, min: 2 }],
+  smoky: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, ...eye(skin, o, ['transition', 'depth', 'lid', 'highlight'], { trans: mix(skin, '#4a3028', 0.55), ta: 1.3, deep: mix(o.deep, '#1e1412', 0.55), lid: mix(o.deep, '#5a4a48', 0.4) }), { k: 'eyeliner', cat: 'eyeliner', c: '#111111', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', a: 1.2, min: 2 }, { k: 'blush', cat: 'blush', c: '#c98080', a: 0.6, min: 2 }, liner('#b88078'), { k: 'lipstick', cat: 'lipstick', c: '#b88078', a: 0.6, min: 2 }],
   redlip: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, ...eye(skin, o, ['transition'], { ta: 0.7 }), { k: 'eyelinerWing', cat: 'eyeliner', c: '#111111', wing: true, min: 5 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', min: 2 }, { k: 'blush', cat: 'blush', c: '#d98080', a: 0.5, min: 2 }, liner(o.red), { k: 'lipstickBold', cat: 'lipstick', c: o.red, a: 1.15, min: 4 }],
   // More looks (2026-12-21, Liran: different samples for every occasion and outfit colour).
   bronze: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#5a4032', min: 3 }, ...eye(skin, o, ['transition', 'depth', 'lid'], { trans: mix(skin, '#8a5a3a', 0.45), deep: '#6a3e26', lid: '#b07a3e' }), { k: 'mascara', cat: 'mascara', c: '#1a1414', min: 2 }, { k: 'blush', cat: 'blush', c: '#d0805a', min: 2 }, { k: 'highlighter', cat: 'highlighter', c: '#f6dcb0', min: 2 }, { k: 'lipstick', cat: 'lipstick', c: '#a8685a', a: 0.8, min: 2 }],
   berry: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, ...eye(skin, o, ['transition', 'lid'], { lid: o.soft, la: 0.6 }), { k: 'mascara', cat: 'mascara', c: '#0d0d0d', min: 2 }, { k: 'blush', cat: 'blush', c: '#c86a7e', a: 0.6, min: 2 }, liner('#8a2a4a'), { k: 'lipstickBold', cat: 'lipstick', c: '#8a2a4a', min: 4 }],
-  peach: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#5a4032', min: 3 }, ...eye(skin, o, ['transition', 'lid'], { ta: 0.6, lid: '#e0a07a', la: 0.7 }), { k: 'mascara', cat: 'mascara', c: '#1a1414', min: 2 }, { k: 'blush', cat: 'blush', c: '#f0907a', min: 2 }, { k: 'lipstick', cat: 'lipstick', c: '#e08a78', a: 0.75, min: 2 }],
+  peach: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#5a4032', min: 3 }, ...eye(skin, o, ['transition', 'lid'], { trans: mix(skin, '#b8643e', 0.5), ta: 1, lid: '#e8865a', la: 1.1 }), { k: 'mascara', cat: 'mascara', c: '#1a1414', min: 2 }, { k: 'blush', cat: 'blush', c: '#f0907a', min: 2 }, { k: 'lipstick', cat: 'lipstick', c: '#e08a78', a: 0.75, min: 2 }],
   graphic: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, ...eye(skin, o, ['transition'], { ta: 0.6 }), { k: 'eyelinerWing', cat: 'eyeliner', c: '#0d0d0d', wing: true, min: 6 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', a: 1.2, min: 2 }, { k: 'blush', cat: 'blush', c: '#d08a80', a: 0.4, min: 2 }, liner(o.nudeLip), { k: 'lipstick', cat: 'lipstick', c: o.nudeLip, a: 0.8, min: 2 }],
   rose: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#5a4032', min: 3 }, ...eye(skin, o, ['transition', 'lid', 'highlight'], { lid: '#c88a7a' }), { k: 'eyeliner', cat: 'eyeliner', c: '#3b2a22', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#1a1414', min: 2 }, { k: 'blush', cat: 'blush', c: '#e48a98', min: 2 }, { k: 'highlighter', cat: 'highlighter', c: '#fbe0d4', min: 2 }, { k: 'lipstick', cat: 'lipstick', c: '#c87888', min: 2 }],
   plum: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, ...eye(skin, o, ['transition', 'depth', 'lid', 'highlight'], { trans: mix(skin, '#6a4050', 0.42), deep: '#4a2440', lid: '#7a4a66' }), { k: 'eyeliner', cat: 'eyeliner', c: '#2a1424', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', a: 1.2, min: 2 }, { k: 'blush', cat: 'blush', c: '#c98088', a: 0.5, min: 2 }, { k: 'lipstick', cat: 'lipstick', c: '#b87a7a', a: 0.6, min: 2 }],
-  nudeGlow: (o, skin) => { const tone = mix(skin, '#8a5048', 0.38); return [{ k: 'brows', cat: 'brows', c: '#5a4032', min: 3 }, ...eye(skin, o, ['transition', 'lid'], { trans: tone, lid: mix(tone, '#f0c8a8', 0.35) }), { k: 'mascara', cat: 'mascara', c: '#1a1414', min: 2 }, { k: 'blush', cat: 'blush', c: mix(tone, '#e07b7b', 0.4), min: 2 }, { k: 'highlighter', cat: 'highlighter', c: '#f8e2c8', min: 2 }, liner(mix(tone, '#c07070', 0.3)), { k: 'lipstick', cat: 'lipstick', c: mix(tone, '#c07070', 0.3), min: 2 }]; },
+  nudeGlow: (o, skin) => { const tone = mix(skin, '#9a5638', 0.4); return [{ k: 'brows', cat: 'brows', c: '#5a4032', min: 3 }, ...eye(skin, o, ['transition', 'lid'], { trans: tone, lid: mix(tone, '#f0c8a8', 0.35) }), { k: 'mascara', cat: 'mascara', c: '#1a1414', min: 2 }, { k: 'blush', cat: 'blush', c: mix(tone, '#e07b7b', 0.4), min: 2 }, { k: 'highlighter', cat: 'highlighter', c: '#f8e2c8', min: 2 }, liner(mix(tone, '#c07070', 0.3)), { k: 'lipstick', cat: 'lipstick', c: mix(tone, '#c07070', 0.3), min: 2 }]; },
   glam: (o, skin) => [{ k: 'brows', cat: 'brows', c: '#4a342a', min: 3 }, ...eye(skin, o, ['transition', 'depth', 'lid', 'highlight'], { lid: '#c09050' }), { k: 'eyeliner', cat: 'eyeliner', c: '#111111', min: 3 }, { k: 'mascara', cat: 'mascara', c: '#0d0d0d', a: 1.2, min: 2 }, { k: 'blush', cat: 'blush', c: '#d97a7a', min: 2 }, { k: 'highlighter', cat: 'highlighter', c: '#fff1d6', min: 2 }, liner('#a8505a'), { k: 'lipstick', cat: 'lipstick', c: '#a8505a', min: 2 }]
 };
 // How the hand moves in each step (researcher 2026-12-19 19:13, from how top artists teach):
@@ -107,6 +108,7 @@ export function buildLooks(occ, outfit, skin) {
   return pickLooks(occ, outfit).map((id) => ({ id, steps: [...base(skin), ...RECIPES[id](o, skin), SET] }));
 }
 
+const SHADE_CATS = new Set(['lipstick', 'lipliner', 'blush', 'eyeshadow', 'highlighter']);
 // Swap a step's colour for the closest product the person already owns.
 export function withShelf(steps, shelf) {
   return steps.map((s) => {
@@ -114,6 +116,9 @@ export function withShelf(steps, shelf) {
     // her product with no known colour (QA-70): she uses it, the look keeps its own colour
     if (!own.length) return { ...s, own: mine[0] || null };
     const best = own.sort((a, b) => cdist(a.color, s.c) - cdist(b.color, s.c))[0];
+    // QA-84: only a shade close to the look's replaces it; a red lipstick must not turn a nude look red.
+    // Farther than that, the look keeps its colour and the product sheet says "you have: …".
+    if (SHADE_CATS.has(s.cat) && dE(best.color, s.c) > 20) return { ...s, own: null, near: best };
     return { ...s, c: best.color, own: best };
   });
 }

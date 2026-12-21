@@ -298,12 +298,15 @@ function openSheet(idx) {
   $('lsList').innerHTML = items.map(({ s, i, own: o, p, also }) => {
     const col = o ? (/^#[0-9a-f]{6}$/i.test(o.color) ? o.color : s.c) : p ? p.hex : s.c;
     const name = o ? [o.brand, o.name, o.shade].filter(Boolean).join(' ') : p ? p.brand + ' · ' + pname(p) : t('ls.any', { c: t('cat.' + s.cat) });
-    const line = o ? esc(t('fan.fromShelf')) : p ? `<bdi>${esc(p.line || '')}</bdi>${p.finish ? ' · ' + esc(t('finish.' + p.finish)) : ''}` : esc(t('ls.anyB'));
+    // QA-83: no product in the database for this step yet (e.g. mascara): words that fit the category
+    const anyB = has('ls.anyB.' + s.cat) ? t('ls.anyB.' + s.cat) : t('ls.anyB');
+    const near = s.near ? `<span class="ls-near">${esc(t('ls.near', { p: [s.near.brand, s.near.name, s.near.shade].filter(Boolean).join(' ') }))}</span>` : '';
+    const line = (o ? esc(t('fan.fromShelf')) : p ? `<bdi>${esc(p.line || '')}</bdi>${p.finish ? ' · ' + esc(t('finish.' + p.finish)) : ''}` : esc(anyB)) + near;
     const have = o || (p && owned(p));
     const link = !o && p && /^https:\/\//.test(p.source_url || '') ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(t('shelf.src'))}</a>` : '';
     return `<li><span class="ls-sw" style="background:${esc(col)}"></span><span class="ls-step">${esc(also != null ? t('ls.steps2', { a: i + 1, b: also + 1 }) + ' · ' + t('cat.' + s.cat) : t('ls.step', { n: i + 1 }) + ' · ' + t('step.' + s.k))}</span>
       <span class="ls-name"><bdi>${esc(name)}</bdi></span><span class="ls-line">${line}${link}</span>
-      <span class="ls-tag${have ? ' own' : ''}">${esc(t(have ? 'looks.inShelf' : p ? 'ls.get' : 'ls.yours'))}</span></li>`;
+      <span class="ls-tag${have ? ' own' : ''}">${esc(t(have ? 'looks.inShelf' : p ? 'ls.get' : 'ls.any.tag'))}</span></li>`;
   }).join('');
   $('lsStart').textContent = t('ls.start');
   $('lsStart').onclick = () => { $('lookSheet').close(); selectLook(idx); $('lbStart').click(); };
