@@ -5,6 +5,7 @@
   s: {
     'app.name': 'מראה',
     'app.tag': 'מתאפרות יחד, צעד אחר צעד',
+    'app.old': 'האפליקציה לא נפתחה. רענני את הדף, ואם זה חוזר, עדכני את הדפדפן או את מערכת ההפעלה של הטלפון.',
     'nav.home': 'בית', 'nav.looks': 'לוקים', 'nav.together': 'מתאפרות', 'nav.shelf': 'המדף שלי', 'nav.settings': 'הגדרות',
     'common.next': 'הבא', 'common.prev': 'הקודם', 'common.cancel': 'ביטול', 'common.save': 'שמירה', 'common.close': 'סגירה',
     'common.delete': 'מחיקה', 'common.loading': 'רגע…', 'common.minutes': '{n} דק׳',

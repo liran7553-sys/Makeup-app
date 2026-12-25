@@ -14,13 +14,17 @@
 <style>
 /* "Atelier" design language: porcelain, ink, rouge, champagne hairlines, serif headings. */
 :root{color-scheme:light dark;
---bg:light-dark(#F7F1EC,#0F0B0D);--card:light-dark(#FFFCF9,#17110F);--ink:light-dark(#1C1418,#F7F1EC);--mute:light-dark(#6B5A60,#C9B6BC);
---rouge:light-dark(#7A1F35,#E07A8F);--champ:#B8936A;--champ-ink:light-dark(#8A6A45,#D9B98F);--nude:light-dark(#E9D6CC,#3A2C30);--soft:light-dark(#F3E8E1,#221A1D);
---line:light-dark(rgba(184,147,106,.45),rgba(184,147,106,.35));--hair:light-dark(#F0E6DF,#2A2024);--accent:light-dark(#9E2F49,#E07A8F);
+--bg:#F7F1EC;--card:#FFFCF9;--ink:#1C1418;--mute:#6B5A60;
+--rouge:#7A1F35;--champ:#B8936A;--champ-ink:#8A6A45;--nude:#E9D6CC;--soft:#F3E8E1;
+--line:rgba(184,147,106,.45);--hair:#F0E6DF;--accent:#9E2F49;
 --stage:#0F0B0D;--ease:cubic-bezier(.2,.8,.2,1);--shadow:0 -12px 40px rgba(28,20,24,.08);
 --serif:"Frank Ruhl Libre",Georgia,serif;--sans:Assistant,Arial,sans-serif;--fs:17px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root.contrast{--bg:light-dark(#fff,#000);--card:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--mute:light-dark(#000,#fff);--line:light-dark(#000,#fff);--hair:light-dark(#000,#fff);--soft:light-dark(#fff,#000);--nude:light-dark(#fff,#000);--champ:light-dark(#000,#fff);--champ-ink:light-dark(#000,#fff);--rouge:light-dark(#000,#fff)}
+:root.contrast{--bg:#fff;--card:#fff;--ink:#000;--mute:#000;--line:#000;--hair:#000;--soft:#fff;--nude:#fff;--champ:#000;--champ-ink:#000;--rouge:#000}
+/* dark values as a plain media query: light-dark() needs Safari 17.5, and without it every colour vanished (QA-261) */
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0F0B0D;--card:#17110F;--ink:#F7F1EC;--mute:#C9B6BC;--rouge:#E07A8F;--champ-ink:#D9B98F;--nude:#3A2C30;--soft:#221A1D;--line:rgba(184,147,106,.35);--hair:#2A2024;--accent:#E07A8F}
+  :root.contrast{--bg:#000;--card:#000;--ink:#fff;--mute:#fff;--line:#fff;--hair:#fff;--soft:#000;--nude:#000;--champ:#fff;--champ-ink:#fff;--rouge:#fff}
+}
 :root.t2{--fs:19px}:root.t3{--fs:22px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
@@ -214,7 +218,7 @@ label.linkish:focus-within{outline:3px solid var(--accent)}
 /* desktop too: the panel scrolls on its own, so long steps (4 lines) must not push the button below the fold */
 .actions{position:sticky;bottom:0;z-index:3;background:var(--card);margin-inline:-20px;padding:10px 20px;box-shadow:0 -10px 18px -12px rgba(28,20,24,.18)}
 /* a soft fade above the bar says "there is more below" */
-.actions::before{content:"";position:absolute;inset-inline:0;bottom:100%;height:22px;background:linear-gradient(to bottom,color-mix(in srgb,var(--card) 0%,transparent),var(--card));pointer-events:none}
+.actions::before{content:"";position:absolute;inset-inline:0;bottom:100%;height:22px;background:linear-gradient(to bottom,transparent,var(--card));background:linear-gradient(to bottom,color-mix(in srgb,var(--card) 0%,transparent),var(--card));pointer-events:none}
 @media(max-width:999px){
   .actions{bottom:calc(62px + env(safe-area-inset-bottom))}
   /* the first instruction comes right under the title; the hand-motion chip follows it */
@@ -326,7 +330,7 @@ dialog.sheet[open]{display:flex}
 :root.contrast .prog i,:root.contrast .lb-bar span,:root.contrast .lb-pager i{box-shadow:inset 0 0 0 1.5px var(--ink)}
 :root.contrast .prog i{height:6px;border-radius:3px}:root.contrast .prog i.c{height:14px}
 :root.contrast .lb-bar span{height:8px}:root.contrast .lb-pager i{height:6px}
-.lb-dock{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:4;margin:18px -16px 0;padding:10px 16px;background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.lb-dock{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:4;margin:18px -16px 0;padding:10px 16px;background:var(--card);background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 .lb-cta{width:100%;min-height:56px;font-size:17px}
 @media(min-width:1000px){
   .lb{display:grid;grid-template-columns:430px minmax(0,1fr);gap:40px;height:calc(100vh - 57px - 40px)}
@@ -511,7 +515,16 @@ dialog.sheet[open]{display:flex}
   <div class="rbar"><button type="button" class="ghost" id="shotCancel" data-i="common.cancel"></button><button id="shotTake" class="shutter" data-i-label="shot.take"><span></span></button><span class="rspace"></span></div>
 </dialog>
 
+<!-- shown only when the app could not start, e.g. a browser too old to read it (QA-262); app.js sets __mkUp -->
+<p id="oldNote" class="note" role="alert" style="margin:20px 16px" hidden></p>
 <script src="i18n/he.js"></script>
 <script type="module" src="app.js"></script>
+<script>
+addEventListener('load', function () {
+  if (window.__mkUp) return;
+  var n = document.getElementById('oldNote'), he = window.I18N && window.I18N.he;
+  n.textContent = he ? he.s['app.old'] : ''; n.hidden = !he;
+});
+</script>
 </body>
 </html>

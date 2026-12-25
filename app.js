@@ -668,7 +668,8 @@ function animate() {
   if ((!prefs.calm && mirrorPlan().guide) || tween.moving) anim = requestAnimationFrame(animate);
 }
 const stopAnim = () => cancelAnimationFrame(anim);
-const splitHow = (txt) => txt.split(/(?<=[.!?])\s+/).filter(Boolean);
+// no lookbehind here: Safari before 16.4 refuses the whole file over it (QA-262)
+const splitHow = (txt) => txt.replace(/([.!?])\s+/g, '$1\n').split('\n').filter(Boolean);
 function drawStep(sayIt) {
   const steps = S.look.steps, n = steps.length, i = S.step, done = i >= n;
   stepT0 = performance.now();
@@ -1112,6 +1113,7 @@ function disarmReset() { clearTimeout(resetArm); resetArm = 0; $('resetBtn').tex
 
 // ---------- start ----------
 applyPrefs(); applyLang(); drawTabs(); route();
+window.__mkUp = true; // index.html explains itself when this line is never reached
 const saved = store.get('photo', null);
 if (saved) {
   $('homeStatus').innerHTML = `<span class="spin" aria-hidden="true"></span> ${esc(t('home.analyzing'))}`;
