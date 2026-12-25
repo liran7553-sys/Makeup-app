@@ -1,4 +1,4 @@
-import { render, drawGuide, measureSkin, faceCrop, focusBox, maxZoom, EYE_CATS } from './makeup.js';
+import { render, meshReady, drawGuide, measureSkin, faceCrop, focusBox, maxZoom, EYE_CATS } from './makeup.js';
 import { hexLab, labHex, dE, describeSkin } from './color.js';
 import { buildLooks, withShelf, mix, OCCASIONS, OUTFITS, META, MOTION } from './looks.js';
 
@@ -61,13 +61,14 @@ function drawTabs() {
   $('tabs').innerHTML = Object.entries(VIEWS).map(([v, k]) =>
     `<a href="#${v}" data-v="${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[v]}</svg><span>${esc(t(k))}</span></a>`).join('');
 }
-function route() {
+let waking = false; // a saved selfie is being opened
+function route() { showView(); window.scrollTo(0, 0); }
+function showView() {
   const v = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
   document.querySelectorAll('section[data-view]').forEach((s) => s.classList.toggle('on', s.dataset.view === v));
   document.querySelectorAll('#tabs a').forEach((a) => (a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (v !== 'together') { stopCam(); stopAnim(); }
   ({ home: drawHome, looks: drawLooks, together: drawTogether, shelf: drawShelf, prefs: drawPrefs })[v]();
-  window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
 
@@ -76,23 +77,45 @@ let enginePromise = null, videoEngine = null;
 const getVision = () => import('./lib/vision_bundle.js');
 const WASM = new URL('wasm', location.href).href.replace(/\/$/, '');
 const MODEL = new URL('models/face_landmarker.task', location.href).href;
-async function loadModel(onP) {
-  const res = await fetch(MODEL);
-  if (!res.ok) throw new Error('model ' + res.status);
-  const total = +res.headers.get('content-length') || 3758596;
-  const r = res.body.getReader(), parts = []; let got = 0;
-  for (;;) { const { done, value } = await r.read(); if (done) break; parts.push(value); got += value.length; onP?.(Math.min(99, Math.round(got / total * 100))); }
-  const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
-  return buf;
+// QA-170: the engine is two files, and the big one (wasm) used to download after the bar had reached 99%.
+// Both are fetched here, so the bar covers the whole wait. Sizes are unpacked bytes: a gzipped answer
+// reports a smaller content-length than what the reader hands over.
+const SIZE = { model: 3758596, wasm: 9574032 };
+const got = { model: 0, wasm: 0 }, watchers = new Set();
+async function download(url, k) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(k + ' ' + res.status);
+  const r = res.body.getReader(), parts = []; got[k] = 0;
+  for (;;) {
+    const { done, value } = await r.read(); if (done) break;
+    parts.push(value); got[k] += value.length;
+    const pct = Math.min(99, Math.round((got.model + got.wasm) / (SIZE.model + SIZE.wasm) * 100));
+    watchers.forEach((f) => f(pct));
+  }
+  return new Blob(parts, { type: k === 'wasm' ? 'application/wasm' : 'application/octet-stream' });
 }
-let modelBuf = null, fileset = null;
+let filesP = null, modelBuf = null, fileset = null, plainFiles = null;
+function engineFiles() {
+  return filesP || (filesP = (async () => {
+    const { FilesetResolver } = await getVision();
+    const fs = await FilesetResolver.forVisionTasks(WASM);
+    const [wasm, model] = await Promise.all([download(fs.wasmBinaryPath, 'wasm'), download(MODEL, 'model')]);
+    modelBuf = new Uint8Array(await model.arrayBuffer());
+    plainFiles = fs; fileset = { ...fs, wasmBinaryPath: URL.createObjectURL(wasm) };
+  })().catch((e) => { filesP = null; throw e; }));
+}
 async function makeEngine(mode, onP) {
-  const { FaceLandmarker, FilesetResolver } = await getVision();
-  fileset = fileset || await FilesetResolver.forVisionTasks(WASM);
-  modelBuf = modelBuf || await loadModel(onP);
+  const { FaceLandmarker } = await getVision();
+  if (onP) watchers.add(onP);
+  try { await engineFiles(); } finally { watchers.delete(onP); }
   const opts = (delegate) => ({ baseOptions: { modelAssetBuffer: modelBuf, delegate }, runningMode: mode, numFaces: 1 });
   if (mode === 'VIDEO') { try { return await FaceLandmarker.createFromOptions(fileset, opts('GPU')); } catch (e) { console.warn('GPU off', e); } }
-  return FaceLandmarker.createFromOptions(fileset, opts('CPU'));
+  try { return await FaceLandmarker.createFromOptions(fileset, opts('CPU')); } catch (e) {
+    // a browser that will not run the engine from memory gets it from its normal address
+    if (fileset === plainFiles) throw e;
+    console.warn('engine from memory', e); fileset = plainFiles;
+    return FaceLandmarker.createFromOptions(fileset, opts('CPU'));
+  }
 }
 function getEngine(onP) {
   if (!enginePromise) enginePromise = makeEngine('IMAGE', onP).catch((e) => { enginePromise = null; throw e; });
@@ -109,9 +132,23 @@ async function loadFace(dataUrl, onP) {
   const eng = await getEngine(onP);
   const r = eng.detect(img);
   const lm = r.faceLandmarks?.[0];
-  if (!lm) return null;
+  return lm ? makeFace(img, lm) : null;
+}
+function makeFace(img, lm) {
   const tone = measureSkin(img, lm);
   return { img, lm, tone, skin: adjSkin(tone), crop: faceCrop(lm, img.naturalWidth, img.naturalHeight) };
+}
+// The points found in her selfie are kept next to it on this phone, so coming back needs no engine at all.
+const packLm = (lm) => lm.flatMap((p) => [p.x, p.y, p.z].map((v) => +v.toFixed(5)));
+function keepFace(url, f) { store.set('photo', url); store.set('photoLm', { n: url.length, p: packLm(f.lm) }); }
+async function wakeFace(url) {
+  const k = store.get('photoLm', null);
+  if (k?.n !== url.length || k.p?.length !== 478 * 3) return null; // saved before this version
+  // without the engine download to wait for, the face mesh may still be on its way; painting before it
+  // arrives would fall back to the simple painter and the looks would stay that way
+  await Promise.race([meshReady, new Promise((r) => setTimeout(r, 4000))]);
+  const img = new Image(); img.src = url; await img.decode();
+  return makeFace(img, Array.from({ length: 478 }, (_, i) => ({ x: k.p[i * 3], y: k.p[i * 3 + 1], z: k.p[i * 3 + 2] })));
 }
 function paint(canvas, steps, upto, f = face, size = 720) {
   if (!f) return;
@@ -128,17 +165,48 @@ async function resizeToDataUrl(file, max = 900) {
   return c.toDataURL('image/jpeg', 0.86);
 }
 
+// While the engine loads she sees her own photo with a progress line; if no face is found, the same
+// photo stays with one thing to fix. A failed retake never touches the face she already has.
+let lastTry = 0;
+function showWait(html, bad) {
+  const w = $('wait'); w.classList.remove('hidden'); w.classList.toggle('bad', !!bad); $('faceBox').classList.add('busy');
+  w.innerHTML = html;
+}
+function endWait() { $('wait').classList.add('hidden'); $('wait').innerHTML = ''; $('faceBox').classList.remove('busy'); }
+function drawRaw(img) {
+  const c = $('avatar'), x = c.getContext('2d'); c.width = 576; c.height = 720;
+  const k = Math.max(576 / img.naturalWidth, 720 / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+  x.drawImage(img, (576 - w) / 2, (720 - h) / 2, w, h);
+}
+function failWait(title, body) {
+  showWait(`<p class="w-t" role="alert">${esc(t(title))}</p><p class="w-b">${esc(t(body))}</p>
+    <div class="w-row"><button id="wAgain">${esc(t('wait.again'))}</button>${face ? `<button id="wKeep" class="ghost">${esc(t('wait.keep'))}</button>` : `<label class="btn ghost" for="selfie">${esc(t('wait.other'))}</label>`}</div>`, true);
+}
+$('wait').addEventListener('click', (e) => {
+  if (e.target.id === 'wAgain') { endWait(); drawHome(); if (e.target.dataset.url) useSelfie(retryUrl); else $('takeBtn').click(); }
+  if (e.target.id === 'wKeep') { endWait(); drawHome(); $('takeBtn').focus(); }
+});
+let retryUrl = '';
 async function useSelfie(url) {
-  const st = $('homeStatus');
-  st.innerHTML = `<span class="spin" aria-hidden="true"></span> ${esc(t('home.analyzing'))}`;
+  const mine = ++lastTry; retryUrl = url;
+  $('homeStatus').textContent = '';
+  const img = new Image(); img.src = url;
   try {
-    const f = await loadFace(url, (p) => (st.textContent = t('home.loadingModel', { p })));
-    if (!f) { st.textContent = t('home.noFace'); return; }
+    await img.decode(); drawRaw(img);
+    showWait(`<p class="w-t" role="status">${esc(t('wait.title'))}</p><p class="w-b" id="wB">${esc(t('wait.load'))}</p>
+      <div class="w-bar" id="wBar" role="progressbar" aria-label="${esc(t('wait.title'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>`);
+    $('faceBox').scrollIntoView?.({ behavior: prefs.calm ? 'auto' : 'smooth', block: 'center' });
+    const f = await loadFace(url, (p) => { const b = $('wBar'); if (!b || mine !== lastTry) return; b.setAttribute('aria-valuenow', p); b.firstChild.style.transform = `scaleX(${p / 100})`; if (p >= 99) $('wB').textContent = t('wait.find'); });
+    if (mine !== lastTry) return false;
+    if (!f) { failWait('wait.noFace', 'wait.noFaceB'); return false; }
     skinAdj = 0; store.set('skinAdj', 0); f.skin = adjSkin(f.tone);
-    face = f; store.set('photo', url); S.looks = []; S.look = null;
-    st.textContent = ''; announce(t('home.title'));
-    drawHome();
-  } catch (err) { console.error(err); st.textContent = t('home.engineFail'); }
+    face = f; keepFace(url, f); S.looks = []; S.look = null;
+    endWait(); announce(t('home.title'));
+    drawHome(); return true;
+  } catch (err) {
+    console.error(err); if (mine !== lastTry) return false;
+    failWait('wait.net', 'wait.netB'); $('wAgain').dataset.url = '1'; return false;
+  }
 }
 $('selfie').addEventListener('change', async (e) => {
   const file = e.target.files[0]; e.target.value = '';
@@ -227,6 +295,8 @@ function drawLooks(shuffle) {
   $('looksNeed').classList.toggle('hidden', !need);
   $('lbDock').classList.toggle('hidden', need);
   $('lbDetail').classList.toggle('hidden', need);
+  $('looksNeed').textContent = t(waking ? 'wait.waking' : 'looks.needPhoto');
+  if (need && waking) { $('lbBook').textContent = ''; $('lookList').innerHTML = ''; $('lbPager').innerHTML = ''; return; }
   if (need) { $('lbBook').textContent = ''; $('lookList').innerHTML = `<a class="btn" href="#home">${esc(t('home.take'))}</a>`; $('lbPager').innerHTML = ''; return; }
   S.looks = buildLooks(S.occ, S.outfit, face.skin).map((l) => ({ ...l, steps: blushByFormat(linerFollowsLip(withShelf(withBlush(l.id, l.steps), shelf))) }));
   S.sel = Math.min(S.sel, S.looks.length - 1);
@@ -471,8 +541,7 @@ async function takeShot() {
   c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
   if (!prefs.calm) await new Promise((r) => setTimeout(r, 220)); // let the flash show
   closeShot();
-  await useSelfie(c.toDataURL('image/jpeg', 0.9));
-  $('toneCard').scrollIntoView?.({ behavior: prefs.calm ? 'auto' : 'smooth', block: 'start' });
+  if (await useSelfie(c.toDataURL('image/jpeg', 0.9))) $('toneCard').scrollIntoView?.({ behavior: prefs.calm ? 'auto' : 'smooth', block: 'start' });
 }
 $('shotTake').onclick = takeShot;
 
@@ -1107,16 +1176,25 @@ $('resetBtn').onclick = () => {
     return;
   }
   disarmReset();
-  store.del('photo'); store.del('shelf'); shelf = []; face = null; S.look = null; S.looks = []; $('resetMsg').textContent = t('set.resetDone');
+  store.del('photo'); store.del('photoLm'); store.del('shelf'); shelf = []; face = null; S.look = null; S.looks = []; $('resetMsg').textContent = t('set.resetDone');
 };
 function disarmReset() { clearTimeout(resetArm); resetArm = 0; $('resetBtn').textContent = t('set.reset'); $('resetBtn').classList.remove('danger'); if ($('resetMsg').textContent === t('set.resetHint')) $('resetMsg').textContent = ''; }
 
 // ---------- start ----------
+const saved = store.get('photo', null);
+waking = !!saved;
 applyPrefs(); applyLang(); drawTabs(); route();
 window.__mkUp = true; // index.html explains itself when this line is never reached
-const saved = store.get('photo', null);
 if (saved) {
-  $('homeStatus').innerHTML = `<span class="spin" aria-hidden="true"></span> ${esc(t('home.analyzing'))}`;
-  loadFace(saved).then((f) => { face = f; $('homeStatus').textContent = ''; route(); }).catch(() => ($('homeStatus').textContent = ''));
+  (async () => {
+    let f = await wakeFace(saved).catch(() => null);
+    if (!f) {
+      $('homeStatus').innerHTML = `<span class="spin" aria-hidden="true"></span> ${esc(t('wait.waking'))}`;
+      f = await loadFace(saved).catch((e) => (console.error(e), null));
+      if (f) keepFace(saved, f);
+    } else setTimeout(() => engineFiles().catch(() => {}), 2500); // the mirror needs the engine; fetch it quietly
+    waking = false; $('homeStatus').textContent = '';
+    if (!face && f && !lastTry) face = f;
+    if (!lastTry) showView();
+  })();
 }
-

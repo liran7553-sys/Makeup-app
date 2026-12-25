@@ -51,6 +51,22 @@ section[data-view]{display:none}section[data-view].on{display:block}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
 .face{width:100%;aspect-ratio:4/5;border-radius:18px;background:var(--soft);display:block;object-fit:cover}
+/* her photo while the engine loads, or when no face was found */
+.facebox{position:relative;border-radius:18px;overflow:hidden}
+.wait{position:absolute;inset-inline:0;bottom:0;padding:64px 22px 24px;color:#fff;background:linear-gradient(180deg,rgba(15,11,13,0),rgba(15,11,13,.74) 64px,rgba(15,11,13,.94))}
+.wait p{margin:0}
+.wait .w-t{font:300 1.6em/1.2 var(--serif)}
+.wait .w-b{font-size:.94em;line-height:1.5;margin-top:6px;color:#F0E6DF}
+.w-bar{height:4px;border-radius:2px;margin-top:18px;background:rgba(255,255,255,.28);overflow:hidden}
+.w-bar i{display:block;height:100%;background:#E8CFA9;transform:scaleX(0);transform-origin:left;transition:transform .3s linear}
+[dir=rtl] .w-bar i{transform-origin:right}
+.w-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.w-row button,.w-row .btn{flex:1 1 130px;margin:0;font-size:.94em;padding-inline:14px;background:#FFFCF9;color:#1C1418;border-color:#FFFCF9}
+.w-row .ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.wait :focus-visible{outline-color:#E8CFA9}
+.busy .face{animation:wIn .42s var(--ease)}
+@keyframes wIn{from{opacity:0}to{opacity:1}}
+:root.contrast .wait{background:#000}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 18px}
 .chip{min-height:48px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
 .chip[aria-pressed=true],.chip[aria-checked=true]{border-color:var(--ink);background:var(--ink);color:var(--card)}
@@ -377,7 +393,7 @@ dialog.sheet[open]{display:flex}
       <p class="meta" style="margin-top:12px" data-i="home.privacy"></p>
       <p id="homeStatus" role="status"></p>
     </div>
-    <div><canvas id="avatar" class="face" aria-label=""></canvas></div>
+    <div id="faceBox" class="facebox"><canvas id="avatar" class="face" aria-label=""></canvas><div id="wait" class="wait hidden"></div></div>
   </div>
   <section id="toneCard" class="card tone hidden" aria-labelledby="toneT"></section>
   <div class="card">
