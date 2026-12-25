@@ -43,6 +43,7 @@ function applyPrefs() {
 }
 const announce = (m) => { $('live').textContent = ''; setTimeout(() => ($('live').textContent = m), 30); };
 const canSpeak = 'speechSynthesis' in window;
+const hush = () => { if (canSpeak) speechSynthesis.cancel(); };
 function speak(text) {
   if (!canSpeak) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = L.speech; speechSynthesis.speak(u); } catch {}
@@ -67,7 +68,7 @@ function showView() {
   const v = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
   document.querySelectorAll('section[data-view]').forEach((s) => s.classList.toggle('on', s.dataset.view === v));
   document.querySelectorAll('#tabs a').forEach((a) => (a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  if (v !== 'together') { stopCam(); stopAnim(); }
+  if (v !== 'together') { stopCam(); stopAnim(); hush(); }
   ({ home: drawHome, looks: drawLooks, together: drawTogether, shelf: drawShelf, prefs: drawPrefs })[v]();
 }
 addEventListener('hashchange', route);
@@ -438,7 +439,7 @@ $('lookList').addEventListener('scroll', () => {
     if (r.scrollWidth > r.clientWidth + 4) selectLook(best);
   }, 90);
 }, { passive: true });
-$('lbStart').onclick = () => { const l = S.looks[S.sel]; if (!l) return; S.look = l; S.look.picks = {}; S.step = 0; location.hash = 'together'; };
+$('lbStart').onclick = () => { const l = S.looks[S.sel]; if (!l) return; S.look = l; S.look.picks = {}; S.step = 0; dryEnd = 0; document.querySelector('#togMain .panel').scrollTop = 0; location.hash = 'together'; };
 
 // ---------- camera ----------
 async function openCam() {
@@ -770,19 +771,20 @@ function drawStep(sayIt) {
     ${has('step.' + s.k + '.why') ? `<p class="why"><b>${esc(t('tog.why'))}</b>${esc(t('step.' + s.k + '.why'))}</p>` : ''}
     ${s.cat === 'setting' ? `<div class="dry"><button class="ghost" id="dryBtn">${esc(t('dry.start'))}</button><span class="dry-ring hidden" id="dryRing" role="timer" aria-live="off"><b id="dryN">30</b></span><span id="dryMsg"></span></div>` : ''}`;
   stopDry();
-  if (s.cat === 'setting') $('dryBtn').onclick = startDry;
+  if (s.cat === 'setting') { $('dryBtn').onclick = () => { dryEnd = 0; startDry(); }; if (dryEnd > Date.now()) startDry(); }
   drawFan(s, i);
   animate();
   if (sayIt) { announce(t('tog.step', { a: i + 1, b: n }) + ': ' + t('step.' + s.k)); if (prefs.speak) speak(stepSpeech(s)); }
 }
 // Setting spray: 30 seconds hands off, counted down in a ring.
-let dryT = 0;
+// The end time is kept, so choosing another spray does not start the count again (QA-224).
+let dryT = 0, dryEnd = 0;
 const stopDry = () => clearInterval(dryT);
 function startDry() {
   stopDry();
-  const ring = $('dryRing'), n = $('dryN'), msg = $('dryMsg'), end = Date.now() + 30000;
+  const ring = $('dryRing'), n = $('dryN'), msg = $('dryMsg'), resumed = dryEnd > 0, end = dryEnd = dryEnd || Date.now() + 30000;
   ring.classList.remove('hidden'); $('dryBtn').classList.add('hidden');
-  msg.textContent = t('dry.wait'); announce(t('dry.wait'));
+  msg.textContent = t('dry.wait'); if (!resumed) announce(t('dry.wait'));
   const tick = () => {
     if (!ring.isConnected) return stopDry();
     const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
@@ -857,10 +859,19 @@ $('fanBox').addEventListener('click', (e) => {
   $('fanBox').querySelector(`[data-pid="${CSS.escape(p.id)}"]`)?.focus();
   announce(picks[S.step] ? p.brand + ' ' + pname(p) : t('fan.cleared'));
 });
-const go = (d) => { S.step = Math.max(0, Math.min(S.look.steps.length, S.step + d)); drawStep(true); };
+// A new step starts from its top: the mirror and the title, not wherever she had scrolled to (QA-220).
+// The previous step's voice stops with it (QA-223).
+function goTo(i) {
+  S.step = Math.max(0, Math.min(S.look.steps.length, i));
+  hush(); dryEnd = 0;
+  drawStep(true);
+  document.querySelector('#togMain .panel').scrollTop = 0;
+  if (scrollY) window.scrollTo({ top: 0, behavior: prefs.calm ? 'auto' : 'smooth' });
+}
+const go = (d) => goTo(S.step + d);
 $('nextBtn').onclick = () => { if (S.step >= S.look.steps.length) { location.hash = 'looks'; return; } go(1); };
 $('prevBtn').onclick = () => go(-1);
-$('againBtn').onclick = () => { if (S.step >= S.look.steps.length) { S.step = 0; drawStep(true); return; } stepT0 = performance.now(); animate(); announce(t('tog.again')); };
+$('againBtn').onclick = () => { if (S.step >= S.look.steps.length) { goTo(0); return; } stepT0 = performance.now(); animate(); announce(t('tog.again')); };
 $('readBtn').onclick = () => { const s = S.look.steps[S.step]; speak(s ? stepSpeech(s) : t('tog.done')); };
 addEventListener('keydown', (e) => {
   if (!$('togMain').offsetParent || /INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) return;
