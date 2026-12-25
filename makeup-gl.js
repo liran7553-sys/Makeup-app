@@ -147,8 +147,11 @@ void main(){ vec2 t=gl_FragCoord.xy/uRes; vec3 b=texture2D(uPrev,t).rgb; float m
 
 let G = null;
 function setup() {
+  // the browser may close the GPU context (memory, a sleeping phone); everything went black until a reload (QA-20)
+  if (G && G.gl.isContextLost()) G = null;
   if (G !== null) return G;
   const c = document.createElement('canvas');
+  c.addEventListener('webglcontextlost', () => setTimeout(() => dispatchEvent(new Event('makeup-lost')), 300)); // still pictures repaint once
   const gl = c.getContext('webgl', { premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: true });
   if (!gl) return (G = false);
   const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -249,6 +252,7 @@ export function renderGL(ctx, src, lmNorm, steps, upto, view, mirror) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.useProgram(g0.copy); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, g0.fb[cur].t);
   gl.uniform1i(gl.getUniformLocation(g0.copy, 'uPrev'), 0); gl.uniform2f(gl.getUniformLocation(g0.copy, 'uRes'), W, H); quad(g0.copy);
+  if (gl.isContextLost()) return false; // lost while drawing: the 2D painter takes this frame
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.drawImage(g0.c, 0, 0); ctx.restore();
   return true;
 }

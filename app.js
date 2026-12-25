@@ -656,7 +656,7 @@ function powderFor() {
 }
 
 // ---------- together (live mirror + avatar step by step) ----------
-let cam = null, raf = 0, lastLm = null, miss = 0, frames = [], liveSize = 1, stepT0 = performance.now(), base = null, baseKey = '';
+let cam = null, raf = 0, lastLm = null, seen = 0, frames = [], liveSize = 1, stepT0 = performance.now(), base = null, baseKey = '';
 const MODES = ['guide', 'preview', 'full'];
 const LIGHTS = ['day', 'eve', 'flash'];
 function lookSteps() {
@@ -869,25 +869,40 @@ addEventListener('keydown', (e) => {
 });
 
 function camError(key) { const n = $('camNote'); n.textContent = t(key); n.classList.remove('hidden'); }
+let camTry = 0; // each press of the button, and each stop, makes the attempts before it stale
+function resetCamBtn() { const b = $('camStart'); b.disabled = false; b.textContent = t('tog.camera'); b.classList.remove('hidden'); }
 async function startCam() {
   $('camNote').classList.add('hidden');
-  const btn = $('camStart'); btn.disabled = true; btn.innerHTML = `<span class="spin" aria-hidden="true"></span> ${esc(t('cam.loading'))}`;
+  const mine = ++camTry, btn = $('camStart'); btn.disabled = true; btn.innerHTML = `<span class="spin" aria-hidden="true"></span> ${esc(t('cam.loading'))}`;
+  let st = null, engineStep = false;
   try {
-    cam = await openCam();
-    const v = $('cam'); v.srcObject = cam; await v.play();
-    if (!videoEngine) videoEngine = await makeEngine('VIDEO');
+    st = await openCam();
+    if (mine === camTry) {
+      cam = st;
+      const v = $('cam'); v.srcObject = st; await v.play();
+      engineStep = true;
+      if (!videoEngine) videoEngine = await makeEngine('VIDEO');
+    }
   } catch (e) {
-    console.error(e); stopStream(cam); cam = null;
-    camError(e.key || 'cam.fail');
-    btn.disabled = false; btn.textContent = t('tog.camera');
+    stopStream(st);
+    if (mine !== camTry) return; // she already left or tried again (QA-110)
+    console.error(e); cam = null; resetCamBtn(); base = null;
+    // QA-271: the camera opened and only the engine is missing: that is the network, not the camera
+    camError(e.key || (engineStep ? 'cam.engine' : 'cam.fail'));
+    animate();
     return;
   }
-  if (!$('togMain').offsetParent) { stopCam(); return; } // left the page while loading
+  // left the page or the app while it was loading, so this stream is not the mirror any more (QA-110, QA-111)
+  if (mine !== camTry || cam !== st) { stopStream(st); return; }
+  if (!$('togMain').offsetParent) { stopCam(); return; }
+  // QA-113: the camera was unplugged or taken by another app: say so, and offer to start it again
+  st.getVideoTracks()[0]?.addEventListener('ended', () => { if (cam !== st) return; stopCam(); camError('cam.ended'); if (S.look && face) drawStep(); });
   btn.classList.add('hidden'); btn.disabled = false;
   $('camBtn').textContent = t('tog.cameraOn'); $('camBtn').classList.remove('hidden');
   $('mirrorLab').textContent = t('tog.mirror');
   announce(t('tog.mirror'));
-  lastLm = null; miss = 0; frames = []; tween.cur = null;
+  if (S.step >= S.look.steps.length) drawStep(); // QA-92: the end screen switches from before/after to her live face
+  lastLm = null; seen = 0; frames = []; tween.cur = null;
   stopAnim();
   const v = $('cam'), c = $('mirror'), x = c.getContext('2d'), cb = $('mirrorBefore'), xb = cb.getContext('2d');
   let lastTs = -1;
@@ -898,10 +913,10 @@ async function startCam() {
     const t0 = performance.now(), ts = Math.max(lastTs + 1, Math.round(t0)); lastTs = ts;
     const lm = videoEngine.detectForVideo(v, ts).faceLandmarks?.[0];
     if (lm) {
-      miss = 0;
+      seen = t0;
       // light smoothing so the makeup does not shake
       lastLm = lastLm ? lm.map((p, j) => ({ x: lastLm[j].x * 0.35 + p.x * 0.65, y: lastLm[j].y * 0.35 + p.y * 0.65, z: p.z })) : lm;
-    } else if (++miss > 12) lastLm = null;
+    } else if (t0 - seen > 350) lastLm = null; // by time, not frames: a slow phone left makeup hanging in the air (QA-191)
     const W = Math.round(480 * liveSize), H = Math.round(640 * liveSize);
     if (c.width !== W || c.height !== H) { c.width = W; c.height = H; cb.width = W; cb.height = H; }
     const view = mirrorView(W, H, v.videoWidth, v.videoHeight, lastLm, true);
@@ -1041,14 +1056,24 @@ $('camStart').onclick = startCam;
 $('camBtn').onclick = () => { stopCam(); base = null; drawStep(); };
 function stopCam() {
   cancelAnimationFrame(raf);
+  camTry++; resetCamBtn(); $('camNote').classList.add('hidden');
   if (!cam) return;
   stopStream(cam); cam = null;
   $('camBtn').classList.add('hidden');
-  $('camStart').classList.remove('hidden'); $('camStart').textContent = t('tog.camera');
   $('faceLost').classList.add('hidden');
   base = null;
 }
 addEventListener('pagehide', stopCam);
+// QA-20: the GPU context was closed under us. The live mirror recovers on its next frame; still pictures need a repaint.
+addEventListener('makeup-lost', () => {
+  if (!face) return;
+  if ($('avatar').offsetParent && !$('faceBox').classList.contains('busy')) paint($('avatar'), [], 0);
+  S.looks.forEach((l, i) => { if ($('lk' + i)) { paint($('lk' + i), l.steps, l.steps.length, face, 560); paint($('lkb' + i), [], 0, face, 560); } });
+  if (S.look && $('togMain').offsetParent) {
+    for (const id of ['avatar2', 'avatar3']) paint($(id), S.look.steps, Math.min(S.look.steps.length, S.step + 1));
+    base = null; animate();
+  }
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden && cam) { stopCam(); if (S.look && face) drawStep(); } });
 
 // ---------- shelf ----------

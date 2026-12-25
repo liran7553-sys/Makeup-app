@@ -179,6 +179,7 @@ label.linkish:focus-within{outline:3px solid var(--accent)}
 .compare .fmap{display:none}
 .eyebox .chips{margin:-2px 0 6px}
 .lost{position:absolute;inset-inline:14px;inset-block-start:60px;margin:0;padding:10px 14px;text-align:center;border-radius:14px;z-index:4}
+.camnote{inset-block-start:114px;background:rgba(15,11,13,.86)}
 .camstart{position:absolute;inset-inline:0;margin-inline:auto;width:max-content;inset-block-start:60px;min-height:46px;font-size:15px;white-space:nowrap;z-index:4;background:#FFFCF9;color:#1C1418;border-color:#FFFCF9;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .light{position:absolute;inset-block-end:16px;left:14px;display:flex;gap:4px;padding:5px;z-index:4}
 .light button{min-height:38px;padding:0 13px;border:0;background:transparent;color:#fff;font-size:13px}
@@ -435,7 +436,7 @@ dialog.sheet[open]{display:flex}
       <span class="lab glass" id="mirrorLab"></span>
       <button id="fmap" class="fmap hidden" data-i-label="tog.map"><canvas id="fmapC" aria-hidden="true"></canvas></button>
       <p id="faceLost" class="lost glass hidden" role="status" data-i="cam.noFace"></p>
-      <p id="camNote" class="lost glass hidden" role="alert"></p>
+      <p id="camNote" class="lost camnote glass hidden" role="alert"></p>
       <button id="camStart" class="big camstart" data-i="tog.camera"></button>
       <div class="light glass" id="light" role="group" data-i-label="light.label"></div>
       <div class="pip"><canvas id="avatar2" role="img" aria-labelledby="pipLab"></canvas><span id="pipLab" data-i="tog.avatar"></span></div>
