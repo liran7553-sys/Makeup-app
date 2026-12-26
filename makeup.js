@@ -291,7 +291,10 @@ function eyeRole(lx, g, _, s, c, put, faceW, a) {
   switch (s.role) {
     case 'transition': put('multiply', 0.55 * a, faceW * 0.03); put('color', 0.22 * a, faceW * 0.03); break;
     case 'depth': put('multiply', 0.72 * a, faceW * 0.024); put('color', 0.25 * a, faceW * 0.024); put('multiply', 0.3 * a, faceW * 0.04); break;
-    case 'lid': put('multiply', 0.45 * a, faceW * 0.01); put('color', 0.35 * a, faceW * 0.01); put('screen', 0.28 * a, faceW * 0.016); break;
+    case 'lid':
+      if (s.lift) { put('source-over', 0.3 * a, faceW * 0.012); put('screen', 0.2 * a, faceW * 0.016); break; }
+      if (!s.shimmer) { put('multiply', 0.5 * a, faceW * 0.012); put('color', 0.35 * a, faceW * 0.012); break; }
+      put('multiply', 0.45 * a, faceW * 0.01); put('color', 0.35 * a, faceW * 0.01); put('screen', 0.28 * a, faceW * 0.016); break;
     case 'highlight': put('screen', 0.38 * a, faceW * 0.016); break;
   }
 }
