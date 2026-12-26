@@ -376,6 +376,34 @@ dialog.sheet[open]{display:flex}
   .lb-cap h2{font-size:36px}
   .lb-pager{padding:14px 0 0}
 }
+/* Landscape phone (and desktop at 200% zoom): mirror beside the instructions, never above them. Closes QA-38. */
+@media (max-width:999px) and (max-height:599px) and (min-aspect-ratio:5/4){
+  body:has(section[data-view=together].on){--rail:56px;padding:0;overflow:hidden}
+  body:has(section[data-view=together].on) header.top{display:none}
+  body:has(section[data-view=together].on) nav.tabs{inset-block:0;inset-inline:0 auto;width:var(--rail);flex-direction:column;justify-content:center;gap:4px;padding:0;border-top:0;border-inline-end:1px solid var(--line)}
+  body:has(section[data-view=together].on) nav.tabs a{flex:0 0 56px;min-height:0;justify-content:center;padding:0;font-size:0}
+  body:has(section[data-view=together].on) nav.tabs a[aria-current=page]::after{inset-block:14px;inset-inline:0 auto;width:3px;height:auto}
+  main:has(section[data-view=together].on){margin-inline-start:var(--rail)}
+  .atelier{grid-template-columns:minmax(0,1fr) clamp(264px,36vw,340px);height:100vh;height:100dvh}
+  .stage{aspect-ratio:auto;height:100%;max-height:none}
+  .panel{margin:0;border-radius:0;box-shadow:none;border-inline-start:1px solid var(--line);overflow:auto;padding:14px 16px 0}
+  .prog{margin-bottom:8px}.eyebrow{margin-bottom:4px}
+  .step h2{font-size:1.4em;margin-bottom:4px}
+  .how li{padding:7px 0;line-height:1.45}
+  .actions{bottom:0;margin-inline:-16px;margin-top:10px;padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+  .actions button{min-height:48px;padding-inline:12px}
+  .pip{width:auto;height:min(38%,150px)}
+  .fmap{width:58px;height:72px}
+  .camstart{inset:auto auto 16px 14px;margin:0;padding-inline:18px}
+  .stage:has(.camstart:not(.hidden)) .light{display:none}
+}
+/* very small phones: the avatar window waits until the camera is on, so it never sits on the button,
+   and then stays small enough to leave the light buttons free */
+@media (max-width:639px) and (max-height:599px) and (min-aspect-ratio:5/4){
+  .stage:has(.camstart:not(.hidden)) .pip{display:none}
+  .pip{height:96px;right:10px}
+  .light{left:10px}.light button{padding-inline:9px}
+}
 .hidden{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:r 1s linear infinite}
