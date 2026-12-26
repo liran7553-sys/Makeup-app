@@ -9,7 +9,7 @@ const base = (skin) => [
   { k: 'powder', cat: 'powder', c: '#f3e6dc', min: 2 }
 ];
 // Last step of every look: setting spray, X then T, then 30 seconds hands off (agents 2026-12-20 20:13-20:27).
-// Cream sculpt in stripes, before the powder (Liran 2026-12-26, after alexsiss.b; shades: makeup artist
+// Cream sculpt in stripes, before the powder (Liran 2026-12-26; shades: makeup artist
 // 2026-12-26 00:27). Clearly deeper and warmer than the skin, so it needs blending. Very deep skin is
 // shaped with light only: no real shade is deep enough to show as a shadow.
 const sculpt = (skin, a = 1) => (luma(skin) < 62 ? [] : [{ k: 'contour', cat: 'bronzer', c: mix(skin, '#8a4a2c', 0.5), a, min: 4 }]);
