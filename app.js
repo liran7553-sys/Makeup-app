@@ -774,6 +774,7 @@ function drawStep(sayIt) {
   const np = parts(), more = np && S.part < np - 1;
   $('nextBtn').textContent = t(done ? 'tog.otherLook' : more ? (S.part === np - 2 ? 'part.toBlend' : 'part.next') : i === n - 1 ? 'tog.finish' : 'tog.next');
   $('againBtn').textContent = t(done ? 'tog.restart' : 'tog.again');
+  $('stage').classList.toggle('paced', !!np);
   $('stage').classList.toggle('compare', S.mode !== 'guide' || (done && !cam));
   if (done) {
     $('step').innerHTML = `<p class="eyebrow">${esc(t('look.' + S.look.id))}</p><h2>${esc(t('tog.done'))}</h2><p>${esc(t(cam ? 'tog.doneCam' : 'tog.doneB'))}</p>`;
@@ -802,6 +803,7 @@ function partList(s, n) {
     <ol class="parts">${Array.from({ length: n }, (_, j) => `<li><button data-part="${j}" class="${j < S.part ? 'd' : ''}"${j === S.part ? ' aria-current="step"' : ''}>${esc(t(`step.${s.k}.n${j + 1}`))}</button></li>`).join('')}</ol>`;
 }
 function setPart(j) {
+  hush(); // the voice of the part she left must not talk over this one
   const back = document.activeElement?.dataset?.part != null;
   S.part = j; drawStep(); stepTop();
   if (back) $('step').querySelector('[aria-current]')?.focus({ preventScroll: true });
@@ -895,8 +897,8 @@ $('fanBox').addEventListener('click', (e) => {
 });
 // A new step starts from its top: the mirror and the title, not wherever she had scrolled to (QA-220).
 // The previous step's voice stops with it (QA-223).
-function goTo(i) {
-  S.step = Math.max(0, Math.min(S.look.steps.length, i)); S.part = 0;
+function goTo(i, fromEnd) {
+  S.step = Math.max(0, Math.min(S.look.steps.length, i)); S.part = fromEnd ? Math.max(0, parts() - 1) : 0;
   hush(); dryEnd = 0;
   drawStep(true);
   stepTop();
@@ -906,7 +908,7 @@ function stepTop() {
   if (scrollY) window.scrollTo({ top: 0, behavior: prefs.calm ? 'auto' : 'smooth' });
 }
 // in a step with parts, next and back move one part before they move one step
-function go(d) { const n = parts(), j = S.part + d; if (n && j >= 0 && j < n) setPart(j); else goTo(S.step + d); }
+function go(d) { const n = parts(), j = S.part + d; if (n && j >= 0 && j < n) setPart(j); else goTo(S.step + d, d < 0); }
 $('nextBtn').onclick = () => { if (S.step >= S.look.steps.length) { location.hash = 'looks'; return; } go(1); };
 $('prevBtn').onclick = () => go(-1);
 $('againBtn').onclick = () => { if (S.step >= S.look.steps.length) { goTo(0); return; } stepT0 = performance.now(); animate(); announce(t('tog.again')); };
