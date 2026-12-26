@@ -1,6 +1,7 @@
 import { render, meshReady, drawGuide, lightOf, measureSkin, faceCrop, focusBox, maxZoom, EYE_CATS } from './makeup.js';
 import { hexLab, labHex, dE, describeSkin } from './color.js';
-import { buildLooks, withShelf, mix, OCCASIONS, OUTFITS, META, MOTION } from './looks.js';
+import { buildLooks, withShelf, sculptShades, mix, OCCASIONS, OUTFITS, META, MOTION } from './looks.js';
+import { lessonParts } from './brush.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -20,7 +21,7 @@ if (!prefs.calmSet) prefs.calm = sysCalm.matches;
 // QA-70: before the fix every product without a chosen colour was saved as #c46a6a. Only lipstick-like
 // products could plausibly be that colour; elsewhere it is the old default, so drop it.
 let shelf = store.get('shelf', []).map((p) => (p.color === '#c46a6a' && !['lipstick', 'lipliner', 'blush'].includes(p.cat) ? { ...p, color: '' } : p));
-const S = { occ: 'dinner', outfit: 'black', looks: [], look: null, sel: 0, step: 0, mode: 'guide', light: 'day', cut: 50, eye: 0, focus: true };
+const S = { occ: 'dinner', outfit: 'black', looks: [], look: null, sel: 0, step: 0, part: 0, mode: 'guide', light: 'day', cut: 50, eye: 0, focus: true };
 
 // ---------- i18n ----------
 const langs = window.I18N;
@@ -322,7 +323,7 @@ function lookProducts(l) {
     if (s.cat === 'powder' || seen.has(s.k)) continue;
     seen.add(s.k);
     if (s.own) { out.push({ own: s.own, s }); continue; }
-    const p = s.rec || products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0];
+    const p = s.rec || (s.cat === 'bronzer' ? sculptShades(products, s.skin)[0] : products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0]);
     if (p) out.push({ p, s }); // no real product yet (e.g. mascara): leave it out rather than show an empty "coming soon" card
   }
   // keep one card per category for the same product (both concealer jobs can share a shade)
@@ -352,7 +353,7 @@ function drawLookDetail() {
 function sheetItems(l) {
   const out = [];
   l.steps.forEach((s, i) => {
-    const it = s.own ? { s, i, own: s.own } : { s, i, p: s.pick || s.rec || (s.cat === 'setting' ? shadesFor(s)[0] : products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0]) };
+    const it = s.own ? { s, i, own: s.own } : { s, i, p: s.pick || s.rec || (s.cat === 'setting' ? shadesFor(s)[0] : s.cat === 'bronzer' ? sculptShades(products, s.skin)[0] : products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0]) };
     // the same product in two steps in a row (both concealer jobs) is one row: "steps 2 and 3"
     const prev = out.at(-1), key = (x) => x.own || x.p?.id;
     if (prev && key(it) && key(prev) === key(it) && prev.s.cat === s.cat) { prev.also = i; return; }
@@ -439,7 +440,7 @@ $('lookList').addEventListener('scroll', () => {
     if (r.scrollWidth > r.clientWidth + 4) selectLook(best);
   }, 90);
 }, { passive: true });
-$('lbStart').onclick = () => { const l = S.looks[S.sel]; if (!l) return; S.look = l; S.look.picks = {}; S.step = 0; dryEnd = 0; document.querySelector('#togMain .panel').scrollTop = 0; location.hash = 'together'; };
+$('lbStart').onclick = () => { const l = S.looks[S.sel]; if (!l) return; S.look = l; S.look.picks = {}; S.step = 0; S.part = 0; dryEnd = 0; document.querySelector('#togMain .panel').scrollTop = 0; location.hash = 'together'; };
 
 // ---------- camera ----------
 async function openCam() {
@@ -583,8 +584,7 @@ function shadesFor(step) {
   }
   if (step.cat === 'bronzer') {
     // sculpting is done with a cream, in a shade clearly deeper than her skin
-    const cream = list.filter((p) => /cream|stick|wand/.test(p.format || '') && p.role !== 'bronze');
-    return (cream.length ? cream : list).sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
+    return sculptShades(list, step.skin || face?.skin || step.c).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
   }
   if (step.cat === 'eyeshadow' || step.cat === 'brows') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
   else if ((step.cat === 'foundation' || step.cat === 'concealer') && face) list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
@@ -648,8 +648,8 @@ function blushByFormat(steps) {
   return out;
 }
 function withBlush(look, steps) {
-  const p = blushFor(look)[0], h = highlighterFor()[0], pw = powderFor();
-  return steps.map((s) => (s.cat === 'blush' && p ? { ...s, c: p.hex, rec: p } : s.cat === 'highlighter' && h ? { ...s, c: h.hex, rec: h } : s.cat === 'powder' ? { ...s, ...pw } : s));
+  const p = blushFor(look)[0], h = highlighterFor()[0], pw = powderFor(), sc = toneKnown() ? sculptShades(products, face.skin)[0] : null;
+  return steps.map((s) => (s.cat === 'bronzer' && sc ? { ...s, c: sc.hex, rec: sc } : s.cat === 'blush' && p ? { ...s, c: p.hex, rec: p } : s.cat === 'highlighter' && h ? { ...s, c: h.hex, rec: h } : s.cat === 'powder' ? { ...s, ...pw } : s));
 }
 // Powder by skin depth (makeup artist, 2026-12-21 08:27 #3): white translucent powder turns grey on
 // tan and deep skin and flashes back white in photos, so deeper skin gets a warm tinted powder.
@@ -741,7 +741,9 @@ function paintMirror() {
   x.drawImage(base, 0, 0);
   if (guide) drawGuide(x, img, face.lm, guide, view, false, (performance.now() - stepT0) / 1000, prefs.calm, guideEye(guide), guideOpt());
 }
-const guideOpt = () => ({ browLabels: [t('brow.start'), t('brow.arch'), t('brow.end')] });
+const guideOpt = () => ({ browLabels: [t('brow.start'), t('brow.arch'), t('brow.end')], halfLabels: [t('part.soft'), t('part.line')], skin: face?.skin, part: parts() ? S.part : null });
+// a step taught in parts (cream sculpt): one kind of stripe at a time, at her pace
+const parts = () => lessonParts(S.look?.steps[S.step]);
 let anim = 0;
 function animate() {
   cancelAnimationFrame(anim);
@@ -765,7 +767,8 @@ function drawStep(sayIt) {
   // QA-37: at the end the two buttons become "start again" and "another look", never greyed out
   $('nextBtn').disabled = false;
   $('againBtn').disabled = false;
-  $('nextBtn').textContent = t(done ? 'tog.otherLook' : i === n - 1 ? 'tog.finish' : 'tog.next');
+  const np = parts(), more = np && S.part < np - 1;
+  $('nextBtn').textContent = t(done ? 'tog.otherLook' : more ? (S.part === np - 2 ? 'part.toBlend' : 'part.next') : i === n - 1 ? 'tog.finish' : 'tog.next');
   $('againBtn').textContent = t(done ? 'tog.restart' : 'tog.again');
   $('stage').classList.toggle('compare', S.mode !== 'guide' || (done && !cam));
   if (done) {
@@ -776,10 +779,11 @@ function drawStep(sayIt) {
     return;
   }
   const s = steps[i], how = splitHow(t(s.bk || 'step.' + s.k + '.b'));
-  $('step').innerHTML = `<p class="eyebrow">${esc(t('tog.step', { a: i + 1, b: n }))} · ${esc(t('cat.' + s.cat))} · ${esc(t('common.minutes', { n: s.min }))}</p>
-    <h2>${esc(t('step.' + s.k))}</h2>
-    ${motionChip(s)}
-    <ol class="how${how.length < 2 ? ' one' : ''}">${how.map((h) => `<li>${esc(h)}</li>`).join('')}</ol>
+  $('step').classList.toggle('paced', !!np);
+  $('step').innerHTML = `<p class="eyebrow">${esc(t('tog.step', { a: i + 1, b: n }))} · ${esc(np ? t(`step.${s.k}.t`) + ' · ' + t('part.of', { a: S.part + 1, b: np }) : t('cat.' + s.cat) + ' · ' + t('common.minutes', { n: s.min }))}</p>
+    <h2>${esc(t(np ? `step.${s.k}.h${S.part + 1}` : 'step.' + s.k))}</h2>
+    ${np ? '' : motionChip(s)}
+    ${np ? partList(s, np) : `<ol class="how${how.length < 2 ? ' one' : ''}">${how.map((h) => `<li>${esc(h)}</li>`).join('')}</ol>`}
     ${has('step.' + s.k + '.why') ? `<p class="why"><b>${esc(t('tog.why'))}</b>${esc(t('step.' + s.k + '.why'))}</p>` : ''}
     ${s.cat === 'setting' ? `<div class="dry"><button class="ghost" id="dryBtn">${esc(t('dry.start'))}</button><span class="dry-ring hidden" id="dryRing" role="timer" aria-live="off"><b id="dryN">30</b></span><span id="dryMsg"></span></div>` : ''}`;
   stopDry();
@@ -788,6 +792,19 @@ function drawStep(sayIt) {
   animate();
   if (sayIt) { announce(t('tog.step', { a: i + 1, b: n }) + ': ' + t('step.' + s.k)); if (prefs.speak) speak(stepSpeech(s)); }
 }
+// The part she is on, large; all the parts under it, so she can jump back to one.
+function partList(s, n) {
+  return `<p class="part">${esc(t(`step.${s.k}.p${S.part + 1}`))}</p>
+    <ol class="parts">${Array.from({ length: n }, (_, j) => `<li><button data-part="${j}" class="${j < S.part ? 'd' : ''}"${j === S.part ? ' aria-current="step"' : ''}>${esc(t(`step.${s.k}.n${j + 1}`))}</button></li>`).join('')}</ol>`;
+}
+function setPart(j) {
+  const back = document.activeElement?.dataset?.part != null;
+  S.part = j; drawStep(); stepTop();
+  if (back) $('step').querySelector('[aria-current]')?.focus({ preventScroll: true });
+  const s = S.look.steps[S.step], txt = t('part.of', { a: j + 1, b: parts() }) + '. ' + t(`step.${s.k}.p${j + 1}`);
+  announce(txt); if (prefs.speak) speak(txt);
+}
+$('step').addEventListener('click', (e) => { const b = e.target.closest('[data-part]'); if (b) setPart(+b.dataset.part); });
 // Setting spray: 30 seconds hands off, counted down in a ring.
 // The end time is kept, so choosing another spray does not start the count again (QA-224).
 let dryT = 0, dryEnd = 0;
@@ -806,7 +823,7 @@ function startDry() {
   tick(); dryT = setInterval(tick, 250);
 }
 const has = (key) => !!(L.s[key] ?? langs.he.s[key]);
-const stepSpeech = (s) => [t('step.' + s.k), t(s.bk || 'step.' + s.k + '.b'), has('step.' + s.k + '.why') ? t('step.' + s.k + '.why') : ''].filter(Boolean).join('. ');
+const stepSpeech = (s) => lessonParts(s) ? [t('step.' + s.k), t(`step.${s.k}.p${S.part + 1}`)].join('. ') : [t('step.' + s.k), t(s.bk || 'step.' + s.k + '.b'), has('step.' + s.k + '.why') ? t('step.' + s.k + '.why') : ''].filter(Boolean).join('. ');
 // A small animated icon of the hand movement: a dot travelling along the stroke, or taps.
 const MOTION_SVG = {
   tap: { taps: [[13, 18], [24, 12], [35, 18]] }, dot: { taps: [[24, 16]] }, press: { taps: [[17, 16], [31, 16]], press: true },
@@ -875,13 +892,17 @@ $('fanBox').addEventListener('click', (e) => {
 // A new step starts from its top: the mirror and the title, not wherever she had scrolled to (QA-220).
 // The previous step's voice stops with it (QA-223).
 function goTo(i) {
-  S.step = Math.max(0, Math.min(S.look.steps.length, i));
+  S.step = Math.max(0, Math.min(S.look.steps.length, i)); S.part = 0;
   hush(); dryEnd = 0;
   drawStep(true);
+  stepTop();
+}
+function stepTop() {
   document.querySelector('#togMain .panel').scrollTop = 0;
   if (scrollY) window.scrollTo({ top: 0, behavior: prefs.calm ? 'auto' : 'smooth' });
 }
-const go = (d) => goTo(S.step + d);
+// in a step with parts, next and back move one part before they move one step
+function go(d) { const n = parts(), j = S.part + d; if (n && j >= 0 && j < n) setPart(j); else goTo(S.step + d); }
 $('nextBtn').onclick = () => { if (S.step >= S.look.steps.length) { location.hash = 'looks'; return; } go(1); };
 $('prevBtn').onclick = () => go(-1);
 $('againBtn').onclick = () => { if (S.step >= S.look.steps.length) { goTo(0); return; } stepT0 = performance.now(); animate(); announce(t('tog.again')); };

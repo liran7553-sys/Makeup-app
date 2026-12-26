@@ -511,7 +511,7 @@ export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still
   const breathe = still ? 0.5 : 0.5 + 0.5 * Math.sin(phase * Math.PI * 2 / 2.4);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   // cream steps show the product itself: stripes laid by a brush, then blended (no dashed frame on top)
-  if (hasStripes(step)) { drawStripeLesson(ctx, L, faceW, step, phase, still); ctx.restore(); return; }
+  if (hasStripes(step)) { drawStripeLesson(ctx, L, faceW, step, phase, still, opt, src, sw, sh, mirror); ctx.restore(); return; }
   for (const z of zones(L, g, faceW, step).filter((z) => !z.eye || eye == null || z.eye === P.eyes[eye])) {
     ctx.beginPath();
     if (z.poly) poly(ctx, z.poly);
