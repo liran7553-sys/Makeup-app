@@ -1,4 +1,4 @@
-import { render, meshReady, drawGuide, measureSkin, faceCrop, focusBox, maxZoom, EYE_CATS } from './makeup.js';
+import { render, meshReady, drawGuide, lightOf, measureSkin, faceCrop, focusBox, maxZoom, EYE_CATS } from './makeup.js';
 import { hexLab, labHex, dE, describeSkin } from './color.js';
 import { buildLooks, withShelf, mix, OCCASIONS, OUTFITS, META, MOTION } from './looks.js';
 
@@ -493,8 +493,8 @@ function shotChecks(v, lm) {
   const lum = (p) => { const d = tx.getImageData(Math.max(0, Math.round(p.x * tiny.width) - 2), Math.max(0, Math.round(p.y * tiny.height) - 2), 5, 5).data; let s = 0; for (let k = 0; k < d.length; k += 4) s += 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2]; return s / (d.length / 4); };
   const mid = (a, b) => ({ x: (lm[a].x * 0.7 + lm[b].x * 0.3), y: (lm[a].y * 0.7 + lm[b].y * 0.3) });
   const la = lum(mid(50, 205)), lb = lum(mid(280, 425));
-  ok.bright = (la + lb) / 2 > 90;
-  ok.even = Math.abs(la - lb) / Math.max(la, lb, 1) < 0.18;
+  const light = lightOf(v, lm, vw, vh, la, lb);
+  ok.bright = light.bright; ok.even = light.even;
   const span = lm[454].x - lm[234].x, nose = (lm[1].x - lm[234].x) / span, tilt = Math.abs(lm[33].y - lm[263].y) / Math.abs(span);
   ok.straight = nose > 0.36 && nose < 0.64 && tilt < 0.07;
   if (!msg) msg = !ok.bright ? 'shot.m.bright' : !ok.even ? 'shot.m.even' : !ok.straight ? 'shot.m.straight' : null;

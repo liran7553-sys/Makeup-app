@@ -583,6 +583,36 @@ function getLayer(w, h) {
   return _layer;
 }
 
+// Is there enough light? The cheeks answer for light skin, but deep skin is dark in full daylight too (QA-260),
+// so there the whites of the eyes answer. 0..255; the brightest fifth is skipped (the catchlight is not the white).
+const LIGHT_CHEEK = 90, LIGHT_EYE = 125;
+const eyeC = document.createElement('canvas'), eyeX = eyeC.getContext('2d', { willReadFrequently: true });
+function eyeWhite(src, lm, w, h) {
+  let best = 0;
+  for (const e of P.eyes) {
+    const pts = [...e.up, ...[...e.low].reverse()].map((i) => ({ x: lm[i].x * w, y: lm[i].y * h }));
+    const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y), x0 = Math.min(...xs), y0 = Math.min(...ys), bw = Math.max(...xs) - x0, bh = Math.max(...ys) - y0;
+    if (bw < 6 || bh < 2) continue;
+    const k = Math.min(1, 64 / bw), cw = Math.ceil(bw * k), ch = Math.ceil(bh * k);
+    eyeC.width = cw; eyeC.height = ch;
+    // cut to the eye outline, so no lid skin or lashes around it are counted
+    eyeX.beginPath(); pts.forEach((p, i) => eyeX[i ? 'lineTo' : 'moveTo']((p.x - x0) * k, (p.y - y0) * k)); eyeX.clip();
+    eyeX.drawImage(src, x0, y0, bw, bh, 0, 0, bw * k, bh * k);
+    const d = eyeX.getImageData(0, 0, cw, ch).data, v = [];
+    for (let i = 0; i < d.length; i += 4) {
+      const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+      if (d[i + 3] > 250 && mx && (mx - mn) / mx < 0.35) v.push(0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]);
+    }
+    if (v.length < 8) continue;
+    v.sort((a, b) => b - a); best = Math.max(best, v[Math.floor(v.length * 0.2)]);
+  }
+  return best;
+}
+// la, lb: brightness of the two cheeks. The same rule for the live selfie checks and for the photo itself.
+export function lightOf(src, lm, w, h, la, lb) {
+  return { bright: (la + lb) / 2 > LIGHT_CHEEK || eyeWhite(src, lm, w, h) > LIGHT_EYE, even: Math.abs(la - lb) / Math.max(la, lb, 60) < 0.18, side: la > lb ? 'a' : 'b' };
+}
+
 // Skin colour, corrected for the room's light.
 // 1) White balance from the whites of the eyes (always in the photo), else gray-world.
 // 2) Sample both cheeks and the forehead, drop the brightest/darkest 20% (shine, shadow), take the Lab median.
@@ -631,7 +661,7 @@ export function measureSkin(img, lmNorm) {
   const lab = [med(0), med(1), med(2)];
   const luma = (ps) => ps.reduce((s, p) => s + 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2], 0) / ps.length;
   const la = luma(cheekA), lb = luma(cheekB);
-  const light = { bright: (la + lb) / 2 > 90, even: Math.abs(la - lb) / Math.max(la, lb) < 0.18, side: la > lb ? 'a' : 'b' };
+  const light = lightOf(img, lmNorm, w, h, la, lb);
   return { lab, hex: labHex(lab), wb, light };
 }
 // Kept for callers that only need a hex.
