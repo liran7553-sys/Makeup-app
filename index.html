@@ -14,13 +14,17 @@
 <style>
 /* "Atelier" design language: porcelain, ink, rouge, champagne hairlines, serif headings. */
 :root{color-scheme:light dark;
---bg:light-dark(#F7F1EC,#0F0B0D);--card:light-dark(#FFFCF9,#17110F);--ink:light-dark(#1C1418,#F7F1EC);--mute:light-dark(#6B5A60,#C9B6BC);
---rouge:light-dark(#7A1F35,#E07A8F);--champ:#B8936A;--champ-ink:light-dark(#8A6A45,#D9B98F);--nude:light-dark(#E9D6CC,#3A2C30);--soft:light-dark(#F3E8E1,#221A1D);
---line:light-dark(rgba(184,147,106,.45),rgba(184,147,106,.35));--hair:light-dark(#F0E6DF,#2A2024);--accent:light-dark(#9E2F49,#E07A8F);
+--bg:#F7F1EC;--card:#FFFCF9;--ink:#1C1418;--mute:#6B5A60;
+--rouge:#7A1F35;--champ:#B8936A;--champ-ink:#8A6A45;--nude:#E9D6CC;--soft:#F3E8E1;
+--line:rgba(184,147,106,.45);--hair:#F0E6DF;--accent:#9E2F49;
 --stage:#0F0B0D;--ease:cubic-bezier(.2,.8,.2,1);--shadow:0 -12px 40px rgba(28,20,24,.08);
 --serif:"Frank Ruhl Libre",Georgia,serif;--sans:Assistant,Arial,sans-serif;--fs:17px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root.contrast{--bg:light-dark(#fff,#000);--card:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--mute:light-dark(#000,#fff);--line:light-dark(#000,#fff);--hair:light-dark(#000,#fff);--soft:light-dark(#fff,#000);--nude:light-dark(#fff,#000);--champ:light-dark(#000,#fff);--champ-ink:light-dark(#000,#fff);--rouge:light-dark(#000,#fff)}
+:root.contrast{--bg:#fff;--card:#fff;--ink:#000;--mute:#000;--line:#000;--hair:#000;--soft:#fff;--nude:#fff;--champ:#000;--champ-ink:#000;--rouge:#000}
+/* dark values as a plain media query: light-dark() needs Safari 17.5, and without it every colour vanished (QA-261) */
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0F0B0D;--card:#17110F;--ink:#F7F1EC;--mute:#C9B6BC;--rouge:#E07A8F;--champ-ink:#D9B98F;--nude:#3A2C30;--soft:#221A1D;--line:rgba(184,147,106,.35);--hair:#2A2024;--accent:#E07A8F}
+  :root.contrast{--bg:#000;--card:#000;--ink:#fff;--mute:#fff;--line:#fff;--hair:#fff;--soft:#000;--nude:#000;--champ:#fff;--champ-ink:#fff;--rouge:#fff}
+}
 :root.t2{--fs:19px}:root.t3{--fs:22px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
@@ -47,6 +51,22 @@ section[data-view]{display:none}section[data-view].on{display:block}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
 .face{width:100%;aspect-ratio:4/5;border-radius:18px;background:var(--soft);display:block;object-fit:cover}
+/* her photo while the engine loads, or when no face was found */
+.facebox{position:relative;border-radius:18px;overflow:hidden}
+.wait{position:absolute;inset-inline:0;bottom:0;padding:64px 22px 24px;color:#fff;background:linear-gradient(180deg,rgba(15,11,13,0),rgba(15,11,13,.74) 64px,rgba(15,11,13,.94))}
+.wait p{margin:0}
+.wait .w-t{font:300 1.6em/1.2 var(--serif)}
+.wait .w-b{font-size:.94em;line-height:1.5;margin-top:6px;color:#F0E6DF}
+.w-bar{height:4px;border-radius:2px;margin-top:18px;background:rgba(255,255,255,.28);overflow:hidden}
+.w-bar i{display:block;height:100%;background:#E8CFA9;transform:scaleX(0);transform-origin:left;transition:transform .3s linear}
+[dir=rtl] .w-bar i{transform-origin:right}
+.w-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.w-row button,.w-row .btn{flex:1 1 130px;margin:0;font-size:.94em;padding-inline:14px;background:#FFFCF9;color:#1C1418;border-color:#FFFCF9}
+.w-row .ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.wait :focus-visible{outline-color:#E8CFA9}
+.busy .face{animation:wIn .42s var(--ease)}
+@keyframes wIn{from{opacity:0}to{opacity:1}}
+:root.contrast .wait{background:#000}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 18px}
 .chip{min-height:48px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
 .chip[aria-pressed=true],.chip[aria-checked=true]{border-color:var(--ink);background:var(--ink);color:var(--card)}
@@ -159,6 +179,7 @@ label.linkish:focus-within{outline:3px solid var(--accent)}
 .compare .fmap{display:none}
 .eyebox .chips{margin:-2px 0 6px}
 .lost{position:absolute;inset-inline:14px;inset-block-start:60px;margin:0;padding:10px 14px;text-align:center;border-radius:14px;z-index:4}
+.camnote{inset-block-start:126px;z-index:5;background:rgba(15,11,13,.86)}
 .camstart{position:absolute;inset-inline:0;margin-inline:auto;width:max-content;inset-block-start:60px;min-height:46px;font-size:15px;white-space:nowrap;z-index:4;background:#FFFCF9;color:#1C1418;border-color:#FFFCF9;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .light{position:absolute;inset-block-end:16px;left:14px;display:flex;gap:4px;padding:5px;z-index:4}
 .light button{min-height:38px;padding:0 13px;border:0;background:transparent;color:#fff;font-size:13px}
@@ -214,7 +235,7 @@ label.linkish:focus-within{outline:3px solid var(--accent)}
 /* desktop too: the panel scrolls on its own, so long steps (4 lines) must not push the button below the fold */
 .actions{position:sticky;bottom:0;z-index:3;background:var(--card);margin-inline:-20px;padding:10px 20px;box-shadow:0 -10px 18px -12px rgba(28,20,24,.18)}
 /* a soft fade above the bar says "there is more below" */
-.actions::before{content:"";position:absolute;inset-inline:0;bottom:100%;height:22px;background:linear-gradient(to bottom,color-mix(in srgb,var(--card) 0%,transparent),var(--card));pointer-events:none}
+.actions::before{content:"";position:absolute;inset-inline:0;bottom:100%;height:22px;background:linear-gradient(to bottom,transparent,var(--card));background:linear-gradient(to bottom,color-mix(in srgb,var(--card) 0%,transparent),var(--card));pointer-events:none}
 @media(max-width:999px){
   .actions{bottom:calc(62px + env(safe-area-inset-bottom))}
   /* the first instruction comes right under the title; the hand-motion chip follows it */
@@ -326,7 +347,7 @@ dialog.sheet[open]{display:flex}
 :root.contrast .prog i,:root.contrast .lb-bar span,:root.contrast .lb-pager i{box-shadow:inset 0 0 0 1.5px var(--ink)}
 :root.contrast .prog i{height:6px;border-radius:3px}:root.contrast .prog i.c{height:14px}
 :root.contrast .lb-bar span{height:8px}:root.contrast .lb-pager i{height:6px}
-.lb-dock{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:4;margin:18px -16px 0;padding:10px 16px;background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.lb-dock{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:4;margin:18px -16px 0;padding:10px 16px;background:var(--card);background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 .lb-cta{width:100%;min-height:56px;font-size:17px}
 @media(min-width:1000px){
   .lb{display:grid;grid-template-columns:430px minmax(0,1fr);gap:40px;height:calc(100vh - 57px - 40px)}
@@ -373,7 +394,7 @@ dialog.sheet[open]{display:flex}
       <p class="meta" style="margin-top:12px" data-i="home.privacy"></p>
       <p id="homeStatus" role="status"></p>
     </div>
-    <div><canvas id="avatar" class="face" aria-label=""></canvas></div>
+    <div id="faceBox" class="facebox"><canvas id="avatar" class="face" aria-label=""></canvas><div id="wait" class="wait hidden"></div></div>
   </div>
   <section id="toneCard" class="card tone hidden" aria-labelledby="toneT"></section>
   <div class="card">
@@ -415,7 +436,7 @@ dialog.sheet[open]{display:flex}
       <span class="lab glass" id="mirrorLab"></span>
       <button id="fmap" class="fmap hidden" data-i-label="tog.map"><canvas id="fmapC" aria-hidden="true"></canvas></button>
       <p id="faceLost" class="lost glass hidden" role="status" data-i="cam.noFace"></p>
-      <p id="camNote" class="lost glass hidden" role="alert"></p>
+      <p id="camNote" class="lost camnote glass hidden" role="alert"></p>
       <button id="camStart" class="big camstart" data-i="tog.camera"></button>
       <div class="light glass" id="light" role="group" data-i-label="light.label"></div>
       <div class="pip"><canvas id="avatar2" role="img" aria-labelledby="pipLab"></canvas><span id="pipLab" data-i="tog.avatar"></span></div>
@@ -511,7 +532,16 @@ dialog.sheet[open]{display:flex}
   <div class="rbar"><button type="button" class="ghost" id="shotCancel" data-i="common.cancel"></button><button id="shotTake" class="shutter" data-i-label="shot.take"><span></span></button><span class="rspace"></span></div>
 </dialog>
 
+<!-- shown only when the app could not start, e.g. a browser too old to read it (QA-262); app.js sets __mkUp -->
+<p id="oldNote" class="note" role="alert" style="margin:20px 16px" hidden></p>
 <script src="i18n/he.js"></script>
 <script type="module" src="app.js"></script>
+<script>
+addEventListener('load', function () {
+  if (window.__mkUp) return;
+  var n = document.getElementById('oldNote'), he = window.I18N && window.I18N.he;
+  n.textContent = he ? he.s['app.old'] : ''; n.hidden = !he;
+});
+</script>
 </body>
 </html>

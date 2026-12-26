@@ -1,4 +1,4 @@
-import { render, drawGuide, measureSkin, faceCrop, focusBox, maxZoom, EYE_CATS } from './makeup.js';
+import { render, meshReady, drawGuide, measureSkin, faceCrop, focusBox, maxZoom, EYE_CATS } from './makeup.js';
 import { hexLab, labHex, dE, describeSkin } from './color.js';
 import { buildLooks, withShelf, mix, OCCASIONS, OUTFITS, META, MOTION } from './looks.js';
 
@@ -43,6 +43,7 @@ function applyPrefs() {
 }
 const announce = (m) => { $('live').textContent = ''; setTimeout(() => ($('live').textContent = m), 30); };
 const canSpeak = 'speechSynthesis' in window;
+const hush = () => { if (canSpeak) speechSynthesis.cancel(); };
 function speak(text) {
   if (!canSpeak) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = L.speech; speechSynthesis.speak(u); } catch {}
@@ -61,13 +62,14 @@ function drawTabs() {
   $('tabs').innerHTML = Object.entries(VIEWS).map(([v, k]) =>
     `<a href="#${v}" data-v="${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[v]}</svg><span>${esc(t(k))}</span></a>`).join('');
 }
-function route() {
+let waking = false; // a saved selfie is being opened
+function route() { showView(); window.scrollTo(0, 0); }
+function showView() {
   const v = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
   document.querySelectorAll('section[data-view]').forEach((s) => s.classList.toggle('on', s.dataset.view === v));
   document.querySelectorAll('#tabs a').forEach((a) => (a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  if (v !== 'together') { stopCam(); stopAnim(); }
+  if (v !== 'together') { stopCam(); stopAnim(); hush(); }
   ({ home: drawHome, looks: drawLooks, together: drawTogether, shelf: drawShelf, prefs: drawPrefs })[v]();
-  window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
 
@@ -76,23 +78,45 @@ let enginePromise = null, videoEngine = null;
 const getVision = () => import('./lib/vision_bundle.js');
 const WASM = new URL('wasm', location.href).href.replace(/\/$/, '');
 const MODEL = new URL('models/face_landmarker.task', location.href).href;
-async function loadModel(onP) {
-  const res = await fetch(MODEL);
-  if (!res.ok) throw new Error('model ' + res.status);
-  const total = +res.headers.get('content-length') || 3758596;
-  const r = res.body.getReader(), parts = []; let got = 0;
-  for (;;) { const { done, value } = await r.read(); if (done) break; parts.push(value); got += value.length; onP?.(Math.min(99, Math.round(got / total * 100))); }
-  const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
-  return buf;
+// QA-170: the engine is two files, and the big one (wasm) used to download after the bar had reached 99%.
+// Both are fetched here, so the bar covers the whole wait. Sizes are unpacked bytes: a gzipped answer
+// reports a smaller content-length than what the reader hands over.
+const SIZE = { model: 3758596, wasm: 9574032 };
+const got = { model: 0, wasm: 0 }, watchers = new Set();
+async function download(url, k) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(k + ' ' + res.status);
+  const r = res.body.getReader(), parts = []; got[k] = 0;
+  for (;;) {
+    const { done, value } = await r.read(); if (done) break;
+    parts.push(value); got[k] += value.length;
+    const pct = Math.min(99, Math.round((got.model + got.wasm) / (SIZE.model + SIZE.wasm) * 100));
+    watchers.forEach((f) => f(pct));
+  }
+  return new Blob(parts, { type: k === 'wasm' ? 'application/wasm' : 'application/octet-stream' });
 }
-let modelBuf = null, fileset = null;
+let filesP = null, modelBuf = null, fileset = null, plainFiles = null;
+function engineFiles() {
+  return filesP || (filesP = (async () => {
+    const { FilesetResolver } = await getVision();
+    const fs = await FilesetResolver.forVisionTasks(WASM);
+    const [wasm, model] = await Promise.all([download(fs.wasmBinaryPath, 'wasm'), download(MODEL, 'model')]);
+    modelBuf = new Uint8Array(await model.arrayBuffer());
+    plainFiles = fs; fileset = { ...fs, wasmBinaryPath: URL.createObjectURL(wasm) };
+  })().catch((e) => { filesP = null; throw e; }));
+}
 async function makeEngine(mode, onP) {
-  const { FaceLandmarker, FilesetResolver } = await getVision();
-  fileset = fileset || await FilesetResolver.forVisionTasks(WASM);
-  modelBuf = modelBuf || await loadModel(onP);
+  const { FaceLandmarker } = await getVision();
+  if (onP) watchers.add(onP);
+  try { await engineFiles(); } finally { watchers.delete(onP); }
   const opts = (delegate) => ({ baseOptions: { modelAssetBuffer: modelBuf, delegate }, runningMode: mode, numFaces: 1 });
   if (mode === 'VIDEO') { try { return await FaceLandmarker.createFromOptions(fileset, opts('GPU')); } catch (e) { console.warn('GPU off', e); } }
-  return FaceLandmarker.createFromOptions(fileset, opts('CPU'));
+  try { return await FaceLandmarker.createFromOptions(fileset, opts('CPU')); } catch (e) {
+    // a browser that will not run the engine from memory gets it from its normal address
+    if (fileset === plainFiles) throw e;
+    console.warn('engine from memory', e); fileset = plainFiles;
+    return FaceLandmarker.createFromOptions(fileset, opts('CPU'));
+  }
 }
 function getEngine(onP) {
   if (!enginePromise) enginePromise = makeEngine('IMAGE', onP).catch((e) => { enginePromise = null; throw e; });
@@ -109,9 +133,23 @@ async function loadFace(dataUrl, onP) {
   const eng = await getEngine(onP);
   const r = eng.detect(img);
   const lm = r.faceLandmarks?.[0];
-  if (!lm) return null;
+  return lm ? makeFace(img, lm) : null;
+}
+function makeFace(img, lm) {
   const tone = measureSkin(img, lm);
   return { img, lm, tone, skin: adjSkin(tone), crop: faceCrop(lm, img.naturalWidth, img.naturalHeight) };
+}
+// The points found in her selfie are kept next to it on this phone, so coming back needs no engine at all.
+const packLm = (lm) => lm.flatMap((p) => [p.x, p.y, p.z].map((v) => +v.toFixed(5)));
+function keepFace(url, f) { store.set('photo', url); store.set('photoLm', { n: url.length, p: packLm(f.lm) }); }
+async function wakeFace(url) {
+  const k = store.get('photoLm', null);
+  if (k?.n !== url.length || k.p?.length !== 478 * 3) return null; // saved before this version
+  // without the engine download to wait for, the face mesh may still be on its way; painting before it
+  // arrives would fall back to the simple painter and the looks would stay that way
+  await Promise.race([meshReady, new Promise((r) => setTimeout(r, 4000))]);
+  const img = new Image(); img.src = url; await img.decode();
+  return makeFace(img, Array.from({ length: 478 }, (_, i) => ({ x: k.p[i * 3], y: k.p[i * 3 + 1], z: k.p[i * 3 + 2] })));
 }
 function paint(canvas, steps, upto, f = face, size = 720) {
   if (!f) return;
@@ -128,17 +166,48 @@ async function resizeToDataUrl(file, max = 900) {
   return c.toDataURL('image/jpeg', 0.86);
 }
 
+// While the engine loads she sees her own photo with a progress line; if no face is found, the same
+// photo stays with one thing to fix. A failed retake never touches the face she already has.
+let lastTry = 0;
+function showWait(html, bad) {
+  const w = $('wait'); w.classList.remove('hidden'); w.classList.toggle('bad', !!bad); $('faceBox').classList.add('busy');
+  w.innerHTML = html;
+}
+function endWait() { $('wait').classList.add('hidden'); $('wait').innerHTML = ''; $('faceBox').classList.remove('busy'); }
+function drawRaw(img) {
+  const c = $('avatar'), x = c.getContext('2d'); c.width = 576; c.height = 720;
+  const k = Math.max(576 / img.naturalWidth, 720 / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+  x.drawImage(img, (576 - w) / 2, (720 - h) / 2, w, h);
+}
+function failWait(title, body) {
+  showWait(`<p class="w-t" role="alert">${esc(t(title))}</p><p class="w-b">${esc(t(body))}</p>
+    <div class="w-row"><button id="wAgain">${esc(t('wait.again'))}</button>${face ? `<button id="wKeep" class="ghost">${esc(t('wait.keep'))}</button>` : `<label class="btn ghost" for="selfie">${esc(t('wait.other'))}</label>`}</div>`, true);
+}
+$('wait').addEventListener('click', (e) => {
+  if (e.target.id === 'wAgain') { endWait(); drawHome(); if (e.target.dataset.url) useSelfie(retryUrl); else $('takeBtn').click(); }
+  if (e.target.id === 'wKeep') { endWait(); drawHome(); $('takeBtn').focus(); }
+});
+let retryUrl = '';
 async function useSelfie(url) {
-  const st = $('homeStatus');
-  st.innerHTML = `<span class="spin" aria-hidden="true"></span> ${esc(t('home.analyzing'))}`;
+  const mine = ++lastTry; retryUrl = url;
+  $('homeStatus').textContent = '';
+  const img = new Image(); img.src = url;
   try {
-    const f = await loadFace(url, (p) => (st.textContent = t('home.loadingModel', { p })));
-    if (!f) { st.textContent = t('home.noFace'); return; }
+    await img.decode(); drawRaw(img);
+    showWait(`<p class="w-t" role="status">${esc(t('wait.title'))}</p><p class="w-b" id="wB">${esc(t('wait.load'))}</p>
+      <div class="w-bar" id="wBar" role="progressbar" aria-label="${esc(t('wait.title'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>`);
+    $('faceBox').scrollIntoView?.({ behavior: prefs.calm ? 'auto' : 'smooth', block: 'center' });
+    const f = await loadFace(url, (p) => { const b = $('wBar'); if (!b || mine !== lastTry) return; b.setAttribute('aria-valuenow', p); b.firstChild.style.transform = `scaleX(${p / 100})`; if (p >= 99) $('wB').textContent = t('wait.find'); });
+    if (mine !== lastTry) return false;
+    if (!f) { failWait('wait.noFace', 'wait.noFaceB'); return false; }
     skinAdj = 0; store.set('skinAdj', 0); f.skin = adjSkin(f.tone);
-    face = f; store.set('photo', url); S.looks = []; S.look = null;
-    st.textContent = ''; announce(t('home.title'));
-    drawHome();
-  } catch (err) { console.error(err); st.textContent = t('home.engineFail'); }
+    face = f; keepFace(url, f); S.looks = []; S.look = null;
+    endWait(); announce(t('home.title'));
+    drawHome(); return true;
+  } catch (err) {
+    console.error(err); if (mine !== lastTry) return false;
+    failWait('wait.net', 'wait.netB'); $('wAgain').dataset.url = '1'; return false;
+  }
 }
 $('selfie').addEventListener('change', async (e) => {
   const file = e.target.files[0]; e.target.value = '';
@@ -227,6 +296,8 @@ function drawLooks(shuffle) {
   $('looksNeed').classList.toggle('hidden', !need);
   $('lbDock').classList.toggle('hidden', need);
   $('lbDetail').classList.toggle('hidden', need);
+  $('looksNeed').textContent = t(waking ? 'wait.waking' : 'looks.needPhoto');
+  if (need && waking) { $('lbBook').textContent = ''; $('lookList').innerHTML = ''; $('lbPager').innerHTML = ''; return; }
   if (need) { $('lbBook').textContent = ''; $('lookList').innerHTML = `<a class="btn" href="#home">${esc(t('home.take'))}</a>`; $('lbPager').innerHTML = ''; return; }
   S.looks = buildLooks(S.occ, S.outfit, face.skin).map((l) => ({ ...l, steps: blushByFormat(linerFollowsLip(withShelf(withBlush(l.id, l.steps), shelf))) }));
   S.sel = Math.min(S.sel, S.looks.length - 1);
@@ -368,7 +439,7 @@ $('lookList').addEventListener('scroll', () => {
     if (r.scrollWidth > r.clientWidth + 4) selectLook(best);
   }, 90);
 }, { passive: true });
-$('lbStart').onclick = () => { const l = S.looks[S.sel]; if (!l) return; S.look = l; S.look.picks = {}; S.step = 0; location.hash = 'together'; };
+$('lbStart').onclick = () => { const l = S.looks[S.sel]; if (!l) return; S.look = l; S.look.picks = {}; S.step = 0; dryEnd = 0; document.querySelector('#togMain .panel').scrollTop = 0; location.hash = 'together'; };
 
 // ---------- camera ----------
 async function openCam() {
@@ -471,8 +542,7 @@ async function takeShot() {
   c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
   if (!prefs.calm) await new Promise((r) => setTimeout(r, 220)); // let the flash show
   closeShot();
-  await useSelfie(c.toDataURL('image/jpeg', 0.9));
-  $('toneCard').scrollIntoView?.({ behavior: prefs.calm ? 'auto' : 'smooth', block: 'start' });
+  if (await useSelfie(c.toDataURL('image/jpeg', 0.9))) $('toneCard').scrollIntoView?.({ behavior: prefs.calm ? 'auto' : 'smooth', block: 'start' });
 }
 $('shotTake').onclick = takeShot;
 
@@ -587,7 +657,7 @@ function powderFor() {
 }
 
 // ---------- together (live mirror + avatar step by step) ----------
-let cam = null, raf = 0, lastLm = null, miss = 0, frames = [], liveSize = 1, stepT0 = performance.now(), base = null, baseKey = '';
+let cam = null, raf = 0, lastLm = null, seen = 0, frames = [], liveSize = 1, stepT0 = performance.now(), base = null, baseKey = '';
 const MODES = ['guide', 'preview', 'full'];
 const LIGHTS = ['day', 'eve', 'flash'];
 function lookSteps() {
@@ -668,7 +738,8 @@ function animate() {
   if ((!prefs.calm && mirrorPlan().guide) || tween.moving) anim = requestAnimationFrame(animate);
 }
 const stopAnim = () => cancelAnimationFrame(anim);
-const splitHow = (txt) => txt.split(/(?<=[.!?])\s+/).filter(Boolean);
+// no lookbehind here: Safari before 16.4 refuses the whole file over it (QA-262)
+const splitHow = (txt) => txt.replace(/([.!?])\s+/g, '$1\n').split('\n').filter(Boolean);
 function drawStep(sayIt) {
   const steps = S.look.steps, n = steps.length, i = S.step, done = i >= n;
   stepT0 = performance.now();
@@ -700,19 +771,20 @@ function drawStep(sayIt) {
     ${has('step.' + s.k + '.why') ? `<p class="why"><b>${esc(t('tog.why'))}</b>${esc(t('step.' + s.k + '.why'))}</p>` : ''}
     ${s.cat === 'setting' ? `<div class="dry"><button class="ghost" id="dryBtn">${esc(t('dry.start'))}</button><span class="dry-ring hidden" id="dryRing" role="timer" aria-live="off"><b id="dryN">30</b></span><span id="dryMsg"></span></div>` : ''}`;
   stopDry();
-  if (s.cat === 'setting') $('dryBtn').onclick = startDry;
+  if (s.cat === 'setting') { $('dryBtn').onclick = () => { dryEnd = 0; startDry(); }; if (dryEnd > Date.now()) startDry(); }
   drawFan(s, i);
   animate();
   if (sayIt) { announce(t('tog.step', { a: i + 1, b: n }) + ': ' + t('step.' + s.k)); if (prefs.speak) speak(stepSpeech(s)); }
 }
 // Setting spray: 30 seconds hands off, counted down in a ring.
-let dryT = 0;
+// The end time is kept, so choosing another spray does not start the count again (QA-224).
+let dryT = 0, dryEnd = 0;
 const stopDry = () => clearInterval(dryT);
 function startDry() {
   stopDry();
-  const ring = $('dryRing'), n = $('dryN'), msg = $('dryMsg'), end = Date.now() + 30000;
+  const ring = $('dryRing'), n = $('dryN'), msg = $('dryMsg'), resumed = dryEnd > 0, end = dryEnd = dryEnd || Date.now() + 30000;
   ring.classList.remove('hidden'); $('dryBtn').classList.add('hidden');
-  msg.textContent = t('dry.wait'); announce(t('dry.wait'));
+  msg.textContent = t('dry.wait'); if (!resumed) announce(t('dry.wait'));
   const tick = () => {
     if (!ring.isConnected) return stopDry();
     const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
@@ -787,10 +859,19 @@ $('fanBox').addEventListener('click', (e) => {
   $('fanBox').querySelector(`[data-pid="${CSS.escape(p.id)}"]`)?.focus();
   announce(picks[S.step] ? p.brand + ' ' + pname(p) : t('fan.cleared'));
 });
-const go = (d) => { S.step = Math.max(0, Math.min(S.look.steps.length, S.step + d)); drawStep(true); };
+// A new step starts from its top: the mirror and the title, not wherever she had scrolled to (QA-220).
+// The previous step's voice stops with it (QA-223).
+function goTo(i) {
+  S.step = Math.max(0, Math.min(S.look.steps.length, i));
+  hush(); dryEnd = 0;
+  drawStep(true);
+  document.querySelector('#togMain .panel').scrollTop = 0;
+  if (scrollY) window.scrollTo({ top: 0, behavior: prefs.calm ? 'auto' : 'smooth' });
+}
+const go = (d) => goTo(S.step + d);
 $('nextBtn').onclick = () => { if (S.step >= S.look.steps.length) { location.hash = 'looks'; return; } go(1); };
 $('prevBtn').onclick = () => go(-1);
-$('againBtn').onclick = () => { if (S.step >= S.look.steps.length) { S.step = 0; drawStep(true); return; } stepT0 = performance.now(); animate(); announce(t('tog.again')); };
+$('againBtn').onclick = () => { if (S.step >= S.look.steps.length) { goTo(0); return; } stepT0 = performance.now(); animate(); announce(t('tog.again')); };
 $('readBtn').onclick = () => { const s = S.look.steps[S.step]; speak(s ? stepSpeech(s) : t('tog.done')); };
 addEventListener('keydown', (e) => {
   if (!$('togMain').offsetParent || /INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) return;
@@ -799,25 +880,40 @@ addEventListener('keydown', (e) => {
 });
 
 function camError(key) { const n = $('camNote'); n.textContent = t(key); n.classList.remove('hidden'); }
+let camTry = 0; // each press of the button, and each stop, makes the attempts before it stale
+function resetCamBtn() { const b = $('camStart'); b.disabled = false; b.textContent = t('tog.camera'); b.classList.remove('hidden'); }
 async function startCam() {
   $('camNote').classList.add('hidden');
-  const btn = $('camStart'); btn.disabled = true; btn.innerHTML = `<span class="spin" aria-hidden="true"></span> ${esc(t('cam.loading'))}`;
+  const mine = ++camTry, btn = $('camStart'); btn.disabled = true; btn.innerHTML = `<span class="spin" aria-hidden="true"></span> ${esc(t('cam.loading'))}`;
+  let st = null, engineStep = false;
   try {
-    cam = await openCam();
-    const v = $('cam'); v.srcObject = cam; await v.play();
-    if (!videoEngine) videoEngine = await makeEngine('VIDEO');
+    st = await openCam();
+    if (mine === camTry) {
+      cam = st;
+      const v = $('cam'); v.srcObject = st; await v.play();
+      engineStep = true;
+      if (!videoEngine) videoEngine = await makeEngine('VIDEO');
+    }
   } catch (e) {
-    console.error(e); stopStream(cam); cam = null;
-    camError(e.key || 'cam.fail');
-    btn.disabled = false; btn.textContent = t('tog.camera');
+    stopStream(st);
+    if (mine !== camTry) return; // she already left or tried again (QA-110)
+    console.error(e); cam = null; resetCamBtn(); base = null;
+    // QA-271: the camera opened and only the engine is missing: that is the network, not the camera
+    camError(e.key || (engineStep ? 'cam.engine' : 'cam.fail'));
+    animate();
     return;
   }
-  if (!$('togMain').offsetParent) { stopCam(); return; } // left the page while loading
+  // left the page or the app while it was loading, so this stream is not the mirror any more (QA-110, QA-111)
+  if (mine !== camTry || cam !== st) { stopStream(st); return; }
+  if (!$('togMain').offsetParent) { stopCam(); return; }
+  // QA-113: the camera was unplugged or taken by another app: say so, and offer to start it again
+  st.getVideoTracks()[0]?.addEventListener('ended', () => { if (cam !== st) return; stopCam(); camError('cam.ended'); if (S.look && face) drawStep(); });
   btn.classList.add('hidden'); btn.disabled = false;
   $('camBtn').textContent = t('tog.cameraOn'); $('camBtn').classList.remove('hidden');
   $('mirrorLab').textContent = t('tog.mirror');
   announce(t('tog.mirror'));
-  lastLm = null; miss = 0; frames = []; tween.cur = null;
+  if (S.step >= S.look.steps.length) drawStep(); // QA-92: the end screen switches from before/after to her live face
+  lastLm = null; seen = 0; frames = []; tween.cur = null;
   stopAnim();
   const v = $('cam'), c = $('mirror'), x = c.getContext('2d'), cb = $('mirrorBefore'), xb = cb.getContext('2d');
   let lastTs = -1;
@@ -828,10 +924,10 @@ async function startCam() {
     const t0 = performance.now(), ts = Math.max(lastTs + 1, Math.round(t0)); lastTs = ts;
     const lm = videoEngine.detectForVideo(v, ts).faceLandmarks?.[0];
     if (lm) {
-      miss = 0;
+      seen = t0;
       // light smoothing so the makeup does not shake
       lastLm = lastLm ? lm.map((p, j) => ({ x: lastLm[j].x * 0.35 + p.x * 0.65, y: lastLm[j].y * 0.35 + p.y * 0.65, z: p.z })) : lm;
-    } else if (++miss > 12) lastLm = null;
+    } else if (t0 - seen > 350) lastLm = null; // by time, not frames: a slow phone left makeup hanging in the air (QA-191)
     const W = Math.round(480 * liveSize), H = Math.round(640 * liveSize);
     if (c.width !== W || c.height !== H) { c.width = W; c.height = H; cb.width = W; cb.height = H; }
     const view = mirrorView(W, H, v.videoWidth, v.videoHeight, lastLm, true);
@@ -971,14 +1067,24 @@ $('camStart').onclick = startCam;
 $('camBtn').onclick = () => { stopCam(); base = null; drawStep(); };
 function stopCam() {
   cancelAnimationFrame(raf);
+  camTry++; resetCamBtn(); $('camNote').classList.add('hidden');
   if (!cam) return;
   stopStream(cam); cam = null;
   $('camBtn').classList.add('hidden');
-  $('camStart').classList.remove('hidden'); $('camStart').textContent = t('tog.camera');
   $('faceLost').classList.add('hidden');
   base = null;
 }
 addEventListener('pagehide', stopCam);
+// QA-20: the GPU context was closed under us. The live mirror recovers on its next frame; still pictures need a repaint.
+addEventListener('makeup-lost', () => {
+  if (!face) return;
+  if ($('avatar').offsetParent && !$('faceBox').classList.contains('busy')) paint($('avatar'), [], 0);
+  S.looks.forEach((l, i) => { if ($('lk' + i)) { paint($('lk' + i), l.steps, l.steps.length, face, 560); paint($('lkb' + i), [], 0, face, 560); } });
+  if (S.look && $('togMain').offsetParent) {
+    for (const id of ['avatar2', 'avatar3']) paint($(id), S.look.steps, Math.min(S.look.steps.length, S.step + 1));
+    base = null; animate();
+  }
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden && cam) { stopCam(); if (S.look && face) drawStep(); } });
 
 // ---------- shelf ----------
@@ -1106,15 +1212,25 @@ $('resetBtn').onclick = () => {
     return;
   }
   disarmReset();
-  store.del('photo'); store.del('shelf'); shelf = []; face = null; S.look = null; S.looks = []; $('resetMsg').textContent = t('set.resetDone');
+  store.del('photo'); store.del('photoLm'); store.del('shelf'); shelf = []; face = null; S.look = null; S.looks = []; $('resetMsg').textContent = t('set.resetDone');
 };
 function disarmReset() { clearTimeout(resetArm); resetArm = 0; $('resetBtn').textContent = t('set.reset'); $('resetBtn').classList.remove('danger'); if ($('resetMsg').textContent === t('set.resetHint')) $('resetMsg').textContent = ''; }
 
 // ---------- start ----------
-applyPrefs(); applyLang(); drawTabs(); route();
 const saved = store.get('photo', null);
+waking = !!saved;
+applyPrefs(); applyLang(); drawTabs(); route();
+window.__mkUp = true; // index.html explains itself when this line is never reached
 if (saved) {
-  $('homeStatus').innerHTML = `<span class="spin" aria-hidden="true"></span> ${esc(t('home.analyzing'))}`;
-  loadFace(saved).then((f) => { face = f; $('homeStatus').textContent = ''; route(); }).catch(() => ($('homeStatus').textContent = ''));
+  (async () => {
+    let f = await wakeFace(saved).catch(() => null);
+    if (!f) {
+      $('homeStatus').innerHTML = `<span class="spin" aria-hidden="true"></span> ${esc(t('wait.waking'))}`;
+      f = await loadFace(saved).catch((e) => (console.error(e), null));
+      if (f) keepFace(saved, f);
+    } else setTimeout(() => engineFiles().catch(() => {}), 2500); // the mirror needs the engine; fetch it quietly
+    waking = false; $('homeStatus').textContent = '';
+    if (!face && f && !lastTry) face = f;
+    if (!lastTry) showView();
+  })();
 }
-

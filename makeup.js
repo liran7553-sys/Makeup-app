@@ -1,6 +1,6 @@
 import { rgbLab, labHex } from './color.js';
 import { renderGL, loadMesh } from './makeup-gl.js';
-loadMesh();
+export const meshReady = loadMesh();
 // Draws makeup layers on a face, from MediaPipe Face Landmarker points.
 // Same code serves the still avatar and the live mirror.
 export const P = {
