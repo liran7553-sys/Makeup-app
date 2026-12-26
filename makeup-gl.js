@@ -112,7 +112,7 @@ function mask(s) {
           x.lineWidth = ew * 0.22; curve(x, up); x.stroke(); // densest at the lashes
         } else if (s.role) {
           for (const z of roleShapes(g, e, s.role, faceW)) { if (z.poly) { poly(x, z.poly); x.fill(); } else dab(x, z.circle, z.r * 1.3); }
-          if (s.role === 'depth') { x.lineWidth = ew * 0.16; curve(x, up.slice(0, Math.ceil(up.length * 0.55))); x.stroke(); }
+          if (s.role === 'depth') { x.lineWidth = ew * 0.16; curve(x, up.slice(0, 4)); x.stroke(); }
         } else { poly(x, shadowPts(g, e, s.deep)); x.fill(); }
       }
       blur = faceW * (s.role === 'transition' ? 0.045 : s.role === 'highlight' ? 0.015 : 0.03);

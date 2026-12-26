@@ -312,14 +312,20 @@ function ovalFull(L, g) {
   return g(P.oval).map((p) => { if (p.y >= c.y) return p; const t = (c.y - p.y) / Math.max(1, c.y - top.y); const d = dist(p, c) || 1; return { x: p.x + (p.x - c.x) / d * lift * t * 0.4, y: p.y - lift * t }; });
 }
 
+const DEEP_W = 0.33;
+// how far along the eye's width lid point i is, 0 at the outer corner, 1 at the inner
+const widthAt = (up, i) => { const a = up[0], b = up.at(-1), dx = b.x - a.x, dy = b.y - a.y; return ((up[i].x - a.x) * dx + (up[i].y - a.y) * dy) / (dx * dx + dy * dy); };
 export function shadowPts(g, e, deep) {
   const up = g(e.up), br = g(e.brow), n = up.length;
   const browAt = (t) => { const f = t * (br.length - 1), i = Math.min(br.length - 2, Math.floor(f)); return lerp(br[i], br[i + 1], f - i); };
   if (deep) {
-    const part = up.slice(0, Math.ceil(n * 0.5));
+    // the outer third of the lid, as the step text says (it used to reach 46%)
+    const cutAt = up.findIndex((_, i) => i && widthAt(up, i) > DEEP_W), k = cutAt < 1 ? n - 1 : cutAt, w0 = widthAt(up, k - 1), w1 = widthAt(up, k);
+    const f = k - 1 + (DEEP_W - w0) / (w1 - w0 || 1), part = [...up.slice(0, k), lerp(up[k - 1], up[k], f - (k - 1))];
+    const pos = part.map((_, i) => (i < k ? i : f)); // where each point sits along the lid
     const outer = part[0], inner = up[n - 1];
     const tip = { x: outer.x + (outer.x - inner.x) * 0.12, y: outer.y - dist(outer, inner) * 0.08 };
-    return [tip, ...part, ...part.slice().reverse().map((p, j) => lerp(p, browAt(1 - (part.length - 1 - j) / (n - 1)), 0.62))];
+    return [tip, ...part, ...part.slice().reverse().map((p, j) => lerp(p, browAt(pos[part.length - 1 - j] / (n - 1)), 0.62))];
   }
   return [...up, ...up.slice().reverse().map((p, j) => lerp(p, browAt((n - 1 - j) / (n - 1)), 0.55))];
 }
