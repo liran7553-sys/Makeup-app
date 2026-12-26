@@ -1,6 +1,6 @@
 import { render, meshReady, drawGuide, lightOf, measureSkin, faceCrop, focusBox, maxZoom, EYE_CATS } from './makeup.js';
 import { hexLab, labHex, dE, describeSkin } from './color.js';
-import { buildLooks, withShelf, mix, OCCASIONS, OUTFITS, META, MOTION } from './looks.js';
+import { buildLooks, withShelf, sculptShades, mix, OCCASIONS, OUTFITS, META, MOTION } from './looks.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -322,7 +322,7 @@ function lookProducts(l) {
     if (s.cat === 'powder' || seen.has(s.k)) continue;
     seen.add(s.k);
     if (s.own) { out.push({ own: s.own, s }); continue; }
-    const p = s.rec || products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0];
+    const p = s.rec || (s.cat === 'bronzer' ? sculptShades(products, s.skin)[0] : products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0]);
     if (p) out.push({ p, s }); // no real product yet (e.g. mascara): leave it out rather than show an empty "coming soon" card
   }
   // keep one card per category for the same product (both concealer jobs can share a shade)
@@ -352,7 +352,7 @@ function drawLookDetail() {
 function sheetItems(l) {
   const out = [];
   l.steps.forEach((s, i) => {
-    const it = s.own ? { s, i, own: s.own } : { s, i, p: s.pick || s.rec || (s.cat === 'setting' ? shadesFor(s)[0] : products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0]) };
+    const it = s.own ? { s, i, own: s.own } : { s, i, p: s.pick || s.rec || (s.cat === 'setting' ? shadesFor(s)[0] : s.cat === 'bronzer' ? sculptShades(products, s.skin)[0] : products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0]) };
     // the same product in two steps in a row (both concealer jobs) is one row: "steps 2 and 3"
     const prev = out.at(-1), key = (x) => x.own || x.p?.id;
     if (prev && key(it) && key(prev) === key(it) && prev.s.cat === s.cat) { prev.also = i; return; }
@@ -583,8 +583,7 @@ function shadesFor(step) {
   }
   if (step.cat === 'bronzer') {
     // sculpting is done with a cream, in a shade clearly deeper than her skin
-    const cream = list.filter((p) => /cream|stick|wand/.test(p.format || '') && p.role !== 'bronze');
-    return (cream.length ? cream : list).sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
+    return sculptShades(list, step.skin || face?.skin || step.c).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
   }
   if (step.cat === 'eyeshadow' || step.cat === 'brows') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
   else if ((step.cat === 'foundation' || step.cat === 'concealer') && face) list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
@@ -648,8 +647,8 @@ function blushByFormat(steps) {
   return out;
 }
 function withBlush(look, steps) {
-  const p = blushFor(look)[0], h = highlighterFor()[0], pw = powderFor();
-  return steps.map((s) => (s.cat === 'blush' && p ? { ...s, c: p.hex, rec: p } : s.cat === 'highlighter' && h ? { ...s, c: h.hex, rec: h } : s.cat === 'powder' ? { ...s, ...pw } : s));
+  const p = blushFor(look)[0], h = highlighterFor()[0], pw = powderFor(), sc = toneKnown() ? sculptShades(products, face.skin)[0] : null;
+  return steps.map((s) => (s.cat === 'bronzer' && sc ? { ...s, c: sc.hex, rec: sc } : s.cat === 'blush' && p ? { ...s, c: p.hex, rec: p } : s.cat === 'highlighter' && h ? { ...s, c: h.hex, rec: h } : s.cat === 'powder' ? { ...s, ...pw } : s));
 }
 // Powder by skin depth (makeup artist, 2026-12-21 08:27 #3): white translucent powder turns grey on
 // tan and deep skin and flashes back white in photos, so deeper skin gets a warm tinted powder.

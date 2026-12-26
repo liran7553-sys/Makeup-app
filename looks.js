@@ -1,4 +1,4 @@
-import { dE } from './color.js';
+import { dE, hexLab } from './color.js';
 // Look recipes. Text lives in the i18n dictionaries; here only keys, categories and colours.
 // Sample content for the prototype, to be reviewed by a makeup artist.
 const base = (skin) => [
@@ -12,7 +12,16 @@ const base = (skin) => [
 // Cream sculpt in stripes, before the powder (Liran 2026-12-26; shades: makeup artist
 // 2026-12-26 00:27). Clearly deeper and warmer than the skin, so it needs blending. Very deep skin is
 // shaped with light only: no real shade is deep enough to show as a shadow.
-const sculpt = (skin, a = 1) => (luma(skin) < 62 ? [] : [{ k: 'contour', cat: 'bronzer', c: mix(skin, '#8a4a2c', 0.5), a, min: 4 }]);
+const sculpt = (skin, a = 1) => (luma(skin) < 62 ? [] : [{ k: 'contour', cat: 'bronzer', c: shadow(skin), skin, a, min: 4 }]);
+// Half skin, half warm brown, then darkened if needed: on deep skin that brown alone is lighter than she is.
+const shadow = (skin) => { const c = mix(skin, '#8a4a2c', 0.5), k = 0.75 * luma(skin) / luma(c); return k < 1 ? mix(c, '#000000', 1 - k) : c; };
+// The real products for that step, best first: a cream (powder would sit on damp base), never a tanning
+// bronzer, at least 4 L* under her skin and as near as possible to 12 (artist's range is 10-14).
+// Deep skin leans to neutral and warm shades: cool ones turn ashy there.
+export function sculptShades(products, skin) {
+  const L = hexLab(skin)[0], off = (p) => Math.abs(L - hexLab(p.hex)[0] - 12) + (L < 50 && p.undertone === 'cool' ? 6 : 0);
+  return products.filter((p) => p.cat === 'bronzer' && /cream|stick|wand/.test(p.format || '') && p.role !== 'bronze' && L - hexLab(p.hex)[0] >= 4).sort((a, b) => off(a) - off(b));
+}
 const SCULPT = { glam: 0.8, smoky: 0.75, plum: 0.75, redlip: 0.7, berry: 0.65, graphic: 0.7, rose: 0.75, soft: 0.5 };
 const SET = { k: 'setting', cat: 'setting', c: '#eef2f5', min: 1 };
 // The eye in professional roles (makeup artist, 2026-12-19): transition -> depth -> lid -> highlight.
@@ -127,7 +136,10 @@ const SHADE_CATS = new Set(['lipstick', 'lipliner', 'blush', 'eyeshadow', 'highl
 // Swap a step's colour for the closest product the person already owns.
 export function withShelf(steps, shelf) {
   return steps.map((s) => {
-    const mine = shelf.filter((p) => p.cat === s.cat), own = mine.filter((p) => /^#[0-9a-f]{6}$/i.test(p.color || ''));
+    const mine = shelf.filter((p) => p.cat === s.cat), known = mine.filter((p) => /^#[0-9a-f]{6}$/i.test(p.color || ''));
+    // a sculpt shade that is not darker than her skin cannot make a shadow
+    const own = s.skin && known.length ? known.filter((p) => luma(p.color) < luma(s.skin) * 0.93) : known;
+    if (!own.length && known.length) return { ...s, own: null, near: known[0] };
     // her product with no known colour (QA-70): she uses it, the look keeps its own colour
     if (!own.length) return { ...s, own: mine[0] || null };
     const best = own.sort((a, b) => cdist(a.color, s.c) - cdist(b.color, s.c))[0];
