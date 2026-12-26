@@ -257,6 +257,12 @@ label.linkish:focus-within{outline:3px solid var(--accent)}
   .stage{max-height:calc(100dvh - 57px - 62px - env(safe-area-inset-bottom) - 235px)}
   .step h2{margin-bottom:6px}
 }
+/* the sculpt lesson: its five part buttons fit above the bar too; the room follows the text size */
+@media(max-width:599px) and (orientation:portrait){.stage.paced{max-height:calc(100dvh - 57px - 62px - env(safe-area-inset-bottom) - 118px - 8 * var(--fs))}}
+/* upright tablets: the mirror leaves room for the title and the instructions */
+@media(min-width:600px) and (max-width:999px) and (min-height:761px){
+  .stage{max-height:calc(100dvh - 57px - 62px - env(safe-area-inset-bottom) - 300px)}
+}
 .minor{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
 .minor button{min-height:44px;padding:0 4px;background:transparent;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:4px;font-weight:600}
 .minor button:disabled{text-decoration:none}
