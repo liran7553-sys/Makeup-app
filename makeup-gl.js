@@ -4,6 +4,7 @@
 // lips, a light-and-smooth pass for base, glow for highlight. Masks are face-independent, so they
 // are painted once and reused for every face and every video frame.
 import { P, roleShapes, concealerShapes, shadowPts, hlSpots, blurCanvas, paintOrder } from './makeup.js';
+import { stripes } from './brush.js';
 
 const MS = 1024; // mask size (UV space)
 let mesh = null, meshP = null;
@@ -23,6 +24,29 @@ function dab(x, p, r, a = 1) { const g = x.createRadialGradient(p.x, p.y, 0, p.x
 function smooth(x, pts) { const n = pts.length, m = (i) => lerp(pts[i % n], pts[(i + 1) % n], 0.5); x.beginPath(); x.moveTo(m(0).x, m(0).y); for (let i = 1; i <= n; i++) { const p = pts[i % n], q = m(i); x.quadraticCurveTo(p.x, p.y, q.x, q.y); } x.closePath(); }
 function cut(x, pts) { x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#fff'; poly(x, pts); x.fill(); x.globalCompositeOperation = 'source-over'; }
 
+const rnd = (n) => { const v = Math.sin(n * 91.7) * 43758.5453; return v - Math.floor(v); };
+// one hair: a filled sliver, full at the root and gone at the tip
+function hair(x, p, q, bend, w, a) {
+  const dx = q.x - p.x, dy = q.y - p.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, m = { x: (p.x + q.x) / 2 + nx * bend, y: (p.y + q.y) / 2 + ny * bend };
+  x.globalAlpha = a; x.beginPath(); x.moveTo(p.x + nx * w / 2, p.y + ny * w / 2); x.quadraticCurveTo(m.x + nx * w * 0.35, m.y + ny * w * 0.35, q.x, q.y); x.quadraticCurveTo(m.x - nx * w * 0.35, m.y - ny * w * 0.35, p.x - nx * w / 2, p.y - ny * w / 2); x.fill(); x.globalAlpha = 1;
+}
+const along = (pts, t) => { const f = Math.max(0, Math.min(0.9999, t)) * (pts.length - 1), i = Math.floor(f); return lerp(pts[i], pts[i + 1], f - i); };
+// upper lashes, fanned: short and inward at the nose, longest just past the middle, outward at the end
+function lashes(x, up) {
+  const out = up[0], inn = up.at(-1), ew = dist(out, inn), ux = (out.x - inn.x) / ew, n = 30; x.fillStyle = '#fff';
+  for (let i = 0; i < n; i++) {
+    const t = 0.84 * (i + 0.9 * rnd(i)) / n, p = along(up, t), o = 1 - t, len = ew * (0.012 + 0.105 * Math.min(1, (o - 0.14) / 0.6) ** 1.3) * (0.6 + 0.6 * rnd(i + 50)), lean = (o - 0.3) * 1.35 + (rnd(i + 9) - 0.5) * 0.35;
+    hair(x, p, { x: p.x + ux * len * lean, y: p.y - len * (1 - Math.abs(lean) * 0.3) }, ux * len * 0.2, ew * 0.012, 0.35 + 0.35 * rnd(i + 31));
+  }
+}
+function browHairs(x, top, bot) { // both run tail (0) -> start (last)
+  const w = dist(top[0], top.at(-1)), n = 46, dirX = Math.sign(top[0].x - top.at(-1).x); x.fillStyle = '#fff';
+  for (let i = 0; i < n; i++) {
+    const t = 0.05 + 0.9 * (i + rnd(i)) / n, s = 1 - t, v = 0.55 + 0.35 * rnd(i + 20), p = lerp(along(top, t), along(bot, t), v), h = dist(along(top, t), along(bot, t)), len = h * (0.45 + 0.25 * rnd(i + 70)) * (1 + 0.9 * s);
+    const out = 0.45 + 1.9 * s;
+    const k = Math.hypot(out, 1); hair(x, p, { x: p.x + dirX * len * out / k, y: p.y - len * (s > 0.75 ? 0.1 : 1) / k }, dirX * len * 0.1, w * 0.012, t > 0.8 ? 0.16 : 0.32);
+  }
+}
 const maskCache = new Map();
 // Which mask a step uses (shape only; colour and strength come later).
 const maskKey = (s) => s.cat + (s.role ? ':' + s.role : '') + (s.deep ? ':deep' : '') + (s.spot ? ':spot' : '') + (s.wing ? ':wing' : '');
@@ -35,6 +59,12 @@ function mask(s) {
   const eyeHole = (e) => [...g(e.up), ...g(e.low).reverse()];
   let blur = 0;
   const cutEyes = () => P.eyes.forEach((e) => cut(x, eyeHole(e)));
+  // nothing may stop dead where the face mesh ends (cheek and temple), or a line shows there
+  const fadeEdge = () => {
+    const m = document.createElement('canvas'); m.width = m.height = MS; const y = m.getContext('2d'), c0 = avg(g(P.oval));
+    y.fillStyle = '#fff'; poly(y, g(P.oval).map((p) => lerp(c0, p, 0.89))); y.fill(); blurCanvas(m, faceW * 0.05);
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0); x.globalCompositeOperation = 'source-over';
+  };
   switch (s.cat) {
     case 'foundation': case 'powder': {
       // whole face incl. forehead to the hairline, fading at the edges
@@ -50,6 +80,14 @@ function mask(s) {
     case 'concealer':
       for (const z of concealerShapes(L, g, faceW, s)) { if (z.poly) { poly(x, z.poly); x.fill(); } else dab(x, z.circle, z.r * 1.2); }
       blur = faceW * (s.spot ? 0.01 : 0.03); c.__post = cutEyes; break;
+    case 'bronzer':
+      // where her stripes went, melted: widest at the cheekbone, thin on the nose
+      for (const q of stripes(L, s)) {
+        const thin = q.w0 < faceW * 0.03;
+        x.globalAlpha = thin ? 0.55 : q.short ? 0.7 : 1; x.lineWidth = q.w0 * (thin ? 1.1 : 1.5);
+        x.beginPath(); x.moveTo(q.a.x, q.a.y); x.lineTo(q.b.x, q.b.y); x.stroke();
+      }
+      x.globalAlpha = 1; blur = faceW * 0.045; c.__post = () => { cutEyes(); fadeEdge(); }; break;
     case 'brows':
       for (const e of P.eyes) {
         // soft, airy start near the nose, defined toward the arch and tail (like a real brow)
@@ -60,9 +98,12 @@ function mask(s) {
         const gr = x.createLinearGradient(inner.x, inner.y, outer.x, outer.y);
         gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.12, 'rgba(255,255,255,.3)'); gr.addColorStop(0.4, 'rgba(255,255,255,.85)');
         gr.addColorStop(0.85, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(255,255,255,.35)');
-        x.fillStyle = gr; smooth(x, shape); x.fill();
+        x.globalAlpha = 0.7; x.fillStyle = gr; smooth(x, shape); x.fill(); x.globalAlpha = 1;
       }
-      x.fillStyle = '#fff'; blur = faceW * 0.024; break;
+      x.fillStyle = '#fff'; blur = faceW * 0.02;
+      // then real hairs on top, straight up at the start and lying outward toward the tail
+      c.__post = () => { for (const e of P.eyes) browHairs(x, g(e.browPoly).slice(0, 5), g(e.brow)); };
+      break;
     case 'eyeshadow': {
       for (const e of P.eyes) {
         const up = g(e.up), ew = dist(up[0], up.at(-1));
@@ -80,35 +121,35 @@ function mask(s) {
     case 'eyeliner':
       for (const e of P.eyes) {
         const up = g(e.up), outer = up[0], inner = up.at(-1), ew = dist(outer, inner), pts = up.slice().reverse();
-        if (s.wing) { const bt = g(e.brow)[0]; pts.push({ x: outer.x + (outer.x - inner.x) * 0.22 + (bt.x - outer.x) * 0.1, y: outer.y + (bt.y - outer.y) * 0.32 }); }
+        if (s.wing) { const bt = g(e.brow)[0]; pts.push({ x: outer.x + (outer.x - inner.x) * 0.16 + (bt.x - outer.x) * 0.1, y: outer.y + (bt.y - outer.y) * 0.3 }); }
         // tapered: thin at the inner corner, fuller outside
-        for (let i = 1; i < pts.length; i++) { x.lineWidth = ew * (0.012 + 0.03 * (i / pts.length)) * (s.wing ? 1.3 : 1); x.beginPath(); x.moveTo(pts[i - 1].x, pts[i - 1].y); x.lineTo(pts[i].x, pts[i].y); x.stroke(); }
+        for (let i = 1; i < pts.length; i++) { x.lineWidth = ew * (s.wing && i === pts.length - 1 ? 0.016 : 0.01 + 0.026 * (i / pts.length)) * (s.wing ? 1.2 : 1); x.beginPath(); x.moveTo(pts[i - 1].x, pts[i - 1].y); x.lineTo(pts[i].x, pts[i].y); x.stroke(); }
       }
-      blur = faceW * 0.003; break;
+      blur = faceW * 0.004; break;
     case 'mascara':
-      for (const e of P.eyes) { const up = g(e.up), ew = dist(up[0], up.at(-1)); x.lineWidth = ew * 0.07; curve(x, up.map((p) => ({ x: p.x, y: p.y - ew * 0.02 }))); x.stroke(); }
-      blur = faceW * 0.008; c.__post = cutEyes; break;
+      for (const e of P.eyes) { const up = g(e.up), ew = dist(up[0], up.at(-1)); x.globalAlpha = 0.75; x.lineWidth = ew * 0.03; curve(x, up.map((p) => ({ x: p.x, y: p.y - ew * 0.008 }))); x.stroke(); x.globalAlpha = 1; }
+      blur = faceW * 0.005; c.__post = () => { cutEyes(); for (const e of P.eyes) lashes(x, g(e.up)); }; break;
     case 'blush':
       for (const e of P.eyes) {
         // on the apple of the cheek, swept up toward the temple
         const ctr = avg(g(e.cheek)), tp = L[e.temple], ang = Math.atan2(tp.y - ctr.y, tp.x - ctr.x), r = faceW * 0.13;
-        x.save(); x.translate(ctr.x, ctr.y); x.rotate(ang); x.scale(1.5, 0.8);
-        const gr = x.createRadialGradient(r * 0.25, 0, 0, r * 0.25, 0, r); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.6, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-        x.fillStyle = gr; x.beginPath(); x.arc(r * 0.25, 0, r, 0, 7); x.fill(); x.restore();
+        x.save(); x.translate(ctr.x, ctr.y); x.rotate(ang); x.scale(1.35, 0.62);
+        const gr = x.createRadialGradient(r * 0.5, 0, 0, r * 0.5, 0, r); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.6, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = gr; x.beginPath(); x.arc(r * 0.5, 0, r, 0, 7); x.fill(); x.restore();
       }
-      blur = faceW * 0.02; break;
+      blur = faceW * 0.03; c.__post = fadeEdge; break;
     case 'highlighter':
       for (const { p, r } of hlSpots(L, g, faceW)) dab(x, p, r * 1.3);
       blur = faceW * 0.015; break;
     case 'lipstick':
       // rounded outline: no beak or straight cut at the corners
       smooth(x, g(P.lipOut)); x.fill(); x.globalCompositeOperation = 'destination-out'; smooth(x, g(P.lipIn)); x.fill(); x.globalCompositeOperation = 'source-over';
-      blur = faceW * 0.006; break;
+      blur = faceW * 0.009; break;
     case 'lipliner':
       // the lip line, inside the lip only, with a little fill inward
       x.save(); poly(x, g(P.lipOut)); x.clip(); x.lineWidth = faceW * 0.022; poly(x, g(P.lipOut)); x.stroke(); x.restore();
       cut(x, g(P.lipIn));
-      blur = faceW * 0.003; break;
+      blur = faceW * 0.011; break; // melts into the lipstick: a hard edge read as a drawn frame
   }
   if (blur) blurCanvas(c, blur);
   c.__post?.();
@@ -127,21 +168,30 @@ void main(){ vec2 p=vec2(gl_FragCoord.x, uRes.y-gl_FragCoord.y); vec2 s=(p-uView
 const FS_COPY = `precision highp float; uniform sampler2D uPrev; uniform vec2 uRes; void main(){ gl_FragColor=texture2D(uPrev,gl_FragCoord.xy/uRes); }`;
 const FS_LAYER = `precision highp float; uniform sampler2D uPrev; uniform sampler2D uMask; uniform vec2 uRes; uniform vec3 uCol; uniform float uA; uniform int uMode; uniform float uBlur; varying vec2 vUv;
 float lum(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
+// pigment sits in her light and on her skin: a warm room or deep skin warms it too (ref = the usual balance there)
+vec3 lit(vec3 c, vec3 b, vec3 ref){ return c*mix(vec3(1.), clamp(b/max(lum(b),.04)/ref,.6,1.5), .55); }
 vec3 soft(vec3 b,vec3 s){ return mix(2.*b*s+b*b*(1.-2.*s), sqrt(b)*(2.*s-1.)+2.*b*(1.-s), step(.5,s)); }
 vec3 smoothed(vec2 t){ vec3 a=vec3(0.); float w=0.; for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++){ float k=exp(-float(i*i+j*j)/4.); a+=texture2D(uPrev,t+vec2(float(i),float(j))*uBlur/uRes).rgb*k; w+=k; } return a/w; }
 void main(){ vec2 t=gl_FragCoord.xy/uRes; vec3 b=texture2D(uPrev,t).rgb; float m=texture2D(uMask,vUv).a*uA; vec3 o=b;
   if(uMode==0){ // base: even out the skin (keep detail), then a light tint toward the foundation
-    vec3 s=smoothed(t); vec3 d=b-s; vec3 e=s+d*.45; o=mix(e,soft(e,uCol),.45); o=mix(o, o+ (uCol-o)*.12, 1.);
+    // (2026-12-26) her light, pores and freckles stay: only the blotches are evened, and the tint moves hue, never brightness
+    vec3 s=smoothed(t); vec3 e=s+(b-s)*.8; vec3 tint=uCol*(lum(e)/max(lum(uCol),.05)); o=mix(e,tint,.16);
   } else if(uMode==1){ // pigment: shadow, blush, brows, transition: multiply toward the colour, a little soft-light
-    o=mix(b*uCol*1.08, soft(b,uCol), .3);
+    // the colour itself, carrying the light and texture of the skin under it
+    vec3 c=lit(uCol,smoothed(t),vec3(1.13,.97,.85)); o=mix(c*(.3+.95*lum(b)), b*c*1.12, .45);
   } else if(uMode==2){ // lips: her lip texture under a new colour, shine kept
-    float l=lum(b); vec3 c=uCol*(.55+1.1*(l-.35)); float sp=smoothstep(.55,.9,l)*.35; o=clamp(c+sp,0.,1.);
+    // stained rather than painted: every line of her lip shows, no grey, shine only where she has it
+    float l=lum(b); vec3 m=b*uCol/vec3(.78,.52,.51); vec3 c=mix(lit(uCol,smoothed(t),vec3(1.32,.88,.86))*(.42+1.05*l), m, .3); o=clamp(c+smoothstep(.72,1.,l)*.18,0.,1.);
   } else if(uMode==3){ // glow: highlight, shimmer
-    o=1.-(1.-b)*(1.-uCol*.85);
+    // light bouncing off, so never brighter than the light that falls there
+    o=1.-(1.-b)*(1.-lit(uCol,b,vec3(1.13,.97,.85))*.85*clamp(lum(b)*1.3-.1,.08,1.));
   } else if(uMode==4){ // liner, mascara: deep colour
     o=mix(b*.25, uCol, .6);
+  } else if(uMode==6){ // sculpt: a warm shadow, about 8 L* under her skin at full strength, texture untouched
+    vec3 k=uCol/max(max(uCol.r,uCol.g),uCol.b); o=b*mix(vec3(.74),k*.9,.5);
   } else if(uMode==5){ // cover: concealer
-    vec3 s=smoothed(t); o=mix(s, uCol, .35); o=soft(o,uCol*.5+.25);
+    // hides the darkness under it: pulls up to the shade, more where the skin is darker, texture kept
+    vec3 s=smoothed(t); float need=clamp((lum(uCol)-lum(s))*2.2+.25,.12,.6); o=mix(s,uCol*(.55+.45*lum(s)/max(lum(uCol),.05)),need)+(b-s)*.8;
   }
   gl_FragColor=vec4(mix(b,o,clamp(m,0.,1.)),1.); }`;
 
@@ -170,22 +220,23 @@ function target(gl, W, H) { const t = tex(gl); gl.texImage2D(gl.TEXTURE_2D, 0, g
 function passes(s) {
   const a = s.a ?? 1;
   switch (s.cat) {
-    case 'foundation': return [[0, 0.85 * a]];
-    case 'powder': return [[0, 0.25 * a]];
-    case 'concealer': return s.spot ? [[5, 0.6 * a]] : [[5, 0.45 * a], [3, 0.12 * a]];
-    case 'brows': return [[1, 0.5 * a]];
+    case 'foundation': return [[0, 0.8 * a]];
+    case 'bronzer': return [[6, 0.85 * a]];
+    case 'powder': return [[0, 0.15 * a]];
+    case 'concealer': return s.spot ? [[5, 0.6 * a]] : [[5, 0.75 * a]];
+    case 'brows': return [[1, 0.62 * a]];
     case 'eyeshadow':
       if (s.role === 'highlight') return [[3, 0.45 * a]];
-      if (s.role === 'lid') return [[1, 0.7 * a], [3, 0.2 * a]];
-      if (s.role === 'depth' || s.deep) return [[1, 0.9 * a]];
-      if (s.role === 'transition') return [[1, 0.7 * a]];
+      if (s.role === 'lid') return [[1, 0.55 * a], [3, 0.12 * a]];
+      if (s.role === 'depth' || s.deep) return [[1, 0.72 * a]];
+      if (s.role === 'transition') return [[1, 0.5 * a]];
       return [[1, 0.7 * a]].concat(s.shimmer ? [[3, 0.15 * a]] : []);
-    case 'eyeliner': return [[4, 0.9 * a]];
-    case 'mascara': return [[4, 0.55 * Math.min(1, a)]];
-    case 'blush': return [[1, 0.45 * a]];
-    case 'highlighter': return [[3, 0.35 * a]];
-    case 'lipstick': return [[2, 0.8 * Math.min(1.1, a)]];
-    case 'lipliner': return [[2, 0.75 * a]];
+    case 'eyeliner': return [[4, 0.8 * a]];
+    case 'mascara': return [[4, 0.8 * Math.min(1, a)]];
+    case 'blush': return [[1, 0.36 * a]];
+    case 'highlighter': return [[3, 0.24 * a]];
+    case 'lipstick': return [[2, 0.74 * Math.min(1.15, a)]];
+    case 'lipliner': return [[2, 0.4 * a]];
   }
   return [];
 }
@@ -221,6 +272,11 @@ export function renderGL(ctx, src, lmNorm, steps, upto, view, mirror) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g0.idx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(mesh.tri), gl.STATIC_DRAW);
     g0.uvSet = true;
   }
+  // On a slightly turned head the far edge of the mesh folds back over the cheek and left a bright line
+  // there. Triangles facing away are skipped; which winding faces us follows from the whole face.
+  let turn = 0;
+  for (let i = 0; i < mesh.tri.length; i += 3) { const [a, b, c] = [mesh.tri[i] * 2, mesh.tri[i + 1] * 2, mesh.tri[i + 2] * 2]; turn += (pos[b] - pos[a]) * (pos[c + 1] - pos[a + 1]) - (pos[c] - pos[a]) * (pos[b + 1] - pos[a + 1]); }
+  gl.frontFace(turn > 0 ? gl.CW : gl.CCW); // canvas y runs down, clip space y up
   const faceW = Math.hypot(pos[234 * 2] - pos[454 * 2], pos[234 * 2 + 1] - pos[454 * 2 + 1]);
   const lp = g0.layer, uLoc = (n) => gl.getUniformLocation(lp, n);
   for (const s of paintOrder(steps.slice(0, upto))) {
@@ -242,7 +298,7 @@ export function renderGL(ctx, src, lmNorm, steps, upto, view, mirror) {
       const aP = gl.getAttribLocation(lp, 'aPos'), aU = gl.getAttribLocation(lp, 'aUv');
       gl.bindBuffer(gl.ARRAY_BUFFER, g0.pos); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, g0.uv); gl.enableVertexAttribArray(aU); gl.vertexAttribPointer(aU, 2, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g0.idx); gl.drawElements(gl.TRIANGLES, mesh.tri.length, gl.UNSIGNED_SHORT, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g0.idx); gl.enable(gl.CULL_FACE); gl.drawElements(gl.TRIANGLES, mesh.tri.length, gl.UNSIGNED_SHORT, 0); gl.disable(gl.CULL_FACE);
       gl.disableVertexAttribArray(aP); gl.disableVertexAttribArray(aU);
       gl.activeTexture(gl.TEXTURE0);
       cur = nxt;

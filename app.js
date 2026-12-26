@@ -4,7 +4,7 @@ import { buildLooks, withShelf, mix, OCCASIONS, OUTFITS, META, MOTION } from './
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const CATS = ['foundation', 'concealer', 'powder', 'brows', 'eyeshadow', 'eyeliner', 'mascara', 'blush', 'highlighter', 'lipliner', 'lipstick', 'setting', 'other'];
+const CATS = ['foundation', 'concealer', 'powder', 'brows', 'eyeshadow', 'eyeliner', 'mascara', 'blush', 'bronzer', 'highlighter', 'lipliner', 'lipstick', 'setting', 'other'];
 
 // ---------- storage (this device only) ----------
 const store = {
@@ -581,6 +581,11 @@ function shadesFor(step) {
     const pair = (p) => (step.lip && (p.pairs_with || []).includes(step.lip.id) ? 0 : 1);
     return list.sort((a, b) => pair(a) - pair(b) || dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
   }
+  if (step.cat === 'bronzer') {
+    // sculpting is done with a cream, in a shade clearly deeper than her skin
+    const cream = list.filter((p) => /cream|stick|wand/.test(p.format || '') && p.role !== 'bronze');
+    return (cream.length ? cream : list).sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
+  }
   if (step.cat === 'eyeshadow' || step.cat === 'brows') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 12);
   else if ((step.cat === 'foundation' || step.cat === 'concealer') && face) list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c)).slice(0, 10).sort((a, b) => luma(b.hex) - luma(a.hex));
   else if (step.cat === 'blush' || step.cat === 'powder') list = list.sort((a, b) => dE(a.hex, step.c) - dE(b.hex, step.c));
@@ -710,10 +715,16 @@ function mirrorPlan() {
   return { upto: 0, guide: i < n ? steps[i] : null };
 }
 // Photo mirror (no camera): makeup is redrawn only when the step or the zoom changes, the guide animates on top.
-const PW = 576, PH = 720;
+// The canvas has the shape of the mirror she sees, so nothing of her face is cropped off it.
+function mirrorSize(area) {
+  const r = seenMirror(), a = r ? Math.max(0.5, Math.min(1.6, r.w / r.h)) : 0.75;
+  return [Math.round(Math.sqrt(area * a) / 2) * 2, Math.round(Math.sqrt(area / a) / 2) * 2];
+}
+function seenMirror() { const r = $('stage').getBoundingClientRect(); return r.width && r.height ? { w: r.width, h: r.height } : null; }
 function paintMirror() {
   if (cam) return; // the live loop draws it
   const c = $('mirror'), cb = $('mirrorBefore'), { upto, guide } = mirrorPlan();
+  const [PW, PH] = mirrorSize(576 * 720);
   if (c.width !== PW || c.height !== PH) { c.width = PW; c.height = PH; cb.width = PW; cb.height = PH; base = null; }
   const img = face.img, view = mirrorView(PW, PH, img.naturalWidth, img.naturalHeight, face.lm, false);
   const key = S.step + '|' + S.mode + '|' + S.look.steps.map((s) => s.c).join() + '|' + [view.k, view.ox, view.oy].map((v) => v.toFixed(3)).join();
@@ -722,6 +733,7 @@ function paintMirror() {
     base = base || document.createElement('canvas');
     base.width = PW; base.height = PH; base.getContext('2d').drawImage(c, 0, 0);
     if (upto) render(cb.getContext('2d'), img, face.lm, [], 0, view);
+    mirrorBack(img, view, PW, PH, false);
     drawMap(img, face.lm, false, view, PW, PH);
     baseKey = key;
   }
@@ -801,6 +813,7 @@ const MOTION_SVG = {
   strokes: { d: 'M10 23 L16 14 M21 23 L27 13 M32 22 L38 12' },
   // a brow from its start (left) to the tail: line under the tail, hairs outward from the middle, the start straight up last
   browHairs: { d: 'M34 20 L44 18 M22 21 L28 13 M28 20 L34 13 M10 24 L10 16 M15 23 L15 15' }, sweep: { d: 'M10 19 Q24 7 38 19', alt: true },
+  stripeTap: { d: 'M8 10 L22 24 M30 24 L42 9' }, stripeBuff: { d: 'M8 25 L24 14 M22 24 L42 8' },
   vShape: { d: 'M40 7 L15 16 L40 25' }, line: { d: 'M7 20 Q24 11 41 18' }, wing: { d: 'M6 21 Q22 12 36 18 L44 9' },
   comb: { d: 'M14 27 L17 7 M24 27 L24 6 M34 27 L31 7' }, up: { d: 'M12 25 Q24 20 40 7' },
   inward: { d: 'M5 18 L19 16 M43 18 L29 16' }, mist: { d: 'M12 5 L36 27 M36 5 L12 27 M8 6 L40 6 M24 6 L24 28' }, outward: { d: 'M24 16 L7 19 M24 16 L41 19' }
@@ -928,12 +941,13 @@ async function startCam() {
       // light smoothing so the makeup does not shake
       lastLm = lastLm ? lm.map((p, j) => ({ x: lastLm[j].x * 0.35 + p.x * 0.65, y: lastLm[j].y * 0.35 + p.y * 0.65, z: p.z })) : lm;
     } else if (t0 - seen > 350) lastLm = null; // by time, not frames: a slow phone left makeup hanging in the air (QA-191)
-    const W = Math.round(480 * liveSize), H = Math.round(640 * liveSize);
+    const [W, H] = mirrorSize(480 * 640 * liveSize ** 2);
     if (c.width !== W || c.height !== H) { c.width = W; c.height = H; cb.width = W; cb.height = H; }
     const view = mirrorView(W, H, v.videoWidth, v.videoHeight, lastLm, true);
     const { upto, guide } = mirrorPlan();
     render(x, v, lastLm, S.look.steps, upto, view, true);
     if (upto) render(xb, v, lastLm, [], 0, view, true);
+    mirrorBack(v, view, W, H, true);
     if (guide) drawGuide(x, v, lastLm, guide, view, true, (t0 - stepT0) / 1000, prefs.calm, guideEye(guide), guideOpt());
     drawMap(v, lastLm, true, view, W, H);
     $('faceLost').classList.toggle('hidden', !!lastLm);
@@ -955,8 +969,16 @@ function targetView(W, H, sw, sh, lm, mirror) {
   let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
   for (const p of lm) { const x = mirror ? 1 - p.x : p.x; if (x < x0) x0 = x; if (x > x1) x1 = x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
   let faceK, cx, cy;
-  if (mirror) { faceK = Math.min(cover * 3, Math.max(cover, (H * 0.72) / ((y1 - y0) * sh))); cx = (x0 + x1) / 2 * sw; cy = (y0 + y1) / 2 * sh; }
-  else { const cr = face.crop; faceK = W / cr.w; cx = cr.x + cr.w / 2; cy = cr.y + cr.h / 2; }
+  {
+    // The whole face, hairline to chin and ear to ear, inside the part of the mirror she really sees:
+    // above the panel, and beside the avatar window when there is room for that.
+    const a = clearArea(W, H), fh = (y1 - y0) * sh, top = y0 * sh - fh * 0.2, bot = y1 * sh + fh * 0.05, fw = (x1 - x0) * sw * 1.08;
+    const all = Math.min((a.x1 - a.x0) / fw, (a.y1 - a.y0) / (bot - top)), beside = Math.min((a.free1 - a.free0) / fw, (a.y1 - a.y0) / (bot - top));
+    const use = beside >= all * 0.8 && beside >= Math.min(all, cover) ? { k: beside, x0: a.free0, x1: a.free1 } : { k: all, x0: a.x0, x1: a.x1 };
+    // too close to the camera: show the full frame with side margins rather than cut off her forehead or chin
+    faceK = Math.min(cover * 3, Math.max(Math.min(cover, Math.max(use.k, Math.min(W / sw, H / sh))), use.k));
+    cx = (x0 + x1) / 2 * sw + (W / 2 - (use.x0 + use.x1) / 2) / faceK; cy = (top + bot) / 2 + (H / 2 - (a.y0 + a.y1) / 2) / faceK;
+  }
   const v = { k: faceK, cx, cy, faceK, faceW: (x1 - x0) * sw };
   const step = mirrorPlan().guide, z = maxZoom(step);
   if (!S.focus || !step || z <= 1) return v;
@@ -983,6 +1005,17 @@ function targetView(W, H, sw, sh, lm, mirror) {
   if (mirror) k = Math.min(k, Math.max(faceK, 1 / 0.6)); // at least 0.6 camera px per mirror px
   const sx = (a.x0 + a.x1) / 2, sy = (a.y0 + a.y1) / 2;
   return { ...v, k, cx: (box.x0 + box.x1) / 2 + (W / 2 - sx) / k, cy: (box.y0 + box.y1) / 2 + (H / 2 - sy) / k };
+}
+// The mirror above the panel (canvas px), and the columns left free by the avatar window (free0..free1).
+function clearArea(W, H) {
+  const st = $('stage').getBoundingClientRect();
+  if (!st.width || !st.height) return { x0: 0, x1: W, y0: 0, y1: H, free0: 0, free1: W };
+  const f = W / st.width, pn = document.querySelector('#togMain .panel').getBoundingClientRect(), pip = document.querySelector('#togMain .pip');
+  // the panel may scroll over the mirror; only its resting overlap counts
+  const over = pn.top < st.bottom && pn.left < st.right && pn.right > st.left && pn.top > st.top + st.height * 0.6 ? st.bottom - pn.top : 0;
+  const a = { x0: 0, x1: W, y0: 0, y1: H - over * f, free0: 0, free1: W };
+  if (pip.offsetParent) { const p = pip.getBoundingClientRect(); if (p.left - st.left > st.right - p.right) a.free1 = (p.left - st.left - 6) * f; else a.free0 = (p.right - st.left + 6) * f; }
+  return a;
 }
 // The visible part of the mirror canvas (canvas px), clear of what sits on top of it: the label and the
 // face map at the top (QA-51), the light bar, and the avatar window when it is on the mirror (QA-47).
@@ -1020,6 +1053,9 @@ function safeArea(W, H, bw, bh) {
   return best || vis;
 }
 function mirrorView(W, H, sw, sh, lm, mirror) {
+  // the canvas changed size (slower phone, turned phone): keep the same picture, in the new pixels
+  if (tween.W && tween.W !== W) for (const v of new Set([tween.cur, tween.from, tween.to])) if (v) v.k *= W / tween.W;
+  tween.W = W;
   const to = targetView(W, H, sw, sh, lm, mirror), now = performance.now();
   tween.faceK = to.faceK;
   if (!tween.cur || prefs.calm) { tween.cur = tween.to = tween.from = to; tween.moving = false; }
@@ -1036,7 +1072,16 @@ function mirrorView(W, H, sw, sh, lm, mirror) {
     }
   }
   const { k, cx, cy } = tween.cur;
-  return { k, ox: Math.min(0, Math.max(W - sw * k, W / 2 - cx * k)), oy: Math.min(0, Math.max(H - sh * k, H / 2 - cy * k)) };
+  // smaller than the mirror on one side: keep the picture whole and inside; otherwise never show past its edge
+  const place = (size, v) => (size <= 0 ? Math.min(0, Math.max(size, v)) : Math.max(0, Math.min(size, v)));
+  return { k, ox: place(W - sw * k, W / 2 - cx * k), oy: place(H - sh * k, H / 2 - cy * k) };
+}
+// When she sits very close, the whole frame is narrower than the mirror: a soft blur of the same picture
+// fills the sides, never black bars.
+function mirrorBack(src, view, W, H, mirror) {
+  const c = $('mirrorBg'), sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight, gap = sw * view.k < W - 1 || sh * view.k < H - 1;
+  c.classList.toggle('hidden', !gap); if (!gap) return;
+  const x = c.getContext('2d'); x.setTransform(mirror ? -1 : 1, 0, 0, 1, mirror ? c.width : 0, 0); x.drawImage(src, 0, 0, c.width, c.height);
 }
 // Small map of the whole face in the corner, with the part the mirror shows. Tap = whole face.
 function drawMap(src, lm, mirror, view, W, H) {
@@ -1126,7 +1171,7 @@ $('prodForm').addEventListener('submit', (e) => {
 
 // Product lookup by barcode in Open Beauty Facts, an open product database.
 const OBF_CAT = [[/lip-?liner|lip-pencil/, 'lipliner'], [/lipstick|lip-gloss|lip-colou?r|lips/, 'lipstick'], [/mascara/, 'mascara'], [/foundation|bb-cream|cc-cream/, 'foundation'],
-  [/concealer/, 'concealer'], [/eyeliner|eye-liner|kohl/, 'eyeliner'], [/eye-?shadow/, 'eyeshadow'], [/blush/, 'blush'], [/highlight/, 'highlighter'],
+  [/bronz|contour/, 'bronzer'], [/concealer/, 'concealer'], [/eyeliner|eye-liner|kohl/, 'eyeliner'], [/eye-?shadow/, 'eyeshadow'], [/blush/, 'blush'], [/highlight/, 'highlighter'],
   [/powder/, 'powder'], [/brow/, 'brows']];
 async function lookupCode(code) {
   const r = await fetch(`https://world.openbeautyfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_he,brands,categories_tags,url`);
