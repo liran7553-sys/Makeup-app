@@ -1,6 +1,6 @@
 import { render, meshReady, drawGuide, lightOf, measureSkin, faceCrop, focusBox, maxZoom, EYE_CATS } from './makeup.js';
 import { hexLab, labHex, dE, describeSkin } from './color.js';
-import { buildLooks, withShelf, sculptShades, mix, OCCASIONS, OUTFITS, META, MOTION } from './looks.js';
+import { buildLooks, withShelf, sculptShades, fitsStep, mix, OCCASIONS, OUTFITS, META, MOTION } from './looks.js';
 import { lessonParts } from './brush.js';
 
 const $ = (id) => document.getElementById(id);
@@ -286,7 +286,7 @@ function sentence() {
   const occ = sel('lbOcc', 'looks.occasion', OCCASIONS.map((o) => `<option value="${o}"${o === S.occ ? ' selected' : ''}>${esc(t('occTo.' + o))}</option>`).join(''));
   const out = sel('lbOut', 'looks.outfit', OUTFITS.map(([o]) => `<option value="${o}"${o === S.outfit ? ' selected' : ''}>${esc(t('col.' + o))}</option>`).join(''));
   // a picker and the punctuation right after it stay on one line ("לבן ▾." never leaves the dot alone)
-  return t('looks.sentence', { occ: '{occ}', outfit: '{outfit}' }).split(/(\{occ\}|\{outfit\})/).map((part, i, all) => {
+  return t(has('looks.sentence.' + S.occ) ? 'looks.sentence.' + S.occ : 'looks.sentence', { occ: '{occ}', outfit: '{outfit}' }).split(/(\{occ\}|\{outfit\})/).map((part, i, all) => {
     if (part === '{occ}' || part === '{outfit}') { const p = (all[i + 1] || '').match(/^[.,!?]*/)[0]; return `<span class="lb-nw">${part === '{occ}' ? occ : out}${esc(p)}</span>`; }
     return esc(i && /^\{/.test(all[i - 1]) ? part.replace(/^[.,!?]*/, '') : part);
   }).join('');
@@ -316,6 +316,8 @@ function drawLooks(shuffle) {
   $('lbPager').innerHTML = S.looks.map((_, i) => `<i class="${i === S.sel ? 'on' : ''}"></i>`).join('');
   drawLookDetail();
 }
+// The real product closest in colour among those whose finish does the step's job (no matte for a glow).
+const nearest = (s) => products.filter((x) => fitsStep(x, s)).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0];
 // The products a look uses: hers first, otherwise the closest real shade in the product list.
 function lookProducts(l) {
   const seen = new Set(), out = [];
@@ -323,7 +325,7 @@ function lookProducts(l) {
     if (s.cat === 'powder' || seen.has(s.k)) continue;
     seen.add(s.k);
     if (s.own) { out.push({ own: s.own, s }); continue; }
-    const p = s.rec || (s.cat === 'bronzer' ? sculptShades(products, s.skin)[0] : products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0]);
+    const p = s.rec || (s.cat === 'bronzer' ? sculptShades(products, s.skin)[0] : nearest(s));
     if (p) out.push({ p, s }); // no real product yet (e.g. mascara): leave it out rather than show an empty "coming soon" card
   }
   // keep one card per category for the same product (both concealer jobs can share a shade)
@@ -353,7 +355,7 @@ function drawLookDetail() {
 function sheetItems(l) {
   const out = [];
   l.steps.forEach((s, i) => {
-    const it = s.own ? { s, i, own: s.own } : { s, i, p: s.pick || s.rec || (s.cat === 'setting' ? shadesFor(s)[0] : s.cat === 'bronzer' ? sculptShades(products, s.skin)[0] : products.filter((x) => x.cat === s.cat).sort((a, b) => dE(a.hex, s.c) - dE(b.hex, s.c))[0]) };
+    const it = s.own ? { s, i, own: s.own } : { s, i, p: s.pick || s.rec || (s.cat === 'setting' ? shadesFor(s)[0] : s.cat === 'bronzer' ? sculptShades(products, s.skin)[0] : nearest(s)) };
     // the same product in two steps in a row (both concealer jobs) is one row: "steps 2 and 3"
     const prev = out.at(-1), key = (x) => x.own || x.p?.id;
     if (prev && key(it) && key(prev) === key(it) && prev.s.cat === s.cat) { prev.also = i; return; }
@@ -564,18 +566,20 @@ const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 
 const luma = (h) => { const [r, g, b] = rgb(h); return 0.3 * r + 0.59 * g + 0.11 * b; };
 const cd = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
 // a product's short name: its shade, or for a spray (no shade) its line without the generic words
-const pname = (p) => (p.shade && p.shade !== '—' ? p.shade : String(p.line || '').replace(/Makeup |Prep \+ Prime |Setting (Spray|Mist)|Multitasking Spray|Alcohol[- ]Free|24HR|Micro-Fine/g, '').replace(/\s+/g, ' ').trim());
+const isCode = (p) => /^[a-z]\d$/i.test(p.shade || ''); // a pan known only by its place: "B3" says nothing without its palette
+const palette = (p) => String(p.line || '').replace(/ (Eyeshadow|Pressed Powder) Palette/, '');
+const pname = (p) => (isCode(p) ? palette(p) + ' ' + p.shade : p.shade && p.shade !== '—' ? p.shade : String(p.line || '').replace(/Makeup |Prep \+ Prime |Setting (Spray|Mist)|Multitasking Spray|Alcohol[- ]Free|24HR|Micro-Fine/g, '').replace(/\s+/g, ' ').trim());
 // setting sprays: natural finish first, the glossy "glass" one last
 const FIN = { natural: 0, matte: 1, dewy: 2, shimmer: 3, glossy: 4 };
 const norm = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, ' ').trim();
 // Is this product on her shelf? Same brand, and the shade name appears in what she saved.
 function owned(p) {
   const shade = norm(p.shade).split(' ')[0];
-  return shelf.some((o) => (!o.cat || !p.cat || o.cat === p.cat) && norm(o.brand) && norm(p.brand).startsWith(norm(o.brand).split(' ')[0]) && shade && norm([o.name, o.shade].join(' ')).includes(shade));
+  return shelf.some((o) => (!isCode(p) || norm([o.name, o.shade].join(' ')).includes(norm(palette(p)))) && (!o.cat || !p.cat || o.cat === p.cat) && norm(o.brand) && norm(p.brand).startsWith(norm(o.brand).split(' ')[0]) && shade && norm([o.name, o.shade].join(' ')).includes(shade));
 }
 // Shades of real products for a step: lipsticks cool -> warm, foundations closest to her skin.
 function shadesFor(step) {
-  let list = products.filter((p) => p.cat === step.cat);
+  let list = products.filter((p) => fitsStep(p, step));
   if (!list.length) return [];
   if (step.cat === 'setting') return list.sort((a, b) => (FIN[a.finish] ?? 5) - (FIN[b.finish] ?? 5));
   if (step.cat === 'lipliner') {

@@ -166,7 +166,7 @@ const FS_BG = `precision highp float; uniform sampler2D uSrc; uniform vec2 uRes;
 void main(){ vec2 p=vec2(gl_FragCoord.x, uRes.y-gl_FragCoord.y); vec2 s=(p-uView.yz)/uView.x; if(uMirror>.5) s.x=uSrcSize.x-s.x;
   vec2 t=s/uSrcSize; if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){ gl_FragColor=vec4(0.); return; } gl_FragColor=vec4(texture2D(uSrc,t).rgb,1.); }`;
 const FS_COPY = `precision highp float; uniform sampler2D uPrev; uniform vec2 uRes; void main(){ gl_FragColor=texture2D(uPrev,gl_FragCoord.xy/uRes); }`;
-const FS_LAYER = `precision highp float; uniform sampler2D uPrev; uniform sampler2D uMask; uniform vec2 uRes; uniform vec3 uCol; uniform float uA; uniform int uMode; uniform float uBlur; varying vec2 vUv;
+const FS_LAYER = `precision highp float; uniform sampler2D uPrev; uniform sampler2D uMask; uniform vec2 uRes; uniform vec3 uCol; uniform float uA; uniform int uMode; uniform float uBlur; uniform vec3 uFace; varying vec2 vUv;
 float lum(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
 // pigment sits in her light and on her skin: a warm room or deep skin warms it too (ref = the usual balance there)
 vec3 lit(vec3 c, vec3 b, vec3 ref){ return c*mix(vec3(1.), clamp(b/max(lum(b),.04)/ref,.6,1.5), .55); }
@@ -191,6 +191,13 @@ void main(){ vec2 t=gl_FragCoord.xy/uRes; vec3 b=texture2D(uPrev,t).rgb; float m
     o=mix(b*.25, uCol, .6);
   } else if(uMode==6){ // sculpt: a warm shadow, about 8 L* under her skin at full strength, texture untouched
     vec3 k=uCol/max(max(uCol.r,uCol.g),uCol.b); o=b*mix(vec3(.74),k*.9,.5);
+  } else if(uMode==7){ // pale shimmer: the lid takes the colour and lifts toward its brightness, in her light
+    vec3 s=smoothed(t); float l=lum(s), up=clamp(mix(l,lum(uCol)*1.08,.75),l*.95,l*1.5+.05); vec3 c=lit(uCol,s,vec3(1.13,.97,.85));
+    o=min(c/max(lum(c),.05)*up,vec3(.97))+(b-s)*.9;
+    // fine sparks where the shimmer is densest; the grid rides on her face (bridge of the nose, face width),
+    // not on the mask, whose lid stretches when she closes her eyes and turned sparks into dashes
+    vec2 q=(gl_FragCoord.xy-uFace.xy)/max(1.6,uFace.z*.0055); float r=fract(sin(dot(floor(q),vec2(12.99,78.23)))*43758.5);
+    o+=step(.84,r)*(.4+.6*fract(r*57.))*smoothstep(.55,.05,length(fract(q)-.5))*smoothstep(.35,.95,m)*.3*l*c;
   } else if(uMode==5){ // cover: concealer
     // hides the darkness under it: pulls up to the shade, more where the skin is darker, texture kept
     vec3 s=smoothed(t); float need=clamp((lum(uCol)-lum(s))*2.2+.25,.12,.6); o=mix(s,uCol*(.55+.45*lum(s)/max(lum(uCol),.05)),need)+(b-s)*.8;
@@ -229,7 +236,7 @@ function passes(s) {
     case 'brows': return [[1, 0.62 * a]];
     case 'eyeshadow':
       if (s.role === 'highlight') return [[3, 0.45 * a]];
-      if (s.role === 'lid') return [[1, 0.55 * a], [3, 0.12 * a]];
+      if (s.role === 'lid') return s.lift ? [[7, a]] : s.shimmer ? [[1, 0.55 * a], [3, 0.12 * a]] : [[1, 0.6 * a]];
       if (s.role === 'depth' || s.deep) return [[1, 0.72 * a]];
       if (s.role === 'transition') return [[1, 0.5 * a]];
       return [[1, 0.7 * a]].concat(s.shimmer ? [[3, 0.15 * a]] : []);
@@ -296,6 +303,7 @@ export function renderGL(ctx, src, lmNorm, steps, upto, view, mirror) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, g0.fb[cur].t); gl.uniform1i(uLoc('uPrev'), 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mt); gl.uniform1i(uLoc('uMask'), 1);
       gl.uniform2f(uLoc('uRes'), W, H); gl.uniform3fv(uLoc('uCol'), hexV(s.c)); gl.uniform1f(uLoc('uA'), a); gl.uniform1i(uLoc('uMode'), mode);
+      gl.uniform3f(uLoc('uFace'), pos[168 * 2], H - pos[168 * 2 + 1], faceW);
       gl.uniform1f(uLoc('uBlur'), Math.max(1, faceW * 0.006));
       const aP = gl.getAttribLocation(lp, 'aPos'), aU = gl.getAttribLocation(lp, 'aUv');
       gl.bindBuffer(gl.ARRAY_BUFFER, g0.pos); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
