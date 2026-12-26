@@ -172,6 +172,8 @@ label.linkish:focus-within{outline:3px solid var(--accent)}
 .compare .range:focus-visible~.divider .knob{outline:3px solid #fff;outline-offset:3px}
 .lab{position:absolute;inset-block-start:14px;inset-inline-start:14px;font-size:12px;padding:7px 12px;z-index:2}
 .compare .lab{display:none}
+.stage canvas.mback{filter:blur(18px) brightness(.72);transform:scale(1.12)}
+.stage canvas.mback.hidden{display:none}
 .fmap{all:unset;box-sizing:border-box;position:absolute;inset-block-start:14px;inset-inline-end:14px;width:84px;height:105px;border-radius:14px;overflow:hidden;border:1.5px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:4;cursor:pointer;background:#211a1d}
 .fmap.hidden{display:none}
 .fmap canvas{position:static;width:100%;height:100%;display:block;filter:none!important}
@@ -428,6 +430,7 @@ dialog.sheet[open]{display:flex}
   <div id="togMain" class="atelier hidden">
     <div class="stage light-day" id="stage">
       <video id="cam" playsinline muted></video>
+      <canvas id="mirrorBg" class="mback hidden" width="24" height="32" aria-hidden="true"></canvas>
       <canvas id="mirror" role="img" aria-labelledby="mirrorLab"></canvas>
       <canvas id="mirrorBefore" class="cmp" aria-hidden="true"></canvas>
       <span class="tag l glass cmp" data-i="cmp.before"></span><span class="tag r glass cmp" data-i="cmp.after"></span>

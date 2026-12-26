@@ -1,5 +1,6 @@
 import { rgbLab, labHex } from './color.js';
 import { renderGL, loadMesh } from './makeup-gl.js';
+import { hasStripes, stripes, underEye, drawStripeLesson, brushAt } from './brush.js';
 export const meshReady = loadMesh();
 // Draws makeup layers on a face, from MediaPipe Face Landmarker points.
 // Same code serves the still avatar and the live mirror.
@@ -149,6 +150,13 @@ export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
         }
         if (s.spot) { put('source-over', 0.32 * a, faceW * 0.012); put('soft-light', 0.3 * a, faceW * 0.012); }
         else { put('soft-light', 0.6 * a, faceW * 0.02); put('source-over', 0.12 * a, faceW * 0.02); }
+        break;
+      }
+      case 'bronzer': {
+        lx.lineCap = 'round'; lx.strokeStyle = c;
+        for (const q of stripes(L, s)) { lx.lineWidth = q.w0 * (q.w0 < faceW * 0.03 ? 1 : 1.6); lx.beginPath(); lx.moveTo(q.a.x, q.a.y); lx.lineTo(q.b.x, q.b.y); lx.stroke(); }
+        cutFeatures();
+        put('multiply', 0.3 * a, faceW * 0.045);
         break;
       }
       case 'powder': {
@@ -314,15 +322,12 @@ export function shadowPts(g, e, deep) {
 }
 export const hlSpots = (L, g, faceW) => [...P.eyes.map((e) => ({ p: avg(g(e.bone)), r: faceW * 0.06 })), { p: lerp(L[6], L[197], 0.5), r: faceW * 0.035 }, { p: { x: L[0].x, y: L[0].y - faceW * 0.025 }, r: faceW * 0.02 }];
 
-// Concealer: under-eye half-moon (inner corner to mid-eye, plus a touch at the outer corner),
+// Concealer: the under-eye hollow,
 // or small dots where redness usually sits (sides of the nose, chin).
 export function concealerShapes(L, g, faceW, s) {
   if (s.spot) return [{ circle: lerp(L[129], L[205], 0.25), r: faceW * 0.035 }, { circle: lerp(L[358], L[425], 0.25), r: faceW * 0.035 }, { circle: lerp(L[152], L[17], 0.45), r: faceW * 0.04 }];
-  return P.eyes.flatMap((e) => {
-    const low = g(e.low), ew = dist(low[0], low.at(-1)), half = low.slice(3);
-    return [{ poly: [...half, ...half.slice().reverse().map((p, j) => ({ x: p.x, y: p.y + ew * (0.3 - 0.1 * Math.abs(j - half.length / 2) / half.length) }))] },
-      { circle: { x: low[0].x + (low[0].x - low.at(-1).x) * 0.04, y: low[0].y + ew * 0.08 }, r: ew * 0.09 }];
-  });
+  // the whole hollow, from the inner corner to a small lift at the outer one, on her own mesh points
+  return underEye(L).map((poly) => ({ poly }));
 }
 
 // Where on the face a step goes, as shapes in source pixels.
@@ -334,7 +339,12 @@ function zones(L, g, faceW, s) {
     case 'brows': for (const e of P.eyes) out.push({ poly: g(e.browPoly), eye: e }); break;
     case 'eyeshadow': for (const e of P.eyes) out.push(...(s.role ? roleShapes(g, e, s.role, faceW) : [{ poly: shadowPts(g, e, s.deep) }]).map((z) => ({ ...z, eye: e }))); break;
     case 'eyeliner': case 'mascara': for (const e of P.eyes) out.push({ line: g(e.up), w: dist(g(e.up)[0], g(e.up).at(-1)) * 0.12, eye: e }); break;
-    case 'blush': for (const e of P.eyes) out.push({ circle: avg(g(e.cheek)), r: faceW * 0.12 }); break;
+    case 'bronzer': for (const q of stripes(L, s)) out.push({ line: [q.a, lerp(q.a, q.b, 0.5), q.b], w: q.w0 }); break;
+    case 'blush': for (const e of P.eyes) {
+      // high and outside: a slanted ellipse toward the temple, starting two fingers away from the nose
+      const c = avg(g(e.cheek)), tp = L[e.temple], an = Math.atan2(tp.y - c.y, tp.x - c.x), r = faceW * 0.115, o = { x: c.x + Math.cos(an) * r * 0.55, y: c.y + Math.sin(an) * r * 0.55 };
+      out.push({ poly: Array.from({ length: 28 }, (_, i) => { const t = i / 28 * Math.PI * 2, u = Math.cos(t) * r * 1.25, v = Math.sin(t) * r * 0.62; return { x: o.x + u * Math.cos(an) - v * Math.sin(an), y: o.y + u * Math.sin(an) + v * Math.cos(an) }; }) });
+    } break;
     case 'highlighter': for (const { p, r } of hlSpots(L, g, faceW)) out.push({ circle: p, r }); break;
     case 'lipstick': out.push({ poly: g(P.lipOut) }); break;
     case 'lipliner': {
@@ -500,6 +510,8 @@ export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still
   const lw = Math.max(1.6, ctx.canvas.width / 260) / k;
   const breathe = still ? 0.5 : 0.5 + 0.5 * Math.sin(phase * Math.PI * 2 / 2.4);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // cream steps show the product itself: stripes laid by a brush, then blended (no dashed frame on top)
+  if (hasStripes(step)) { drawStripeLesson(ctx, L, faceW, step, phase, still); ctx.restore(); return; }
   for (const z of zones(L, g, faceW, step).filter((z) => !z.eye || eye == null || z.eye === P.eyes[eye])) {
     ctx.beginPath();
     if (z.poly) poly(ctx, z.poly);
@@ -523,13 +535,16 @@ export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still
   // the brow map plays first; the hand strokes follow it after 5 seconds
   const ph = step.cat === 'brows' && !still ? phase - 5.6 : phase;
   const st = strokes(L, g, faceW, step), per = st.length / (EYE_CATS.has(step.cat) ? 2 : 1);
-  st.filter((_, i) => eye == null || !EYE_CATS.has(step.cat) || Math.floor(i / per) === eye).forEach(([a, b], i) => {
+  const shown = st.filter((_, i) => eye == null || !EYE_CATS.has(step.cat) || Math.floor(i / per) === eye), spray = step.cat === 'setting';
+  // one hand, one stroke at a time: 0.9s each, a short lift between them, then the lesson starts over
+  const ONE = 0.9, SLOT = 1.1, loop = shown.length * SLOT + 0.9, now = ph % loop;
+  shown.forEach(([a, b], i) => {
     if (ph < 0) return;
     // numbered order for the spray (X, then T)
     // draw from a toward b over the first 40% of a 2.4s cycle, hold, then fade out
     const cyc = still ? 1 : (((ph - i * 0.3) % 2.4) + 2.4) % 2.4 / 2.4;
-    const grow = Math.min(1, cyc / 0.4), e = 1 - (1 - grow) ** 3;
-    const alpha = still ? 1 : cyc > 0.85 ? (1 - cyc) / 0.15 : 1;
+    const grow = spray || still ? Math.min(1, cyc / 0.4) : Math.max(0, Math.min(1, (now - i * SLOT) / ONE)), e = spray ? 1 - (1 - grow) ** 3 : grow * grow * (3 - 2 * grow);
+    const alpha = still ? 1 : spray ? (cyc > 0.85 ? (1 - cyc) / 0.15 : 1) : Math.min(1, (loop - now) / 0.4);
     if (e <= 0.02) return;
     const tip = lerp(a, b, e), ang = Math.atan2(tip.y - a.y, tip.x - a.x), hl = lw * 5;
     for (const [col, w] of [['rgba(15,11,13,.45)', lw * 3.6], ['#fff', lw * 2]]) {
@@ -541,6 +556,13 @@ export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still
     }
     ctx.globalAlpha = 1;
   });
+  if (!spray && !still && ph >= 0 && shown.length) {
+    const i = Math.min(shown.length - 1, Math.floor(now / SLOT)), f = Math.max(0, Math.min(1, (now - i * SLOT) / ONE)), [a, b] = shown[i];
+    const p = lerp(a, b, f * f * (3 - 2 * f)), idle = now > shown.length * SLOT;
+    // soft tools wiggle a little as they buff
+    const wob = ['foundation', 'powder', 'blush', 'eyeshadow'].includes(step.cat) ? faceW * (step.cat === 'eyeshadow' ? 0.006 : 0.014) : 0;
+    brushAt(ctx, { x: p.x + Math.cos(now * 14) * wob, y: p.y + Math.sin(now * 14) * wob }, L, faceW, step, idle ? Math.max(0, 1 - (now - shown.length * SLOT) / 0.3) : 1);
+  }
   if (step.cat === 'setting') {
     // the order of the spray, numbered on top of the arrows: a little way along each stroke so they never overlap
     st.forEach(([a, b], i) => {
@@ -627,7 +649,7 @@ export function faceCrop(lmNorm, sw, sh, aspect = 0.8) {
 // ---------- focus: zoom the mirror to where the current step goes ----------
 export const EYE_CATS = new Set(['brows', 'eyeshadow', 'eyeliner', 'mascara']);
 // How close the mirror may come, relative to framing the whole face.
-const MAXZ = { brows: 2.3, eyeshadow: 2.3, eyeliner: 2.4, mascara: 2.3, lipstick: 2, lipliner: 2.2, blush: 1.5, highlighter: 1.5, concealer: 1.6, foundation: 1, powder: 1, setting: 1 };
+const MAXZ = { brows: 2.3, eyeshadow: 2.3, eyeliner: 2.4, mascara: 2.3, lipstick: 2, lipliner: 2.2, blush: 1.15, highlighter: 1.15, concealer: 1.4, bronzer: 1, foundation: 1, powder: 1, setting: 1 };
 export const maxZoom = (step) => (step ? MAXZ[step.cat] ?? 1 : 1);
 // Bounding box (source px) of the step's area; eye steps only the active eye. Padded 35%.
 export function focusBox(lmNorm, step, sw, sh, mirror, eye = 0) {
