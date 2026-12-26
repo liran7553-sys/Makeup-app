@@ -144,7 +144,7 @@ function mask(s) {
     case 'lipstick':
       // rounded outline: no beak or straight cut at the corners
       smooth(x, g(P.lipOut)); x.fill(); x.globalCompositeOperation = 'destination-out'; smooth(x, g(P.lipIn)); x.fill(); x.globalCompositeOperation = 'source-over';
-      blur = faceW * 0.009; break;
+      blur = faceW * 0.007; break;
     case 'lipliner':
       // the lip line, inside the lip only, with a little fill inward
       x.save(); poly(x, g(P.lipOut)); x.clip(); x.lineWidth = faceW * 0.022; poly(x, g(P.lipOut)); x.stroke(); x.restore();
@@ -181,7 +181,9 @@ void main(){ vec2 t=gl_FragCoord.xy/uRes; vec3 b=texture2D(uPrev,t).rgb; float m
     vec3 c=lit(uCol,smoothed(t),vec3(1.13,.97,.85)); o=mix(c*(.3+.95*lum(b)), b*c*1.12, .45);
   } else if(uMode==2){ // lips: her lip texture under a new colour, shine kept
     // stained rather than painted: every line of her lip shows, no grey, shine only where she has it
-    float l=lum(b); vec3 m=b*uCol/vec3(.78,.52,.51); vec3 c=mix(lit(uCol,smoothed(t),vec3(1.32,.88,.86))*(.42+1.05*l), m, .3); o=clamp(c+smoothstep(.72,1.,l)*.18,0.,1.);
+    vec3 s=smoothed(t); float l=lum(b), d=l-lum(s); vec3 m=b*uCol/vec3(.78,.52,.51); vec3 c=mix(lit(uCol,s,vec3(1.32,.88,.86))*(.32+1.22*l), m, .3);
+    // (calibrated on real made-up lips) the fine lines and the wet highlights come back over the colour
+    o=clamp(c+d*.6*mix(uCol,vec3(1.),.35)+max(0.,d-.03)*.7+smoothstep(.72,1.,l)*.18,0.,1.);
   } else if(uMode==3){ // glow: highlight, shimmer
     // light bouncing off, so never brighter than the light that falls there
     o=1.-(1.-b)*(1.-lit(uCol,b,vec3(1.13,.97,.85))*.85*clamp(lum(b)*1.3-.1,.08,1.));

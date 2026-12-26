@@ -9,7 +9,7 @@ const base = (skin) => [
   { k: 'powder', cat: 'powder', c: '#f3e6dc', min: 2 }
 ];
 // Last step of every look: setting spray, X then T, then 30 seconds hands off (agents 2026-12-20 20:13-20:27).
-// Cream sculpt in stripes, before the powder (Liran 2026-12-26, after alexsiss.b; shades: makeup artist
+// Cream sculpt in stripes, before the powder (Liran 2026-12-26; shades: makeup artist
 // 2026-12-26 00:27). Clearly deeper and warmer than the skin, so it needs blending. Very deep skin is
 // shaped with light only: no real shade is deep enough to show as a shadow.
 const sculpt = (skin, a = 1) => (luma(skin) < 62 ? [] : [{ k: 'contour', cat: 'bronzer', c: mix(skin, '#8a4a2c', 0.5), a, min: 4 }]);
@@ -108,11 +108,18 @@ export function pickLooks(occ, outfit, n = 4) {
 export const OCCASIONS = Object.keys(BY_OCC);
 export const OUTFITS = Object.entries({ black: '#1b1b1b', white: '#ffffff', red: '#c0182c', blue: '#22468a', green: '#2f6b4a', nude: '#d8b89a', pink: '#e58fb0', purple: '#7a4a9a', mustard: '#d0a028', metallic: '#c8b48a', burgundy: '#6a1a2a' });
 
+// On deep skin a light, cool pink lip turns chalky. Real made-up lips there are deeper and warmer than
+// the skin, so the soft lip shades move that way with her depth. Reds and berries already carry.
+const lipFor = (s, skin) => {
+  const t = Math.max(0, Math.min(1, (135 - luma(skin)) / 70)) * 0.5;
+  return t && (s.k === 'lipstick' || s.k === 'lipliner') && luma(s.c) > 95 ? { ...s, c: mix(s.c, '#7a3a30', t) } : s;
+};
+
 export function buildLooks(occ, outfit, skin) {
   const o = OUTFIT[outfit] || OUTFIT.black;
   return pickLooks(occ, outfit).map((id) => {
     const b = base(skin), cream = SCULPT[id] ? sculpt(skin, SCULPT[id]) : [];
-    return { id, steps: [...b.slice(0, -1), ...cream, b.at(-1), ...RECIPES[id](o, skin), SET] };
+    return { id, steps: [...b.slice(0, -1), ...cream, b.at(-1), ...RECIPES[id](o, skin).map((s) => (id === 'nudeGlow' ? s : lipFor(s, skin))), SET] };
   });
 }
 
