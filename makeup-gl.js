@@ -3,7 +3,7 @@
 // blended with a per-product formula: pigment for shadow and blush, texture-keeping colour for
 // lips, a light-and-smooth pass for base, glow for highlight. Masks are face-independent, so they
 // are painted once and reused for every face and every video frame.
-import { P, roleShapes, concealerShapes, shadowPts, hlSpots, blurCanvas, paintOrder } from './makeup.js';
+import { P, roleShapes, concealerShapes, shadowPts, hlSpots, blurCanvas, paintOrder, mouthOpen } from './makeup.js';
 import { stripes } from './brush.js';
 
 const MS = 1024; // mask size (UV space)
@@ -112,7 +112,7 @@ function mask(s) {
           x.lineWidth = ew * 0.22; curve(x, up); x.stroke(); // densest at the lashes
         } else if (s.role) {
           for (const z of roleShapes(g, e, s.role, faceW)) { if (z.poly) { poly(x, z.poly); x.fill(); } else dab(x, z.circle, z.r * 1.3); }
-          if (s.role === 'depth') { x.lineWidth = ew * 0.16; curve(x, up.slice(0, Math.ceil(up.length * 0.55))); x.stroke(); }
+          if (s.role === 'depth') { x.lineWidth = ew * 0.16; curve(x, up.slice(0, 4)); x.stroke(); }
         } else { poly(x, shadowPts(g, e, s.deep)); x.fill(); }
       }
       blur = faceW * (s.role === 'transition' ? 0.045 : s.role === 'highlight' ? 0.015 : 0.03);
@@ -143,12 +143,11 @@ function mask(s) {
       blur = faceW * 0.015; break;
     case 'lipstick':
       // rounded outline: no beak or straight cut at the corners
-      smooth(x, g(P.lipOut)); x.fill(); x.globalCompositeOperation = 'destination-out'; smooth(x, g(P.lipIn)); x.fill(); x.globalCompositeOperation = 'source-over';
-      blur = faceW * 0.007; break;
+      smooth(x, g(P.lipOut)); x.fill();
+      blur = faceW * 0.007; break; // the open mouth is left out in the shader, on her real points
     case 'lipliner':
       // the lip line, inside the lip only, with a little fill inward
       x.save(); poly(x, g(P.lipOut)); x.clip(); x.lineWidth = faceW * 0.022; poly(x, g(P.lipOut)); x.stroke(); x.restore();
-      cut(x, g(P.lipIn));
       blur = faceW * 0.011; break; // melts into the lipstick: a hard edge read as a drawn frame
   }
   if (blur) blurCanvas(c, blur);
@@ -166,13 +165,21 @@ const FS_BG = `precision highp float; uniform sampler2D uSrc; uniform vec2 uRes;
 void main(){ vec2 p=vec2(gl_FragCoord.x, uRes.y-gl_FragCoord.y); vec2 s=(p-uView.yz)/uView.x; if(uMirror>.5) s.x=uSrcSize.x-s.x;
   vec2 t=s/uSrcSize; if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){ gl_FragColor=vec4(0.); return; } gl_FragColor=vec4(texture2D(uSrc,t).rgb,1.); }`;
 const FS_COPY = `precision highp float; uniform sampler2D uPrev; uniform vec2 uRes; void main(){ gl_FragColor=texture2D(uPrev,gl_FragCoord.xy/uRes); }`;
-const FS_LAYER = `precision highp float; uniform sampler2D uPrev; uniform sampler2D uMask; uniform vec2 uRes; uniform vec3 uCol; uniform float uA; uniform int uMode; uniform float uBlur; uniform vec3 uFace; varying vec2 vUv;
+const FS_LAYER = `precision highp float; uniform sampler2D uPrev; uniform sampler2D uMask; uniform vec2 uRes; uniform vec3 uCol; uniform float uA; uniform int uMode; uniform float uBlur; uniform vec3 uFace; uniform vec2 uIn[20]; uniform float uOpen; varying vec2 vUv;
+// how far (canvas px) a point is from her inner lip line; negative inside the open mouth
+float mouth(vec2 p){ float d=1e9, s=1.; vec2 a=uIn[19]; for(int i=0;i<20;i++){ vec2 b=uIn[i], e=a-b, w=p-b, q=w-e*clamp(dot(w,e)/max(dot(e,e),1e-4),0.,1.); d=min(d,dot(q,q));
+  bool c1=p.y>=b.y, c2=p.y<a.y, c3=e.x*w.y>e.y*w.x; if((c1&&c2&&c3)||(!c1&&!c2&&!c3)) s=-s; a=b; } return s*sqrt(d); }
 float lum(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
 // pigment sits in her light and on her skin: a warm room or deep skin warms it too (ref = the usual balance there)
 vec3 lit(vec3 c, vec3 b, vec3 ref){ return c*mix(vec3(1.), clamp(b/max(lum(b),.04)/ref,.6,1.5), .55); }
 vec3 soft(vec3 b,vec3 s){ return mix(2.*b*s+b*b*(1.-2.*s), sqrt(b)*(2.*s-1.)+2.*b*(1.-s), step(.5,s)); }
 vec3 smoothed(vec2 t){ vec3 a=vec3(0.); float w=0.; for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++){ float k=exp(-float(i*i+j*j)/4.); a+=texture2D(uPrev,t+vec2(float(i),float(j))*uBlur/uRes).rgb*k; w+=k; } return a/w; }
 void main(){ vec2 t=gl_FragCoord.xy/uRes; vec3 b=texture2D(uPrev,t).rgb; float m=texture2D(uMask,vUv).a*uA; vec3 o=b;
+  if(uMode==2 && uOpen>0. && m>0.){ // a smile: nothing inside the mouth, and no colour on a tooth at the edge of the lip
+    float d=mouth(vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y))/uFace.z;
+    float red=(b.r-b.g)/max(b.r,.05), tooth=(1.-smoothstep(.13,.24,red))*smoothstep(.2,.4,lum(b))*(1.-smoothstep(.012,.03,d));
+    m*=1.-uOpen*max(1.-smoothstep(-.001,.005,d),tooth);
+  }
   if(uMode==0){ // base: even out the skin (keep detail), then a light tint toward the foundation
     // (2026-12-26) her light, pores and freckles stay: only the blotches are evened, and the tint moves hue, never brightness
     vec3 s=smoothed(t); vec3 e=s+(b-s)*.8; vec3 tint=uCol*(lum(e)/max(lum(uCol),.05)); o=mix(e,tint,.16);
@@ -261,7 +268,8 @@ export function renderGL(ctx, src, lmNorm, steps, upto, view, mirror) {
   gl.viewport(0, 0, W, H);
   // source image
   gl.bindTexture(gl.TEXTURE_2D, g0.src); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  // a photo is large and does not change, so it goes up once; a video frame every time
+  if (src.videoWidth || g0.up !== src) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); g0.up = src; }
   const quad = (p) => { gl.bindBuffer(gl.ARRAY_BUFFER, g0.quad); const l = gl.getAttribLocation(p, 'aPos'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(l); };
   const { k, ox, oy } = view;
   // pass: photo into fb0
@@ -287,6 +295,8 @@ export function renderGL(ctx, src, lmNorm, steps, upto, view, mirror) {
   for (let i = 0; i < mesh.tri.length; i += 3) { const [a, b, c] = [mesh.tri[i] * 2, mesh.tri[i + 1] * 2, mesh.tri[i + 2] * 2]; turn += (pos[b] - pos[a]) * (pos[c + 1] - pos[a + 1]) - (pos[c] - pos[a]) * (pos[b + 1] - pos[a + 1]); }
   gl.frontFace(turn > 0 ? gl.CW : gl.CCW); // canvas y runs down, clip space y up
   const faceW = Math.hypot(pos[234 * 2] - pos[454 * 2], pos[234 * 2 + 1] - pos[454 * 2 + 1]);
+  const lipIn = new Float32Array(P.lipIn.flatMap((i) => [pos[i * 2], pos[i * 2 + 1]]));
+  const open = mouthOpen(Math.hypot(pos[26] - pos[28], pos[27] - pos[29]) / faceW); // points 13 and 14
   const lp = g0.layer, uLoc = (n) => gl.getUniformLocation(lp, n);
   for (const s of paintOrder(steps.slice(0, upto))) {
     if (!passes(s).length) continue; // e.g. setting spray: nothing to paint
@@ -304,6 +314,7 @@ export function renderGL(ctx, src, lmNorm, steps, upto, view, mirror) {
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mt); gl.uniform1i(uLoc('uMask'), 1);
       gl.uniform2f(uLoc('uRes'), W, H); gl.uniform3fv(uLoc('uCol'), hexV(s.c)); gl.uniform1f(uLoc('uA'), a); gl.uniform1i(uLoc('uMode'), mode);
       gl.uniform3f(uLoc('uFace'), pos[168 * 2], H - pos[168 * 2 + 1], faceW);
+      gl.uniform2fv(uLoc('uIn'), lipIn); gl.uniform1f(uLoc('uOpen'), open);
       gl.uniform1f(uLoc('uBlur'), Math.max(1, faceW * 0.006));
       const aP = gl.getAttribLocation(lp, 'aPos'), aU = gl.getAttribLocation(lp, 'aUv');
       gl.bindBuffer(gl.ARRAY_BUFFER, g0.pos); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);

@@ -142,7 +142,7 @@ function makeFace(img, lm) {
 }
 // The points found in her selfie are kept next to it on this phone, so coming back needs no engine at all.
 const packLm = (lm) => lm.flatMap((p) => [p.x, p.y, p.z].map((v) => +v.toFixed(5)));
-function keepFace(url, f) { store.set('photo', url); store.set('photoLm', { n: url.length, p: packLm(f.lm) }); }
+function keepFace(url, f) { store.set('photo', url); store.set('photoLm', { n: url.length, p: packLm(f.lm) }); return store.get('photo', null) === url; }
 async function wakeFace(url) {
   const k = store.get('photoLm', null);
   if (k?.n !== url.length || k.p?.length !== 478 * 3) return null; // saved before this version
@@ -152,19 +152,39 @@ async function wakeFace(url) {
   const img = new Image(); img.src = url; await img.decode();
   return makeFace(img, Array.from({ length: 478 }, (_, i) => ({ x: k.p[i * 3], y: k.p[i * 3 + 1], z: k.p[i * 3 + 2] })));
 }
-function paint(canvas, steps, upto, f = face, size = 720) {
+// Canvas height in real screen pixels, so a picture is as sharp as the phone can show it.
+const sharp = (el, d = 720) => Math.round(el.clientHeight ? Math.max(560, Math.min(1440, el.clientHeight * (window.devicePixelRatio || 1))) : d);
+function paint(canvas, steps, upto, f = face, size = sharp(canvas)) {
   if (!f) return;
   const { crop } = f;
   canvas.width = Math.round(size * 0.8); canvas.height = size;
   const k = canvas.width / crop.w;
   render(canvas.getContext('2d'), f.img, f.lm, steps, upto, { k, ox: -crop.x * k, oy: -crop.y * k });
 }
-async function resizeToDataUrl(file, max = 900) {
-  const bmp = await createImageBitmap(file);
-  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.86);
+const wide = (p) => p.naturalWidth || p.width, tall = (p) => p.naturalHeight || p.height;
+// A part of a picture as a JPEG, its long side at most max px.
+function cutPhoto(src, b, max, q = 0.9) {
+  const s = Math.min(1, max / Math.max(b.w, b.h)), c = document.createElement('canvas'); c.width = Math.round(b.w * s); c.height = Math.round(b.h * s);
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, b.x, b.y, b.w, b.h, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+const wholePhoto = (src) => cutPhoto(src, { x: 0, y: 0, w: wide(src), h: tall(src) }, 1280);
+async function openPhoto(file) {
+  try { return await createImageBitmap(file); } catch { // some phones refuse a very large photo here
+    const img = new Image(), u = URL.createObjectURL(file); img.src = u; try { await img.decode(); } finally { setTimeout(() => URL.revokeObjectURL(u), 60000); } return img;
+  }
+}
+// The face is found on a small copy. The picture she sees is then cut again from the photo itself, around
+// her face, so the pixels go to her face and not to the background: a face far from the camera used to
+// be left with a few hundred of them. Returns null when the photo has nothing more to give.
+async function sharpFace(f, src, max = 2000) {
+  const W = wide(src), H = tall(src), xs = f.lm.map((p) => p.x * W), ys = f.lm.map((p) => p.y * H);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), side = Math.max(y1 - y0, x1 - x0) * 2.6;
+  const w = Math.min(W, side), h = Math.min(H, side), b = { w, h, x: Math.max(0, Math.min(W - w, (x0 + x1 - w) / 2)), y: Math.max(0, Math.min(H - h, (y0 + y1 - h) / 2 - h * 0.03)) };
+  const gain = Math.min(1, max / Math.max(w, h)) * W / f.img.naturalWidth; // new px per px she has now
+  if (gain < 1.1) return null;
+  const url = cutPhoto(src, b, max), img = new Image(); img.src = url; await img.decode();
+  return { url, f: makeFace(img, f.lm.map((p) => ({ x: (p.x * W - b.x) / w, y: (p.y * H - b.y) / h, z: p.z * W / w }))) };
 }
 
 // While the engine loads she sees her own photo with a progress line; if no face is found, the same
@@ -185,12 +205,13 @@ function failWait(title, body) {
     <div class="w-row"><button id="wAgain">${esc(t('wait.again'))}</button>${face ? `<button id="wKeep" class="ghost">${esc(t('wait.keep'))}</button>` : `<label class="btn ghost" for="selfie">${esc(t('wait.other'))}</label>`}</div>`, true);
 }
 $('wait').addEventListener('click', (e) => {
-  if (e.target.id === 'wAgain') { endWait(); drawHome(); if (e.target.dataset.url) useSelfie(retryUrl); else $('takeBtn').click(); }
+  if (e.target.id === 'wAgain') { endWait(); drawHome(); if (e.target.dataset.url) useSelfie(retryUrl, retrySrc); else $('takeBtn').click(); }
   if (e.target.id === 'wKeep') { endWait(); drawHome(); $('takeBtn').focus(); }
 });
-let retryUrl = '';
-async function useSelfie(url) {
-  const mine = ++lastTry; retryUrl = url;
+let retryUrl = '', retrySrc = null;
+// url: the small copy the face is found on; src: the full photo, when there is one
+async function useSelfie(url, src = null) {
+  const mine = ++lastTry; retryUrl = url; retrySrc = src;
   $('homeStatus').textContent = '';
   const img = new Image(); img.src = url;
   try {
@@ -202,7 +223,12 @@ async function useSelfie(url) {
     if (mine !== lastTry) return false;
     if (!f) { failWait('wait.noFace', 'wait.noFaceB'); return false; }
     skinAdj = 0; store.set('skinAdj', 0); f.skin = adjSkin(f.tone);
-    face = f; keepFace(url, f); S.looks = []; S.look = null;
+    const best = src ? await sharpFace(f, src).catch((e) => (console.warn('sharp', e), null)) : null;
+    if (mine !== lastTry) return false;
+    retrySrc = null;
+    face = best ? best.f : f;
+    if (!best || !keepFace(best.url, best.f)) keepFace(url, f); // no room for the large one: the small one still opens next time
+ S.looks = []; S.look = null;
     endWait(); announce(t('home.title'));
     drawHome(); return true;
   } catch (err) {
@@ -212,7 +238,9 @@ async function useSelfie(url) {
 }
 $('selfie').addEventListener('change', async (e) => {
   const file = e.target.files[0]; e.target.value = '';
-  if (file) await useSelfie(await resizeToDataUrl(file));
+  if (!file) return;
+  let src; try { src = await openPhoto(file); } catch (err) { console.warn('photo', err); failWait('wait.noFace', 'wait.noFaceB'); return; }
+  await useSelfie(wholePhoto(src), src);
 });
 
 // ---------- home ----------
@@ -312,7 +340,8 @@ function drawLooks(shuffle) {
     + `<span class="sr" id="lbHold">${esc(t('looks.hold'))}</span>`;
   $('lookList').classList.remove('shuffle');
   if (shuffle) { void $('lookList').offsetWidth; $('lookList').classList.add('shuffle'); }
-  S.looks.forEach((l, i) => { paint($('lk' + i), l.steps, l.steps.length, face, 560); paint($('lkb' + i), [], 0, face, 560); });
+  const size = sharp($('lk0'), 1120);
+  S.looks.forEach((l, i) => { paint($('lk' + i), l.steps, l.steps.length, face, size); paint($('lkb' + i), [], 0, face, size); });
   $('lbPager').innerHTML = S.looks.map((_, i) => `<i class="${i === S.sel ? 'on' : ''}"></i>`).join('');
   drawLookDetail();
 }
@@ -445,10 +474,10 @@ $('lookList').addEventListener('scroll', () => {
 $('lbStart').onclick = () => { const l = S.looks[S.sel]; if (!l) return; S.look = l; S.look.picks = {}; S.step = 0; S.part = 0; dryEnd = 0; document.querySelector('#togMain .panel').scrollTop = 0; location.hash = 'together'; };
 
 // ---------- camera ----------
-async function openCam() {
+async function openCam(w = 960, h = 1280) {
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error(), { key: 'cam.insecure' });
   try {
-    return await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 1280 } }, audio: false });
+    return await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: w }, height: { ideal: h } }, audio: false });
   } catch (e) {
     throw Object.assign(e, { key: e?.name === 'NotAllowedError' || e?.name === 'SecurityError' ? 'cam.denied' : /NotFound|Overconstrained/.test(e?.name) ? 'cam.none' : 'cam.fail' });
   }
@@ -462,7 +491,7 @@ let shotCam = null, shotRaf = 0, shotState = null;
 const CHECKS = ['center', 'bright', 'even', 'straight'];
 $('takeBtn').onclick = async () => {
   const st = $('homeStatus'); st.textContent = '';
-  try { shotCam = await openCam(); } catch (e) { st.textContent = t(e.key || 'cam.fail'); return; }
+  try { shotCam = await openCam(1440, 1920); } catch (e) { st.textContent = t(e.key || 'cam.fail'); return; }
   const v = $('shotVid'); v.srcObject = shotCam; $('shotDlg').showModal(); await v.play().catch(() => {});
   shotState = { ok: {}, since: 0, count: 0, msg: '', said: '' };
   drawChecks({}); setShotMsg(t('shot.loading'));
@@ -540,12 +569,11 @@ async function takeShot() {
   const v = $('shotVid'); if (!v.videoWidth) return;
   if (!prefs.calm) { const f = $('shotFlash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on'))); }
   try { navigator.vibrate?.(20); } catch {}
-  const s = Math.min(1, 900 / Math.max(v.videoWidth, v.videoHeight));
-  const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s);
+  const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
   c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
   if (!prefs.calm) await new Promise((r) => setTimeout(r, 220)); // let the flash show
   closeShot();
-  if (await useSelfie(c.toDataURL('image/jpeg', 0.9))) $('toneCard').scrollIntoView?.({ behavior: prefs.calm ? 'auto' : 'smooth', block: 'start' });
+  if (await useSelfie(wholePhoto(c), c)) $('toneCard').scrollIntoView?.({ behavior: prefs.calm ? 'auto' : 'smooth', block: 'start' });
 }
 $('shotTake').onclick = takeShot;
 
@@ -728,7 +756,8 @@ function seenMirror() { const r = $('stage').getBoundingClientRect(); return r.w
 function paintMirror() {
   if (cam) return; // the live loop draws it
   const c = $('mirror'), cb = $('mirrorBefore'), { upto, guide } = mirrorPlan();
-  const [PW, PH] = mirrorSize(576 * 720);
+  const st = seenMirror(), dpr = Math.min(3, window.devicePixelRatio || 1);
+  const [PW, PH] = mirrorSize(Math.max(576 * 720, Math.min(1.7e6, st ? st.w * st.h * dpr * dpr : 0))); // as sharp as the screen
   if (c.width !== PW || c.height !== PH) { c.width = PW; c.height = PH; cb.width = PW; cb.height = PH; base = null; }
   const img = face.img, view = mirrorView(PW, PH, img.naturalWidth, img.naturalHeight, face.lm, false);
   const key = S.step + '|' + S.mode + '|' + S.look.steps.map((s) => s.c).join() + '|' + [view.k, view.ox, view.oy].map((v) => v.toFixed(3)).join();
@@ -774,6 +803,7 @@ function drawStep(sayIt) {
   const np = parts(), more = np && S.part < np - 1;
   $('nextBtn').textContent = t(done ? 'tog.otherLook' : more ? (S.part === np - 2 ? 'part.toBlend' : 'part.next') : i === n - 1 ? 'tog.finish' : 'tog.next');
   $('againBtn').textContent = t(done ? 'tog.restart' : 'tog.again');
+  $('stage').classList.toggle('paced', !!np);
   $('stage').classList.toggle('compare', S.mode !== 'guide' || (done && !cam));
   if (done) {
     $('step').innerHTML = `<p class="eyebrow">${esc(t('look.' + S.look.id))}</p><h2>${esc(t('tog.done'))}</h2><p>${esc(t(cam ? 'tog.doneCam' : 'tog.doneB'))}</p>`;
@@ -802,6 +832,7 @@ function partList(s, n) {
     <ol class="parts">${Array.from({ length: n }, (_, j) => `<li><button data-part="${j}" class="${j < S.part ? 'd' : ''}"${j === S.part ? ' aria-current="step"' : ''}>${esc(t(`step.${s.k}.n${j + 1}`))}</button></li>`).join('')}</ol>`;
 }
 function setPart(j) {
+  hush(); // the voice of the part she left must not talk over this one
   const back = document.activeElement?.dataset?.part != null;
   S.part = j; drawStep(); stepTop();
   if (back) $('step').querySelector('[aria-current]')?.focus({ preventScroll: true });
@@ -895,8 +926,8 @@ $('fanBox').addEventListener('click', (e) => {
 });
 // A new step starts from its top: the mirror and the title, not wherever she had scrolled to (QA-220).
 // The previous step's voice stops with it (QA-223).
-function goTo(i) {
-  S.step = Math.max(0, Math.min(S.look.steps.length, i)); S.part = 0;
+function goTo(i, fromEnd) {
+  S.step = Math.max(0, Math.min(S.look.steps.length, i)); S.part = fromEnd ? Math.max(0, parts() - 1) : 0;
   hush(); dryEnd = 0;
   drawStep(true);
   stepTop();
@@ -906,7 +937,7 @@ function stepTop() {
   if (scrollY) window.scrollTo({ top: 0, behavior: prefs.calm ? 'auto' : 'smooth' });
 }
 // in a step with parts, next and back move one part before they move one step
-function go(d) { const n = parts(), j = S.part + d; if (n && j >= 0 && j < n) setPart(j); else goTo(S.step + d); }
+function go(d) { const n = parts(), j = S.part + d; if (n && j >= 0 && j < n) setPart(j); else goTo(S.step + d, d < 0); }
 $('nextBtn').onclick = () => { if (S.step >= S.look.steps.length) { location.hash = 'looks'; return; } go(1); };
 $('prevBtn').onclick = () => go(-1);
 $('againBtn').onclick = () => { if (S.step >= S.look.steps.length) { goTo(0); return; } stepT0 = performance.now(); animate(); announce(t('tog.again')); };
@@ -1039,6 +1070,8 @@ function clearArea(W, H) {
   // the panel may scroll over the mirror; only its resting overlap counts
   const over = pn.top < st.bottom && pn.left < st.right && pn.right > st.left && pn.top > st.top + st.height * 0.6 ? st.bottom - pn.top : 0;
   const a = { x0: 0, x1: W, y0: 0, y1: H - over * f, free0: 0, free1: W };
+  const cb = $('camStart'); // the camera button stands in the top row: only her hair may go under it
+  if (cb.offsetParent) { const q = cb.getBoundingClientRect(); if (q.top < st.top + st.height * 0.3) a.y0 = (q.bottom - st.top) * 0.65 * f; }
   if (pip.offsetParent) { const p = pip.getBoundingClientRect(); if (p.left - st.left > st.right - p.right) a.free1 = (p.left - st.left - 6) * f; else a.free0 = (p.right - st.left + 6) * f; }
   return a;
 }

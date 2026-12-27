@@ -76,6 +76,8 @@ function smoothLine(x, pts) {
 
 // ctx: target 2D context, already sized. view: {k, ox, oy} maps source px -> canvas px.
 export let useGL = !/[?&]gl=0/.test(location.search);
+// 0 = lips closed, 1 = the teeth or the inside of the mouth can be seen. gap: between the inner lips, in face widths.
+export const mouthOpen = (gap) => { const t = Math.max(0, Math.min(1, (gap - 0.006) / 0.014)); return t * t * (3 - 2 * t); };
 // Layers are painted with blush over powder, also when a liquid or cream blush is applied before the
 // powder: the picture stays the same, only the order she works in changes.
 export function paintOrder(list) {
@@ -122,6 +124,13 @@ export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
     for (const e of P.eyes) { poly(lx, [...g(e.up), ...g(e.low).reverse()]); lx.fill(); poly(lx, g(e.browPoly)); lx.fill(); }
     poly(lx, g(P.lipOut)); lx.fill();
     lx.globalCompositeOperation = 'source-over';
+  };
+
+  // no lip colour inside an open mouth: her inner lip line, a little wider so the soft edge stays off the teeth
+  const cutMouth = () => {
+    const o = mouthOpen(dist(L[13], L[14]) / faceW); if (!o) return;
+    lx.save(); lx.globalCompositeOperation = 'destination-out'; lx.globalAlpha = o; lx.lineJoin = 'round'; lx.lineWidth = faceW * 0.014;
+    poly(lx, g(P.lipIn)); lx.fill(); lx.stroke(); lx.restore();
   };
 
   for (const s of paintOrder(steps.slice(0, upto))) {
@@ -234,8 +243,7 @@ export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
       }
       case 'lipstick': {
         poly(lx, g(P.lipOut)); lx.fillStyle = c; lx.fill();
-        lx.globalCompositeOperation = 'destination-out'; poly(lx, g(P.lipIn)); lx.fill();
-        lx.globalCompositeOperation = 'source-over';
+        cutMouth();
         put('color', 0.55 * a, faceW * 0.004);
         put('multiply', 0.55 * a, faceW * 0.004);
         put('soft-light', 0.3 * a, faceW * 0.004);
@@ -246,8 +254,7 @@ export function render(ctx, src, lmNorm, steps, upto, view, mirror = false) {
         lx.save(); poly(lx, g(P.lipOut)); lx.clip();
         lx.strokeStyle = c; lx.lineJoin = 'round'; lx.lineWidth = faceW * 0.022; poly(lx, g(P.lipOut)); lx.stroke();
         lx.restore();
-        lx.globalCompositeOperation = 'destination-out'; poly(lx, g(P.lipIn)); lx.fill();
-        lx.globalCompositeOperation = 'source-over';
+        cutMouth();
         put('color', 0.5 * a, faceW * 0.003);
         put('multiply', 0.6 * a, faceW * 0.003);
         break;
@@ -290,7 +297,7 @@ function eyeRole(lx, g, _, s, c, put, faceW, a) {
   }
   switch (s.role) {
     case 'transition': put('multiply', 0.55 * a, faceW * 0.03); put('color', 0.22 * a, faceW * 0.03); break;
-    case 'depth': put('multiply', 0.72 * a, faceW * 0.024); put('color', 0.25 * a, faceW * 0.024); put('multiply', 0.3 * a, faceW * 0.04); break;
+    case 'depth': put('multiply', 0.45 * a, faceW * 0.038); put('color', 0.2 * a, faceW * 0.038); put('multiply', 0.25 * a, faceW * 0.055); break; // the whole outer third now, so softer and lighter
     case 'lid':
       if (s.lift) { put('source-over', 0.3 * a, faceW * 0.012); put('screen', 0.2 * a, faceW * 0.016); break; }
       if (!s.shimmer) { put('multiply', 0.5 * a, faceW * 0.012); put('color', 0.35 * a, faceW * 0.012); break; }
@@ -312,14 +319,20 @@ function ovalFull(L, g) {
   return g(P.oval).map((p) => { if (p.y >= c.y) return p; const t = (c.y - p.y) / Math.max(1, c.y - top.y); const d = dist(p, c) || 1; return { x: p.x + (p.x - c.x) / d * lift * t * 0.4, y: p.y - lift * t }; });
 }
 
+const DEEP_W = 0.33;
+// how far along the eye's width lid point i is, 0 at the outer corner, 1 at the inner
+const widthAt = (up, i) => { const a = up[0], b = up.at(-1), dx = b.x - a.x, dy = b.y - a.y; return ((up[i].x - a.x) * dx + (up[i].y - a.y) * dy) / (dx * dx + dy * dy); };
 export function shadowPts(g, e, deep) {
   const up = g(e.up), br = g(e.brow), n = up.length;
   const browAt = (t) => { const f = t * (br.length - 1), i = Math.min(br.length - 2, Math.floor(f)); return lerp(br[i], br[i + 1], f - i); };
   if (deep) {
-    const part = up.slice(0, Math.ceil(n * 0.5));
+    // the outer third of the lid, as the step text says (it used to reach 46%)
+    const cutAt = up.findIndex((_, i) => i && widthAt(up, i) > DEEP_W), k = cutAt < 1 ? n - 1 : cutAt, w0 = widthAt(up, k - 1), w1 = widthAt(up, k);
+    const f = k - 1 + (DEEP_W - w0) / (w1 - w0 || 1), part = [...up.slice(0, k), lerp(up[k - 1], up[k], f - (k - 1))];
+    const pos = part.map((_, i) => (i < k ? i : f)); // where each point sits along the lid
     const outer = part[0], inner = up[n - 1];
     const tip = { x: outer.x + (outer.x - inner.x) * 0.12, y: outer.y - dist(outer, inner) * 0.08 };
-    return [tip, ...part, ...part.slice().reverse().map((p, j) => lerp(p, browAt(1 - (part.length - 1 - j) / (n - 1)), 0.62))];
+    return [tip, ...part, ...part.slice().reverse().map((p, j) => lerp(p, browAt(pos[part.length - 1 - j] / (n - 1)), 0.62))];
   }
   return [...up, ...up.slice().reverse().map((p, j) => lerp(p, browAt((n - 1 - j) / (n - 1)), 0.55))];
 }
@@ -337,7 +350,7 @@ export function concealerShapes(L, g, faceW, s) {
 function zones(L, g, faceW, s) {
   const out = [];
   switch (s.cat) {
-    case 'foundation': case 'powder': out.push({ poly: g(P.oval) }); break;
+    case 'foundation': case 'powder': out.push({ poly: g(P.oval), whole: true }); break;
     case 'concealer': out.push(...concealerShapes(L, g, faceW, s)); break;
     case 'brows': for (const e of P.eyes) out.push({ poly: g(e.browPoly), eye: e }); break;
     case 'eyeshadow': for (const e of P.eyes) out.push(...(s.role ? roleShapes(g, e, s.role, faceW) : [{ poly: shadowPts(g, e, s.deep) }]).map((z) => ({ ...z, eye: e }))); break;
@@ -349,7 +362,7 @@ function zones(L, g, faceW, s) {
       out.push({ poly: Array.from({ length: 28 }, (_, i) => { const t = i / 28 * Math.PI * 2, u = Math.cos(t) * r * 1.25, v = Math.sin(t) * r * 0.62; return { x: o.x + u * Math.cos(an) - v * Math.sin(an), y: o.y + u * Math.sin(an) + v * Math.cos(an) }; }) });
     } break;
     case 'highlighter': for (const { p, r } of hlSpots(L, g, faceW)) out.push({ circle: p, r }); break;
-    case 'lipstick': out.push({ poly: g(P.lipOut) }); break;
+    case 'lipstick': out.push({ poly: g(P.lipOut), hole: mouthOpen(dist(L[13], L[14]) / faceW) > 0.5 ? g(P.lipIn) : null }); break;
     case 'lipliner': {
       const o = g(P.lipOut);
       out.push({ line: [...o, o[0], o[1]], w: faceW * 0.018 });
@@ -433,6 +446,8 @@ function strokes(L, g, faceW, s) {
     }
     case 'lipstick': {
       const c = lerp(L[0], L[13], 0.5);
+      // smiling: a straight line to the corner would run over her teeth, so it stops on the lip itself
+      if (mouthOpen(dist(L[13], L[14]) / faceW) > 0.5) { out.push([c, lerp(L[40], L[80], 0.5)], [c, lerp(L[270], L[310], 0.5)]); break; }
       out.push([c, lerp(c, L[61], 0.85)], [c, lerp(c, L[291], 0.85)]);
       break;
     }
@@ -501,6 +516,19 @@ function drawBrowMap(ctx, L, g, eye, lw, phase, still, labels, k) {
   }
 }
 
+// Whole-face steps: her face stays lit and what is around it goes a little darker, with no line drawn.
+// A drawn outline has to meet her hairline exactly, and the points stop below it: it cut the forehead of
+// every other face. This follows the tilt and size of her head, reaches past the hairline, and has no edge.
+function spotlight(ctx, L, faceW) {
+  const chin = L[152], top = L[10], h = dist(chin, top) || 1, ux = (top.x - chin.x) / h, uy = (top.y - chin.y) / h;
+  const mid = lerp(L[234], L[454], 0.5), off = (mid.x - chin.x) * -uy + (mid.y - chin.y) * ux; // a turned head sits beside the chin line
+  const c = { x: chin.x + ux * h * 0.62 - uy * off * 0.6, y: chin.y + uy * h * 0.62 + ux * off * 0.6 };
+  ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(Math.atan2(ux, -uy)); ctx.scale(Math.max(faceW, h * 0.74) * 0.6, h * 0.76);
+  const gr = ctx.createRadialGradient(0, 0, 0.9, 0, 0, 1.45);
+  gr.addColorStop(0, 'rgba(15,11,13,0)'); gr.addColorStop(0.45, 'rgba(15,11,13,.26)'); gr.addColorStop(1, 'rgba(15,11,13,.5)');
+  ctx.fillStyle = gr; ctx.fillRect(-60, -60, 120, 120); ctx.restore();
+}
+
 export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still = false, eye = null, opt = {}) {
   if (!lmNorm || !step) return;
   const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height;
@@ -516,13 +544,15 @@ export function drawGuide(ctx, src, lmNorm, step, view, mirror, phase = 0, still
   // cream steps show the product itself: stripes laid by a brush, then blended (no dashed frame on top)
   if (hasStripes(step)) { drawStripeLesson(ctx, L, faceW, step, phase, still, opt, src, sw, sh, mirror); ctx.restore(); return; }
   for (const z of zones(L, g, faceW, step).filter((z) => !z.eye || eye == null || z.eye === P.eyes[eye])) {
+    if (z.whole) { spotlight(ctx, L, faceW); continue; }
     ctx.beginPath();
     if (z.poly) poly(ctx, z.poly);
-    else if (z.circle) ctx.arc(z.circle.x, z.circle.y, z.r, 0, 7);
+    if (z.hole) { z.hole.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); }
+    if (z.circle) ctx.arc(z.circle.x, z.circle.y, z.r, 0, 7);
     else if (z.line) smoothLine(ctx, z.line);
     ctx.setLineDash([]);
     if (z.line) { ctx.strokeStyle = rgba(step.c, 0.3 + 0.15 * breathe); ctx.lineWidth = z.w; ctx.stroke(); }
-    else { ctx.fillStyle = `rgba(244,217,198,${0.08 + 0.1 * breathe})`; ctx.fill(); ctx.fillStyle = rgba(step.c, 0.14); ctx.fill(); }
+    else { ctx.fillStyle = `rgba(244,217,198,${0.08 + 0.1 * breathe})`; ctx.fill('evenodd'); ctx.fillStyle = rgba(step.c, 0.14); ctx.fill('evenodd'); }
     ctx.setLineDash([lw * 3, lw * 3.5]); ctx.lineDashOffset = still ? 0 : -phase * lw * 8;
     ctx.strokeStyle = 'rgba(15,11,13,.35)'; ctx.lineWidth = lw * 2.4; ctx.stroke();
     ctx.strokeStyle = '#F4D9C6'; ctx.lineWidth = lw * 1.4; ctx.stroke();
