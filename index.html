@@ -257,7 +257,14 @@ label.linkish:focus-within{outline:3px solid var(--accent)}
   .stage{max-height:calc(100dvh - 57px - 62px - env(safe-area-inset-bottom) - 235px)}
   .step h2{margin-bottom:6px}
 }
-/* the sculpt lesson: its five part buttons fit above the bar too; the room follows the text size */
+/* phones: the camera button sits in the top row beside the label, so it never covers her forehead */
+@media(max-width:999px){
+  button.big.camstart{inset-inline:auto 14px;margin:0;inset-block-start:10px;min-height:44px;height:44px;padding:0 16px;font-size:14px;line-height:1}
+  .stage:has(.camstart:not(.hidden)) .fmap{inset-block-start:68px}
+}
+/* phones: the first instruction is always on screen, also when it takes two lines. The sculpt lesson
+   has five part buttons to fit as well. The room follows the text size. */
+@media(max-width:599px) and (orientation:portrait) and (min-height:761px){.stage{max-height:calc(100dvh - 57px - 62px - env(safe-area-inset-bottom) - 118px - 7.2 * var(--fs))}}
 @media(max-width:599px) and (orientation:portrait){.stage.paced{max-height:calc(100dvh - 57px - 62px - env(safe-area-inset-bottom) - 118px - 8 * var(--fs))}}
 /* upright tablets: the mirror leaves room for the title and the instructions */
 @media(min-width:600px) and (max-width:999px) and (min-height:761px){
@@ -400,7 +407,7 @@ dialog.sheet[open]{display:flex}
   .actions button{min-height:48px;padding-inline:12px}
   .pip{width:auto;height:min(38%,150px)}
   .fmap{width:58px;height:72px}
-  .camstart{inset:auto auto 16px 14px;margin:0;padding-inline:18px}
+  button.big.camstart{inset:auto auto 16px 14px;margin:0;padding-inline:18px}
   .stage:has(.camstart:not(.hidden)) .light{display:none}
 }
 /* very small phones: the avatar window waits until the camera is on, so it never sits on the button,
